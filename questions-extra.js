@@ -969,6 +969,307 @@ window.TT_Q_EXTRA = {
     "Magnetism",
     "Friction",
     "Inertia"
+   ],
+   [
+    "Which color of visible light bends the most in a prism?",
+    "Violet",
+    "Red",
+    "Yellow",
+    "Orange"
+   ],
+   [
+    "What is a scientist who studies weather called?",
+    "Meteorologist",
+    "Geologist",
+    "Zoologist",
+    "Botanist"
+   ],
+   [
+    "What is the name for a scientist's testable prediction?",
+    "Hypothesis",
+    "Theory",
+    "Law",
+    "Fact"
+   ],
+   [
+    "What do we call frozen rain falling as balls of ice?",
+    "Hail",
+    "Sleet",
+    "Snow",
+    "Frost"
+   ],
+   [
+    "What do you call the path of a planet around the Sun?",
+    "Orbit",
+    "Axis",
+    "Equator",
+    "Spin"
+   ],
+   [
+    "What do we call animals that eat only plants?",
+    "Herbivores",
+    "Carnivores",
+    "Omnivores",
+    "Insectivores"
+   ],
+   [
+    "What do we call animals that eat only meat?",
+    "Carnivores",
+    "Herbivores",
+    "Omnivores",
+    "Detritivores"
+   ],
+   [
+    "What state of matter is steam?",
+    "Gas",
+    "Liquid",
+    "Solid",
+    "Plasma"
+   ],
+   [
+    "What state of matter is ice?",
+    "Solid",
+    "Liquid",
+    "Gas",
+    "Plasma"
+   ],
+   [
+    "What does a magnet attract?",
+    "Iron",
+    "Wood",
+    "Glass",
+    "Plastic"
+   ],
+   [
+    "What do you call a scientist who studies rocks?",
+    "Geologist",
+    "Biologist",
+    "Chemist",
+    "Astronomer"
+   ],
+   [
+    "What do plants release into the air that we breathe?",
+    "Oxygen",
+    "Carbon dioxide",
+    "Nitrogen",
+    "Helium"
+   ],
+   [
+    "What is the young form of a frog called?",
+    "Tadpole",
+    "Larva",
+    "Fry",
+    "Grub"
+   ],
+   [
+    "What do you call a scientist who studies living things?",
+    "Biologist",
+    "Geologist",
+    "Physicist",
+    "Chemist"
+   ],
+   [
+    "Which of these is a liquid at room temperature?",
+    "Water",
+    "Ice",
+    "Salt",
+    "Sand"
+   ],
+   [
+    "What do we call the change from liquid to gas?",
+    "Evaporation",
+    "Freezing",
+    "Melting",
+    "Condensation"
+   ],
+   [
+    "What do we call the change from solid to liquid?",
+    "Melting",
+    "Freezing",
+    "Boiling",
+    "Condensation"
+   ],
+   [
+    "What is the hard outer layer of a tree trunk called?",
+    "Bark",
+    "Sap",
+    "Root",
+    "Leaf"
+   ],
+   [
+    "What gas do humans breathe out?",
+    "Carbon dioxide",
+    "Oxygen",
+    "Helium",
+    "Hydrogen"
+   ],
+   [
+    "What do you call water falling from clouds?",
+    "Rain",
+    "Dew",
+    "Fog",
+    "Steam"
+   ],
+   [
+    "What part of a plant is usually underground?",
+    "Roots",
+    "Leaves",
+    "Flowers",
+    "Fruit"
+   ],
+   [
+    "What do bees carry from flower to flower?",
+    "Pollen",
+    "Sand",
+    "Water",
+    "Seeds"
+   ],
+   [
+    "How many colors are in a rainbow?",
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   [
+    "What do we call a scientist who studies stars and planets?",
+    "Astronomer",
+    "Astrologer",
+    "Geologist",
+    "Botanist"
+   ],
+   [
+    "What is the main gas in a balloon that floats?",
+    "Helium",
+    "Oxygen",
+    "Carbon dioxide",
+    "Nitrogen"
+   ],
+   [
+    "What is the boiling of water an example of?",
+    "Physical change",
+    "Chemical change",
+    "Nuclear reaction",
+    "Erosion"
+   ],
+   [
+    "What type of energy does the Sun give us?",
+    "Light and heat",
+    "Sound",
+    "Nuclear only",
+    "Magnetic"
+   ],
+   [
+    "What is it called when a solid turns straight into gas?",
+    "Sublimation",
+    "Evaporation",
+    "Melting",
+    "Condensation"
+   ],
+   [
+    "What do you call an animal with a backbone?",
+    "Vertebrate",
+    "Invertebrate",
+    "Mammal",
+    "Reptile"
+   ],
+   [
+    "What do you call an animal without a backbone?",
+    "Invertebrate",
+    "Vertebrate",
+    "Amphibian",
+    "Mammal"
+   ],
+   [
+    "What do you call molten rock that flows out of a volcano?",
+    "Lava",
+    "Magma",
+    "Ash",
+    "Basalt"
+   ],
+   [
+    "What do you call molten rock below the Earth's surface?",
+    "Magma",
+    "Lava",
+    "Obsidian",
+    "Pumice"
+   ],
+   [
+    "Which simple machine is a ramp?",
+    "Inclined plane",
+    "Lever",
+    "Pulley",
+    "Wheel and axle"
+   ],
+   [
+    "Which simple machine is a seesaw?",
+    "Lever",
+    "Pulley",
+    "Wedge",
+    "Screw"
+   ],
+   [
+    "What is the center of the Earth called?",
+    "Core",
+    "Crust",
+    "Mantle",
+    "Shell"
+   ],
+   [
+    "What is the outermost layer of the Earth called?",
+    "Crust",
+    "Core",
+    "Mantle",
+    "Lithium"
+   ],
+   [
+    "What do you call energy of motion?",
+    "Kinetic energy",
+    "Potential energy",
+    "Thermal energy",
+    "Chemical energy"
+   ],
+   [
+    "Which gas makes up most of the Sun?",
+    "Hydrogen",
+    "Oxygen",
+    "Helium",
+    "Carbon"
+   ],
+   [
+    "What is a baby plant growing from a seed called?",
+    "Seedling",
+    "Sapling",
+    "Bud",
+    "Spore"
+   ],
+   [
+    "What makes a shadow?",
+    "Blocking light",
+    "Reflecting sound",
+    "Magnetism",
+    "Gravity"
+   ],
+   [
+    "What is the name for animals that are active at night?",
+    "Nocturnal",
+    "Diurnal",
+    "Hibernating",
+    "Migratory"
+   ],
+   [
+    "Which sense organ detects sound?",
+    "Ear",
+    "Eye",
+    "Nose",
+    "Tongue"
+   ],
+   [
+    "What tool measures temperature?",
+    "Thermometer",
+    "Barometer",
+    "Ruler",
+    "Scale"
    ]
   ],
   "m": [
@@ -992,6 +1293,300 @@ window.TT_Q_EXTRA = {
     "Sound",
     "They travel at the same speed",
     "It depends on the weather"
+   ],
+   [
+    "What is the term for a liquid turning into a solid?",
+    "Freezing",
+    "Melting",
+    "Evaporation",
+    "Sublimation"
+   ],
+   [
+    "What element makes up most of a diamond?",
+    "Carbon",
+    "Silicon",
+    "Oxygen",
+    "Calcium"
+   ],
+   [
+    "What is the chemical symbol for iron?",
+    "Fe",
+    "Ir",
+    "In",
+    "I"
+   ],
+   [
+    "What is the chemical symbol for silver?",
+    "Ag",
+    "Si",
+    "Sv",
+    "Au"
+   ],
+   [
+    "What is the chemical symbol for potassium?",
+    "K",
+    "P",
+    "Po",
+    "Pt"
+   ],
+   [
+    "What is the chemical formula for table salt?",
+    "NaCl",
+    "KCl",
+    "NaOH",
+    "HCl"
+   ],
+   [
+    "What is the chemical formula for carbon dioxide?",
+    "CO2",
+    "CO",
+    "C2O",
+    "O2"
+   ],
+   [
+    "What is the process by which plants make food?",
+    "Photosynthesis",
+    "Respiration",
+    "Digestion",
+    "Transpiration"
+   ],
+   [
+    "What is the study of heredity and genes called?",
+    "Genetics",
+    "Ecology",
+    "Botany",
+    "Zoology"
+   ],
+   [
+    "What carries genetic information in cells?",
+    "DNA",
+    "ATP",
+    "Hemoglobin",
+    "Insulin"
+   ],
+   [
+    "What is the unit of electric current?",
+    "Ampere",
+    "Volt",
+    "Watt",
+    "Ohm"
+   ],
+   [
+    "What is the unit of power?",
+    "Watt",
+    "Joule",
+    "Newton",
+    "Volt"
+   ],
+   [
+    "What is the unit of force?",
+    "Newton",
+    "Joule",
+    "Pascal",
+    "Watt"
+   ],
+   [
+    "What is the unit of energy?",
+    "Joule",
+    "Watt",
+    "Newton",
+    "Kelvin"
+   ],
+   [
+    "Who developed the theory of relativity?",
+    "Albert Einstein",
+    "Isaac Newton",
+    "Niels Bohr",
+    "Galileo"
+   ],
+   [
+    "Who is known for the theory of evolution by natural selection?",
+    "Charles Darwin",
+    "Gregor Mendel",
+    "Louis Pasteur",
+    "Alfred Nobel"
+   ],
+   [
+    "What do we call a substance with a pH below 7?",
+    "Acid",
+    "Base",
+    "Salt",
+    "Neutral"
+   ],
+   [
+    "What do we call a substance with a pH above 7?",
+    "Base",
+    "Acid",
+    "Isotope",
+    "Ion"
+   ],
+   [
+    "What is the hardest part of the human body?",
+    "Tooth enamel",
+    "Bone",
+    "Nail",
+    "Cartilage"
+   ],
+   [
+    "What type of rock is formed from cooled lava?",
+    "Igneous",
+    "Sedimentary",
+    "Metamorphic",
+    "Limestone"
+   ],
+   [
+    "What type of rock is formed in layers from sediment?",
+    "Sedimentary",
+    "Igneous",
+    "Metamorphic",
+    "Granite"
+   ],
+   [
+    "What scale is used to measure earthquake strength?",
+    "Richter scale",
+    "Beaufort scale",
+    "Mohs scale",
+    "Kelvin scale"
+   ],
+   [
+    "What scale measures the hardness of minerals?",
+    "Mohs scale",
+    "Richter scale",
+    "pH scale",
+    "Fujita scale"
+   ],
+   [
+    "How many elements are on the periodic table, as of 2025?",
+    "118",
+    "108",
+    "112",
+    "126"
+   ],
+   [
+    "What is the most abundant gas in the air we breathe out?",
+    "Nitrogen",
+    "Carbon dioxide",
+    "Oxygen",
+    "Argon"
+   ],
+   [
+    "What is a positively charged particle in an atom?",
+    "Proton",
+    "Electron",
+    "Neutron",
+    "Photon"
+   ],
+   [
+    "What is a negatively charged particle in an atom?",
+    "Electron",
+    "Proton",
+    "Neutron",
+    "Quark"
+   ],
+   [
+    "What is the speed of sound in air, roughly?",
+    "343 meters per second",
+    "34 meters per second",
+    "3,430 meters per second",
+    "30,000 meters per second"
+   ],
+   [
+    "What is absolute zero in Celsius?",
+    "-273.15",
+    "-100",
+    "-459.67",
+    "0"
+   ],
+   [
+    "What kind of lens is thicker in the middle?",
+    "Convex",
+    "Concave",
+    "Flat",
+    "Prism"
+   ],
+   [
+    "Which element is needed for a fire to burn?",
+    "Oxygen",
+    "Nitrogen",
+    "Helium",
+    "Neon"
+   ],
+   [
+    "What is the name for the bending of light as it passes through water?",
+    "Refraction",
+    "Reflection",
+    "Diffraction",
+    "Absorption"
+   ],
+   [
+    "What organelle contains a plant cell's chlorophyll?",
+    "Chloroplast",
+    "Nucleus",
+    "Ribosome",
+    "Vacuole"
+   ],
+   [
+    "What layer of the atmosphere do we live in?",
+    "Troposphere",
+    "Stratosphere",
+    "Mesosphere",
+    "Thermosphere"
+   ],
+   [
+    "Which layer of the atmosphere holds the ozone layer?",
+    "Stratosphere",
+    "Troposphere",
+    "Exosphere",
+    "Mesosphere"
+   ],
+   [
+    "What type of energy is stored in a stretched rubber band?",
+    "Elastic potential energy",
+    "Kinetic energy",
+    "Nuclear energy",
+    "Sound energy"
+   ],
+   [
+    "What do you call a mixture where one substance dissolves in another?",
+    "Solution",
+    "Suspension",
+    "Compound",
+    "Element"
+   ],
+   [
+    "What is the common name for sodium bicarbonate?",
+    "Baking soda",
+    "Table salt",
+    "Bleach",
+    "Vinegar"
+   ],
+   [
+    "What is vinegar's main acid?",
+    "Acetic acid",
+    "Citric acid",
+    "Lactic acid",
+    "Sulfuric acid"
+   ],
+   [
+    "Which noble gas glows red-orange in signs?",
+    "Neon",
+    "Argon",
+    "Krypton",
+    "Xenon"
+   ],
+   [
+    "What metal is the best conductor of electricity?",
+    "Silver",
+    "Copper",
+    "Gold",
+    "Aluminum"
+   ],
+   [
+    "What is the term for an animal's natural home?",
+    "Habitat",
+    "Niche",
+    "Biome",
+    "Colony"
    ]
   ],
   "h": [
@@ -1015,6 +1610,300 @@ window.TT_Q_EXTRA = {
     "12",
     "8",
     "4"
+   ],
+   [
+    "What is the chemical symbol for lead?",
+    "Pb",
+    "Le",
+    "Ld",
+    "Pl"
+   ],
+   [
+    "What is the chemical symbol for mercury?",
+    "Hg",
+    "Me",
+    "Mr",
+    "Mc"
+   ],
+   [
+    "What is the chemical symbol for antimony?",
+    "Sb",
+    "An",
+    "At",
+    "Sn"
+   ],
+   [
+    "What is the chemical symbol for tin?",
+    "Sn",
+    "Ti",
+    "Tn",
+    "Sb"
+   ],
+   [
+    "What is Avogadro's number, approximately?",
+    "6.022 × 10^23",
+    "3.14 × 10^8",
+    "9.81 × 10^2",
+    "1.6 × 10^-19"
+   ],
+   [
+    "What is the most electronegative element?",
+    "Fluorine",
+    "Oxygen",
+    "Chlorine",
+    "Nitrogen"
+   ],
+   [
+    "What is the half-life of carbon-14, roughly?",
+    "5,730 years",
+    "1,200 years",
+    "50,000 years",
+    "570 years"
+   ],
+   [
+    "Who created the first version of the periodic table?",
+    "Dmitri Mendeleev",
+    "John Dalton",
+    "Antoine Lavoisier",
+    "Ernest Rutherford"
+   ],
+   [
+    "Who discovered the electron?",
+    "J.J. Thomson",
+    "Ernest Rutherford",
+    "Niels Bohr",
+    "James Chadwick"
+   ],
+   [
+    "Who discovered the neutron?",
+    "James Chadwick",
+    "J.J. Thomson",
+    "Enrico Fermi",
+    "Max Planck"
+   ],
+   [
+    "Which scientist proposed the uncertainty principle?",
+    "Werner Heisenberg",
+    "Erwin Schrödinger",
+    "Paul Dirac",
+    "Max Born"
+   ],
+   [
+    "What is the name of the particle that carries light?",
+    "Photon",
+    "Gluon",
+    "Boson",
+    "Lepton"
+   ],
+   [
+    "Which non-metal element is liquid at room temperature?",
+    "Bromine",
+    "Iodine",
+    "Chlorine",
+    "Fluorine"
+   ],
+   [
+    "What is the SI unit of magnetic flux density?",
+    "Tesla",
+    "Weber",
+    "Henry",
+    "Gauss"
+   ],
+   [
+    "What is the SI unit of frequency?",
+    "Hertz",
+    "Decibel",
+    "Pascal",
+    "Joule"
+   ],
+   [
+    "What is the SI unit of pressure?",
+    "Pascal",
+    "Bar",
+    "Atmosphere",
+    "Newton"
+   ],
+   [
+    "What is the SI base unit of temperature?",
+    "Kelvin",
+    "Celsius",
+    "Fahrenheit",
+    "Rankine"
+   ],
+   [
+    "What is the name of the process where a cell divides into two identical cells?",
+    "Mitosis",
+    "Meiosis",
+    "Osmosis",
+    "Fission only"
+   ],
+   [
+    "What process makes sex cells with half the chromosomes?",
+    "Meiosis",
+    "Mitosis",
+    "Cloning",
+    "Budding"
+   ],
+   [
+    "How many chromosomes do humans normally have?",
+    "46",
+    "23",
+    "44",
+    "48"
+   ],
+   [
+    "What is the powerhouse molecule that stores energy in cells?",
+    "ATP",
+    "DNA",
+    "RNA",
+    "NADH"
+   ],
+   [
+    "What is the name for the movement of water across a membrane?",
+    "Osmosis",
+    "Diffusion",
+    "Active transport",
+    "Filtration"
+   ],
+   [
+    "What is the term for an atom with a different number of neutrons?",
+    "Isotope",
+    "Ion",
+    "Isomer",
+    "Allotrope"
+   ],
+   [
+    "What is the term for a charged atom?",
+    "Ion",
+    "Isotope",
+    "Molecule",
+    "Radical"
+   ],
+   [
+    "What type of bond involves the transfer of electrons?",
+    "Ionic",
+    "Covalent",
+    "Hydrogen",
+    "Metallic"
+   ],
+   [
+    "What is the hardest known natural mineral after diamond?",
+    "Corundum",
+    "Topaz",
+    "Quartz",
+    "Talc"
+   ],
+   [
+    "What is the softest mineral on the Mohs scale?",
+    "Talc",
+    "Gypsum",
+    "Calcite",
+    "Fluorite"
+   ],
+   [
+    "Which gas causes most of the greenhouse effect on Earth?",
+    "Water vapor",
+    "Methane",
+    "Carbon dioxide",
+    "Ozone"
+   ],
+   [
+    "What is the gas that smells like rotten eggs?",
+    "Hydrogen sulfide",
+    "Methane",
+    "Ammonia",
+    "Chlorine"
+   ],
+   [
+    "Which element was first discovered in the Sun before Earth?",
+    "Helium",
+    "Hydrogen",
+    "Neon",
+    "Argon"
+   ],
+   [
+    "What is the acceleration due to gravity on Earth?",
+    "9.8 m/s²",
+    "8.9 m/s²",
+    "10.8 m/s²",
+    "6.7 m/s²"
+   ],
+   [
+    "Who first measured the charge of the electron with an oil drop experiment?",
+    "Robert Millikan",
+    "Michael Faraday",
+    "J.J. Thomson",
+    "Max Planck"
+   ],
+   [
+    "What is the scientific study of fungi called?",
+    "Mycology",
+    "Phycology",
+    "Entomology",
+    "Virology"
+   ],
+   [
+    "What is the scientific study of insects called?",
+    "Entomology",
+    "Etymology",
+    "Ornithology",
+    "Herpetology"
+   ],
+   [
+    "What is the scientific study of birds called?",
+    "Ornithology",
+    "Oology",
+    "Ichthyology",
+    "Mammalogy"
+   ],
+   [
+    "What is the scientific study of fish called?",
+    "Ichthyology",
+    "Herpetology",
+    "Malacology",
+    "Limnology"
+   ],
+   [
+    "What is the scientific name for the kneecap?",
+    "Patella",
+    "Scapula",
+    "Tibia",
+    "Fibula"
+   ],
+   [
+    "What is the name of the supercontinent that existed 300 million years ago?",
+    "Pangaea",
+    "Gondwana",
+    "Laurasia",
+    "Rodinia"
+   ],
+   [
+    "What is the boundary between Earth's crust and mantle called?",
+    "Moho",
+    "Gutenberg",
+    "Lehmann",
+    "Conrad"
+   ],
+   [
+    "What is the name for the bright glow in polar skies?",
+    "Aurora",
+    "Zodiacal light",
+    "Airglow",
+    "Halo"
+   ],
+   [
+    "What is the chemical formula for ozone?",
+    "O3",
+    "O2",
+    "CO3",
+    "H2O2"
+   ],
+   [
+    "What does the 'c' stand for in E = mc²?",
+    "Speed of light",
+    "Constant",
+    "Charge",
+    "Calorie"
    ]
   ]
  },
@@ -1033,6 +1922,307 @@ window.TT_Q_EXTRA = {
     "Vienna",
     "Prague",
     "Warsaw"
+   ],
+   [
+    "What were the large stone circles at Salisbury Plain called?",
+    "Stonehenge",
+    "Avebury",
+    "Callanish",
+    "Newgrange"
+   ],
+   [
+    "Who sewed the first American flag, according to legend?",
+    "Betsy Ross",
+    "Martha Washington",
+    "Abigail Adams",
+    "Dolley Madison"
+   ],
+   [
+    "What metal-working age came after the Stone Age?",
+    "Bronze Age",
+    "Iron Age",
+    "Steel Age",
+    "Gold Age"
+   ],
+   [
+    "Which American holiday celebrates the Declaration of Independence?",
+    "Fourth of July",
+    "Memorial Day",
+    "Labor Day",
+    "Presidents' Day"
+   ],
+   [
+    "Which pair of explorers mapped the American West from 1804 to 1806?",
+    "Lewis and Clark",
+    "Stanley and Livingstone",
+    "Burke and Wills",
+    "Mason and Dixon"
+   ],
+   [
+    "What was the name of the Underground Railroad's famous conductor?",
+    "Harriet Tubman",
+    "Sojourner Truth",
+    "Frederick Douglass",
+    "Rosa Parks"
+   ],
+   [
+    "Who was the US president during the Civil War?",
+    "Abraham Lincoln",
+    "George Washington",
+    "Ulysses S. Grant",
+    "Andrew Jackson"
+   ],
+   [
+    "Which explorer sailed to the Americas in 1492?",
+    "Christopher Columbus",
+    "Magellan",
+    "Vasco da Gama",
+    "Marco Polo"
+   ],
+   [
+    "What ship carried the Pilgrims to America in 1620?",
+    "Mayflower",
+    "Santa Maria",
+    "Endeavour",
+    "Victoria"
+   ],
+   [
+    "Which country did the US declare independence from?",
+    "Great Britain",
+    "France",
+    "Spain",
+    "Netherlands"
+   ],
+   [
+    "In which year did World War I begin?",
+    "1914",
+    "1918",
+    "1939",
+    "1905"
+   ],
+   [
+    "What wall divided a German city from 1961 to 1989?",
+    "Berlin Wall",
+    "Hadrian's Wall",
+    "Great Wall",
+    "Western Wall"
+   ],
+   [
+    "Which civil rights leader gave the 'I Have a Dream' speech?",
+    "Martin Luther King Jr.",
+    "Malcolm X",
+    "Rosa Parks",
+    "John Lewis"
+   ],
+   [
+    "Who refused to give up her bus seat in Montgomery in 1955?",
+    "Rosa Parks",
+    "Harriet Tubman",
+    "Ruby Bridges",
+    "Coretta Scott King"
+   ],
+   [
+    "Which ancient city was buried by Mount Vesuvius?",
+    "Pompeii",
+    "Athens",
+    "Troy",
+    "Carthage"
+   ],
+   [
+    "Who was the famous queen of ancient Egypt linked to Mark Antony?",
+    "Cleopatra",
+    "Nefertiti",
+    "Hatshepsut",
+    "Isis"
+   ],
+   [
+    "Who was the leader of Nazi Germany?",
+    "Adolf Hitler",
+    "Joseph Stalin",
+    "Benito Mussolini",
+    "Otto von Bismarck"
+   ],
+   [
+    "Which document begins 'We the People'?",
+    "US Constitution",
+    "Declaration of Independence",
+    "Magna Carta",
+    "Bill of Rights"
+   ],
+   [
+    "Which knights sat at a round table in legend?",
+    "King Arthur's",
+    "Charlemagne's",
+    "Robin Hood's",
+    "Richard's"
+   ],
+   [
+    "Which Italian city has a famous leaning tower?",
+    "Pisa",
+    "Rome",
+    "Venice",
+    "Florence"
+   ],
+   [
+    "What were the Viking ships called?",
+    "Longships",
+    "Galleons",
+    "Junks",
+    "Triremes"
+   ],
+   [
+    "Which ancient wonder was in Alexandria?",
+    "Lighthouse",
+    "Hanging Gardens",
+    "Colossus",
+    "Great Pyramid"
+   ],
+   [
+    "What is the name of the US president's house?",
+    "The White House",
+    "Capitol",
+    "Pentagon",
+    "Blair House"
+   ],
+   [
+    "Which famous nurse was called 'The Lady with the Lamp'?",
+    "Florence Nightingale",
+    "Clara Barton",
+    "Mary Seacole",
+    "Edith Cavell"
+   ],
+   [
+    "Which empire was ruled by Julius Caesar?",
+    "Roman",
+    "Greek",
+    "Persian",
+    "Ottoman"
+   ],
+   [
+    "Who was the first woman to fly solo across the Atlantic?",
+    "Amelia Earhart",
+    "Bessie Coleman",
+    "Harriet Quimby",
+    "Jacqueline Cochran"
+   ],
+   [
+    "What disaster hit the Titanic?",
+    "It hit an iceberg",
+    "It caught fire",
+    "A storm",
+    "A torpedo"
+   ],
+   [
+    "Which ancient people built Machu Picchu?",
+    "Inca",
+    "Maya",
+    "Aztec",
+    "Olmec"
+   ],
+   [
+    "Which emperor was exiled to Elba?",
+    "Napoleon",
+    "Julius Caesar",
+    "Charlemagne",
+    "Nero"
+   ],
+   [
+    "Which famous US president is on the penny?",
+    "Abraham Lincoln",
+    "George Washington",
+    "Thomas Jefferson",
+    "Franklin Roosevelt"
+   ],
+   [
+    "Who was the first person to orbit Earth?",
+    "Yuri Gagarin",
+    "Neil Armstrong",
+    "John Glenn",
+    "Alan Shepard"
+   ],
+   [
+    "In which country did the Renaissance begin?",
+    "Italy",
+    "France",
+    "England",
+    "Spain"
+   ],
+   [
+    "What was the name of the ship Charles Darwin sailed on?",
+    "HMS Beagle",
+    "HMS Victory",
+    "Endeavour",
+    "Bounty"
+   ],
+   [
+    "Which famous outlaw lived in Sherwood Forest in legend?",
+    "Robin Hood",
+    "Billy the Kid",
+    "Ned Kelly",
+    "Jesse James"
+   ],
+   [
+    "Which country did Napoleon rule?",
+    "France",
+    "Spain",
+    "Italy",
+    "Austria"
+   ],
+   [
+    "Who was the first African American US president?",
+    "Barack Obama",
+    "Colin Powell",
+    "Jesse Jackson",
+    "Kamala Harris"
+   ],
+   [
+    "Which war was fought between the North and South of the US?",
+    "Civil War",
+    "Revolutionary War",
+    "War of 1812",
+    "Mexican-American War"
+   ],
+   [
+    "What did people in the Stone Age mostly make tools from?",
+    "Stone",
+    "Iron",
+    "Bronze",
+    "Steel"
+   ],
+   [
+    "Which famous wall was built across northern England by the Romans?",
+    "Hadrian's Wall",
+    "Offa's Dyke",
+    "Antonine Wall",
+    "Berlin Wall"
+   ],
+   [
+    "Who was king of England when he broke from the Catholic Church to divorce?",
+    "Henry VIII",
+    "Richard III",
+    "Edward VI",
+    "James I"
+   ],
+   [
+    "Which queen ruled Britain for over 70 years until 2022?",
+    "Elizabeth II",
+    "Victoria",
+    "Mary I",
+    "Anne"
+   ],
+   [
+    "In which city was President John F. Kennedy assassinated?",
+    "Dallas",
+    "Houston",
+    "Washington, D.C.",
+    "Chicago"
+   ],
+   [
+    "Which famous document did King John sign in 1215?",
+    "Magna Carta",
+    "Domesday Book",
+    "Bill of Rights",
+    "Treaty of Paris"
    ]
   ],
   "m": [
@@ -1042,6 +2232,314 @@ window.TT_Q_EXTRA = {
     "Florence Nightingale",
     "Rosalind Franklin",
     "Ada Lovelace"
+   ],
+   [
+    "In which year did the American Revolution begin?",
+    "1775",
+    "1776",
+    "1765",
+    "1781"
+   ],
+   [
+    "In which year did the French Revolution begin?",
+    "1789",
+    "1776",
+    "1799",
+    "1812"
+   ],
+   [
+    "Who was the first emperor of Rome?",
+    "Augustus",
+    "Julius Caesar",
+    "Nero",
+    "Caligula"
+   ],
+   [
+    "Which battle was Napoleon's final defeat?",
+    "Waterloo",
+    "Trafalgar",
+    "Austerlitz",
+    "Leipzig"
+   ],
+   [
+    "Which city was the capital of the Byzantine Empire?",
+    "Constantinople",
+    "Rome",
+    "Athens",
+    "Alexandria"
+   ],
+   [
+    "What was the name of the Allied invasion of Normandy in 1944?",
+    "Operation Overlord",
+    "Operation Barbarossa",
+    "Operation Torch",
+    "Operation Market Garden"
+   ],
+   [
+    "Which country first used atomic bombs in war?",
+    "United States",
+    "Germany",
+    "Soviet Union",
+    "Japan"
+   ],
+   [
+    "Which two Japanese cities were hit by atomic bombs?",
+    "Hiroshima and Nagasaki",
+    "Tokyo and Osaka",
+    "Kyoto and Kobe",
+    "Yokohama and Sendai"
+   ],
+   [
+    "What was the name of the policy of racial segregation in South Africa?",
+    "Apartheid",
+    "Jim Crow",
+    "Segregation Act",
+    "Pass Laws"
+   ],
+   [
+    "Who became South Africa's first Black president in 1994?",
+    "Nelson Mandela",
+    "Desmond Tutu",
+    "Thabo Mbeki",
+    "Jacob Zuma"
+   ],
+   [
+    "In which year did the Soviet Union collapse?",
+    "1991",
+    "1989",
+    "1985",
+    "1993"
+   ],
+   [
+    "Who was the Soviet leader during most of WWII?",
+    "Joseph Stalin",
+    "Vladimir Lenin",
+    "Nikita Khrushchev",
+    "Leonid Brezhnev"
+   ],
+   [
+    "Which empire built Angkor Wat?",
+    "Khmer Empire",
+    "Mughal Empire",
+    "Ming Dynasty",
+    "Maurya Empire"
+   ],
+   [
+    "Who led India's nonviolent independence movement?",
+    "Mahatma Gandhi",
+    "Jawaharlal Nehru",
+    "Muhammad Ali Jinnah",
+    "Subhas Chandra Bose"
+   ],
+   [
+    "In which year did India gain independence?",
+    "1947",
+    "1950",
+    "1945",
+    "1939"
+   ],
+   [
+    "Which explorer's crew first circumnavigated the globe?",
+    "Ferdinand Magellan",
+    "Francis Drake",
+    "James Cook",
+    "Vasco da Gama"
+   ],
+   [
+    "Which plague killed about a third of Europe in the 1300s?",
+    "Black Death",
+    "Spanish Flu",
+    "Smallpox",
+    "Cholera"
+   ],
+   [
+    "Who was the first woman prime minister of the UK?",
+    "Margaret Thatcher",
+    "Theresa May",
+    "Liz Truss",
+    "Indira Gandhi"
+   ],
+   [
+    "Which US president bought Louisiana from France?",
+    "Thomas Jefferson",
+    "James Madison",
+    "John Adams",
+    "James Monroe"
+   ],
+   [
+    "In which year did the Wall Street Crash happen?",
+    "1929",
+    "1919",
+    "1933",
+    "1941"
+   ],
+   [
+    "What event started the US entry into WWII?",
+    "Pearl Harbor attack",
+    "D-Day",
+    "Sinking of Lusitania",
+    "Battle of Midway"
+   ],
+   [
+    "Which Aztec capital stood where Mexico City is now?",
+    "Tenochtitlan",
+    "Cusco",
+    "Teotihuacan",
+    "Chichen Itza"
+   ],
+   [
+    "Who conquered the Aztec Empire?",
+    "Hernán Cortés",
+    "Francisco Pizarro",
+    "Juan Ponce de León",
+    "Hernando de Soto"
+   ],
+   [
+    "Who conquered the Inca Empire?",
+    "Francisco Pizarro",
+    "Hernán Cortés",
+    "Simón Bolívar",
+    "Pedro de Alvarado"
+   ],
+   [
+    "Which Mongol leader founded the largest land empire?",
+    "Genghis Khan",
+    "Kublai Khan",
+    "Tamerlane",
+    "Attila"
+   ],
+   [
+    "Which queen of England defeated the Spanish Armada?",
+    "Elizabeth I",
+    "Mary I",
+    "Victoria",
+    "Anne"
+   ],
+   [
+    "In which year was the Spanish Armada defeated?",
+    "1588",
+    "1066",
+    "1666",
+    "1415"
+   ],
+   [
+    "Which city suffered a Great Fire in 1666?",
+    "London",
+    "Paris",
+    "Rome",
+    "Chicago"
+   ],
+   [
+    "Which US president resigned after the Watergate scandal?",
+    "Richard Nixon",
+    "Gerald Ford",
+    "Lyndon Johnson",
+    "Jimmy Carter"
+   ],
+   [
+    "What was the Cold War rivalry mainly between?",
+    "USA and Soviet Union",
+    "USA and China",
+    "UK and Germany",
+    "France and Russia"
+   ],
+   [
+    "Which crisis in 1962 brought the US and USSR close to nuclear war?",
+    "Cuban Missile Crisis",
+    "Berlin Airlift",
+    "Bay of Pigs",
+    "Suez Crisis"
+   ],
+   [
+    "Who was the Cuban revolutionary leader who ruled for decades?",
+    "Fidel Castro",
+    "Che Guevara",
+    "Fulgencio Batista",
+    "Raúl Castro only"
+   ],
+   [
+    "Which Egyptian boy king's tomb was found in 1922?",
+    "Tutankhamun",
+    "Ramses II",
+    "Khufu",
+    "Akhenaten"
+   ],
+   [
+    "Who discovered Tutankhamun's tomb?",
+    "Howard Carter",
+    "Lord Carnarvon",
+    "Flinders Petrie",
+    "Zahi Hawass"
+   ],
+   [
+    "What was the ancient trade route linking China and Europe?",
+    "Silk Road",
+    "Spice Road",
+    "Amber Road",
+    "Royal Road"
+   ],
+   [
+    "Who was the first Chinese emperor's famous army made of?",
+    "Terracotta",
+    "Bronze",
+    "Jade",
+    "Gold"
+   ],
+   [
+    "Which ship did Francis Drake sail around the world?",
+    "Golden Hind",
+    "Mary Rose",
+    "Revenge",
+    "Victory"
+   ],
+   [
+    "Which war was fought from 1950 to 1953 on a peninsula in Asia?",
+    "Korean War",
+    "Vietnam War",
+    "Boxer Rebellion",
+    "Opium War"
+   ],
+   [
+    "Which US president launched the New Deal?",
+    "Franklin D. Roosevelt",
+    "Herbert Hoover",
+    "Harry Truman",
+    "Woodrow Wilson"
+   ],
+   [
+    "Who wrote the Communist Manifesto with Friedrich Engels?",
+    "Karl Marx",
+    "Lenin",
+    "Trotsky",
+    "Stalin"
+   ],
+   [
+    "Which ancient Greek city was famous for its warriors?",
+    "Sparta",
+    "Athens",
+    "Corinth",
+    "Thebes"
+   ],
+   [
+    "Which famous battle had 300 Spartans fighting Persia?",
+    "Thermopylae",
+    "Marathon",
+    "Salamis",
+    "Plataea"
+   ],
+   [
+    "What did the 19th Amendment give American women?",
+    "The right to vote",
+    "The right to own property",
+    "The right to work",
+    "The right to divorce"
+   ],
+   [
+    "In which year did the Berlin Wall go up?",
+    "1961",
+    "1949",
+    "1953",
+    "1971"
    ]
   ],
   "h": [
@@ -1072,11 +2570,614 @@ window.TT_Q_EXTRA = {
     "The Lighthouse",
     "The Mausoleum",
     "The Hanging Gardens"
+   ],
+   [
+    "Which Roman emperor made Christianity legal?",
+    "Constantine",
+    "Nero",
+    "Diocletian",
+    "Hadrian"
+   ],
+   [
+    "Which famous library burned in ancient Egypt?",
+    "Library of Alexandria",
+    "Library of Pergamum",
+    "Library of Nineveh",
+    "Library of Celsus"
+   ],
+   [
+    "Who was the first Tudor king of England?",
+    "Henry VII",
+    "Henry VIII",
+    "Richard III",
+    "Edward IV"
+   ],
+   [
+    "Which Indian emperor spread Buddhism after the Kalinga war?",
+    "Ashoka",
+    "Akbar",
+    "Chandragupta",
+    "Harsha"
+   ],
+   [
+    "Who was the last tsar of Russia?",
+    "Nicholas II",
+    "Alexander III",
+    "Peter the Great",
+    "Ivan IV"
+   ],
+   [
+    "Who was the last pharaoh of Ancient Egypt?",
+    "Cleopatra VII",
+    "Ramses III",
+    "Ptolemy I",
+    "Nefertiti"
+   ],
+   [
+    "Whose assassination sparked World War I?",
+    "Archduke Franz Ferdinand",
+    "Kaiser Wilhelm II",
+    "Tsar Nicholas II",
+    "King Umberto I"
+   ],
+   [
+    "In which city was Franz Ferdinand assassinated?",
+    "Sarajevo",
+    "Vienna",
+    "Belgrade",
+    "Budapest"
+   ],
+   [
+    "Who was the first Holy Roman Emperor, crowned in 800?",
+    "Charlemagne",
+    "Otto I",
+    "Frederick Barbarossa",
+    "Charles V"
+   ],
+   [
+    "Which war lasted from 1337 to 1453?",
+    "Hundred Years' War",
+    "Thirty Years' War",
+    "Wars of the Roses",
+    "Seven Years' War"
+   ],
+   [
+    "Which English houses fought the Wars of the Roses?",
+    "Lancaster and York",
+    "Tudor and Stuart",
+    "Windsor and Hanover",
+    "Plantagenet and Norman"
+   ],
+   [
+    "What was the name of Henry VIII's first wife?",
+    "Catherine of Aragon",
+    "Anne Boleyn",
+    "Jane Seymour",
+    "Anne of Cleves"
+   ],
+   [
+    "Which ancient wonder stood on the island of Rhodes?",
+    "Colossus",
+    "Lighthouse",
+    "Mausoleum",
+    "Temple of Artemis"
+   ],
+   [
+    "Which Carthaginian general crossed the Alps with elephants?",
+    "Hannibal",
+    "Hamilcar",
+    "Scipio",
+    "Hasdrubal"
+   ],
+   [
+    "Which dynasty built most of the Great Wall we see today?",
+    "Ming",
+    "Han",
+    "Tang",
+    "Qing"
+   ],
+   [
+    "In which year did the Ottoman Empire capture Constantinople?",
+    "1453",
+    "1204",
+    "1517",
+    "1389"
+   ],
+   [
+    "Which revolution began in Russia in 1917?",
+    "October Revolution",
+    "Velvet Revolution",
+    "Glorious Revolution",
+    "Orange Revolution"
+   ],
+   [
+    "What was the name of the US program to land on the Moon?",
+    "Apollo",
+    "Gemini",
+    "Mercury",
+    "Artemis"
+   ],
+   [
+    "Which treaty created the European Union in 1993?",
+    "Maastricht Treaty",
+    "Treaty of Rome",
+    "Lisbon Treaty",
+    "Schengen Agreement"
+   ],
+   [
+    "Which empire was ruled by Suleiman the Magnificent?",
+    "Ottoman",
+    "Mughal",
+    "Safavid",
+    "Byzantine"
+   ],
+   [
+    "Who built the Taj Mahal?",
+    "Shah Jahan",
+    "Akbar",
+    "Aurangzeb",
+    "Babur"
+   ],
+   [
+    "Which battle in 1863 was a turning point of the US Civil War?",
+    "Gettysburg",
+    "Antietam",
+    "Bull Run",
+    "Shiloh"
+   ],
+   [
+    "Who was the Confederate army's top general?",
+    "Robert E. Lee",
+    "Stonewall Jackson",
+    "Ulysses S. Grant",
+    "William Sherman"
+   ],
+   [
+    "In which year did the US Civil War end?",
+    "1865",
+    "1863",
+    "1861",
+    "1870"
+   ],
+   [
+    "What was the name of the first permanent English settlement in America?",
+    "Jamestown",
+    "Plymouth",
+    "Roanoke",
+    "Boston"
+   ],
+   [
+    "Which 'lost colony' vanished in the 1580s?",
+    "Roanoke",
+    "Jamestown",
+    "Plymouth",
+    "St. Augustine"
+   ],
+   [
+    "Which Greek historian is called the 'Father of History'?",
+    "Herodotus",
+    "Thucydides",
+    "Plutarch",
+    "Xenophon"
+   ],
+   [
+    "Who was the Roman general who crossed the Rubicon?",
+    "Julius Caesar",
+    "Pompey",
+    "Mark Antony",
+    "Crassus"
+   ],
+   [
+    "On which date was Julius Caesar assassinated?",
+    "Ides of March",
+    "Kalends of April",
+    "Nones of May",
+    "Ides of June"
+   ],
+   [
+    "Which Mesopotamian king created an early law code?",
+    "Hammurabi",
+    "Nebuchadnezzar",
+    "Sargon",
+    "Gilgamesh"
+   ],
+   [
+    "What writing system did ancient Sumerians use?",
+    "Cuneiform",
+    "Hieroglyphics",
+    "Linear B",
+    "Sanskrit"
+   ],
+   [
+    "Which civilization built Chichen Itza?",
+    "Maya",
+    "Aztec",
+    "Inca",
+    "Olmec"
+   ],
+   [
+    "Which explorer reached India by sea around Africa in 1498?",
+    "Vasco da Gama",
+    "Bartolomeu Dias",
+    "Columbus",
+    "Magellan"
+   ],
+   [
+    "Who was the first person to reach the South Pole?",
+    "Roald Amundsen",
+    "Robert Falcon Scott",
+    "Ernest Shackleton",
+    "Richard Byrd"
+   ],
+   [
+    "Which ship was Ernest Shackleton's, crushed by ice in 1915?",
+    "Endurance",
+    "Discovery",
+    "Terra Nova",
+    "Fram"
+   ],
+   [
+    "In which year did the Chernobyl disaster happen?",
+    "1986",
+    "1979",
+    "1991",
+    "1984"
+   ],
+   [
+    "Which leader introduced glasnost and perestroika?",
+    "Mikhail Gorbachev",
+    "Boris Yeltsin",
+    "Leonid Brezhnev",
+    "Yuri Andropov"
+   ],
+   [
+    "In which year did Nelson Mandela leave prison?",
+    "1990",
+    "1985",
+    "1994",
+    "1988"
+   ],
+   [
+    "What were the Japanese warrior class called?",
+    "Samurai",
+    "Ninja",
+    "Shogun",
+    "Daimyo"
+   ],
+   [
+    "What was the title of Japan's military rulers?",
+    "Shogun",
+    "Samurai",
+    "Emperor",
+    "Daimyo"
+   ],
+   [
+    "Which Chinese leader led the Long March?",
+    "Mao Zedong",
+    "Chiang Kai-shek",
+    "Sun Yat-sen",
+    "Deng Xiaoping"
    ]
   ]
  },
  "Geography": {
-  "e": [],
+  "e": [
+   [
+    "Which country is famous for kangaroos and the Outback?",
+    "Australia",
+    "New Zealand",
+    "South Africa",
+    "Argentina"
+   ],
+   [
+    "Which US city is known as the Windy City?",
+    "Chicago",
+    "Boston",
+    "Seattle",
+    "Denver"
+   ],
+   [
+    "Which country is home to the city of Toronto?",
+    "Canada",
+    "USA",
+    "UK",
+    "Australia"
+   ],
+   [
+    "In which country is the Amazon rainforest mostly found?",
+    "Brazil",
+    "Peru",
+    "Colombia",
+    "Venezuela"
+   ],
+   [
+    "Which US state is famous for potatoes?",
+    "Idaho",
+    "Iowa",
+    "Ohio",
+    "Maine"
+   ],
+   [
+    "What is the capital of Canada's largest province by people, Ontario?",
+    "Toronto",
+    "Ottawa",
+    "Hamilton",
+    "London"
+   ],
+   [
+    "What is the capital of Italy?",
+    "Rome",
+    "Milan",
+    "Venice",
+    "Naples"
+   ],
+   [
+    "What is the capital of Japan?",
+    "Tokyo",
+    "Osaka",
+    "Kyoto",
+    "Seoul"
+   ],
+   [
+    "What is the capital of the United Kingdom?",
+    "London",
+    "Manchester",
+    "Edinburgh",
+    "Dublin"
+   ],
+   [
+    "What is the capital of Germany?",
+    "Berlin",
+    "Munich",
+    "Frankfurt",
+    "Hamburg"
+   ],
+   [
+    "What is the capital of Russia?",
+    "Moscow",
+    "St. Petersburg",
+    "Kyiv",
+    "Minsk"
+   ],
+   [
+    "What is the capital of China?",
+    "Beijing",
+    "Shanghai",
+    "Hong Kong",
+    "Taipei"
+   ],
+   [
+    "What is the capital of Mexico?",
+    "Mexico City",
+    "Cancún",
+    "Guadalajara",
+    "Tijuana"
+   ],
+   [
+    "What is the capital of the United States?",
+    "Washington, D.C.",
+    "New York City",
+    "Philadelphia",
+    "Boston"
+   ],
+   [
+    "On which continent is Brazil?",
+    "South America",
+    "Africa",
+    "North America",
+    "Europe"
+   ],
+   [
+    "On which continent is India?",
+    "Asia",
+    "Africa",
+    "Europe",
+    "Oceania"
+   ],
+   [
+    "Which ocean is on the east coast of the USA?",
+    "Atlantic",
+    "Pacific",
+    "Indian",
+    "Arctic"
+   ],
+   [
+    "What is the longest river in Africa?",
+    "Nile",
+    "Congo",
+    "Niger",
+    "Zambezi"
+   ],
+   [
+    "Which country has the most people?",
+    "India",
+    "China",
+    "USA",
+    "Indonesia"
+   ],
+   [
+    "Which country is directly north of the USA?",
+    "Canada",
+    "Mexico",
+    "Russia",
+    "Greenland"
+   ],
+   [
+    "Which country is directly south of the USA?",
+    "Mexico",
+    "Canada",
+    "Cuba",
+    "Guatemala"
+   ],
+   [
+    "What is the smallest continent?",
+    "Australia",
+    "Europe",
+    "Antarctica",
+    "South America"
+   ],
+   [
+    "Which continent is covered almost entirely by ice?",
+    "Antarctica",
+    "Europe",
+    "Asia",
+    "Greenland"
+   ],
+   [
+    "Which famous canyon is in Arizona?",
+    "Grand Canyon",
+    "Bryce Canyon",
+    "Zion",
+    "Copper Canyon"
+   ],
+   [
+    "Which famous falls are on the US–Canada border?",
+    "Niagara Falls",
+    "Victoria Falls",
+    "Angel Falls",
+    "Iguazu Falls"
+   ],
+   [
+    "Which city is home to the Eiffel Tower?",
+    "Paris",
+    "London",
+    "Rome",
+    "Berlin"
+   ],
+   [
+    "Which country is famous for tulips and windmills?",
+    "Netherlands",
+    "Belgium",
+    "Denmark",
+    "Germany"
+   ],
+   [
+    "Which country has a maple leaf on its flag?",
+    "Canada",
+    "USA",
+    "Mexico",
+    "Sweden"
+   ],
+   [
+    "What is the largest island in the world?",
+    "Greenland",
+    "Australia",
+    "Madagascar",
+    "Borneo"
+   ],
+   [
+    "Which US state is called the Sunshine State?",
+    "Florida",
+    "California",
+    "Arizona",
+    "Hawaii"
+   ],
+   [
+    "Which line divides Earth into Northern and Southern hemispheres?",
+    "Equator",
+    "Prime Meridian",
+    "Tropic of Capricorn",
+    "Date Line"
+   ],
+   [
+    "Which mountain range runs along western South America?",
+    "Andes",
+    "Rockies",
+    "Alps",
+    "Himalayas"
+   ],
+   [
+    "In which country is the Great Wall?",
+    "China",
+    "Japan",
+    "Mongolia",
+    "India"
+   ],
+   [
+    "In which country is the Taj Mahal?",
+    "India",
+    "Pakistan",
+    "Iran",
+    "Bangladesh"
+   ],
+   [
+    "Which country is home to the pyramids of Giza?",
+    "Egypt",
+    "Mexico",
+    "Sudan",
+    "Peru"
+   ],
+   [
+    "In which city is the Golden Gate Bridge?",
+    "San Francisco",
+    "Los Angeles",
+    "Seattle",
+    "New York City"
+   ],
+   [
+    "Which river runs through London?",
+    "Thames",
+    "Seine",
+    "Danube",
+    "Shannon"
+   ],
+   [
+    "Which river runs through Paris?",
+    "Seine",
+    "Thames",
+    "Rhine",
+    "Loire"
+   ],
+   [
+    "What is the capital of Greece?",
+    "Athens",
+    "Sparta",
+    "Thessaloniki",
+    "Crete"
+   ],
+   [
+    "Which US city is famous for casinos and the Strip?",
+    "Las Vegas",
+    "Reno",
+    "Atlantic City",
+    "Orlando"
+   ],
+   [
+    "What is the capital of South Korea?",
+    "Seoul",
+    "Busan",
+    "Pyongyang",
+    "Incheon"
+   ],
+   [
+    "Which country is home to Mount Fuji?",
+    "Japan",
+    "China",
+    "South Korea",
+    "Nepal"
+   ],
+   [
+    "What is the capital of Portugal?",
+    "Lisbon",
+    "Porto",
+    "Madrid",
+    "Faro"
+   ],
+   [
+    "Which country has Rio de Janeiro?",
+    "Brazil",
+    "Argentina",
+    "Portugal",
+    "Mexico"
+   ],
+   [
+    "What is the capital of Russia's neighbor Ukraine?",
+    "Kyiv",
+    "Lviv",
+    "Odesa",
+    "Kharkiv"
+   ]
+  ],
   "m": [
    [
     "Which river flows through Cairo?",
@@ -1098,6 +3199,300 @@ window.TT_Q_EXTRA = {
     "Florida",
     "California",
     "Hawaii"
+   ],
+   [
+    "What is the capital of Argentina?",
+    "Buenos Aires",
+    "Córdoba",
+    "Santiago",
+    "Montevideo"
+   ],
+   [
+    "What is the capital of Peru?",
+    "Lima",
+    "Cusco",
+    "Quito",
+    "Bogotá"
+   ],
+   [
+    "What is the capital of Colombia?",
+    "Bogotá",
+    "Medellín",
+    "Cali",
+    "Caracas"
+   ],
+   [
+    "What is the capital of Chile?",
+    "Santiago",
+    "Valparaíso",
+    "Lima",
+    "La Paz"
+   ],
+   [
+    "What is the capital of Norway?",
+    "Oslo",
+    "Bergen",
+    "Stockholm",
+    "Copenhagen"
+   ],
+   [
+    "What is the capital of Sweden?",
+    "Stockholm",
+    "Gothenburg",
+    "Oslo",
+    "Helsinki"
+   ],
+   [
+    "What is the capital of Denmark?",
+    "Copenhagen",
+    "Aarhus",
+    "Oslo",
+    "Amsterdam"
+   ],
+   [
+    "What is the capital of Finland?",
+    "Helsinki",
+    "Turku",
+    "Tallinn",
+    "Oslo"
+   ],
+   [
+    "What is the capital of Poland?",
+    "Warsaw",
+    "Kraków",
+    "Prague",
+    "Budapest"
+   ],
+   [
+    "What is the capital of Austria?",
+    "Vienna",
+    "Salzburg",
+    "Graz",
+    "Zurich"
+   ],
+   [
+    "What is the capital of Belgium?",
+    "Brussels",
+    "Antwerp",
+    "Bruges",
+    "Amsterdam"
+   ],
+   [
+    "What is the capital of the Netherlands?",
+    "Amsterdam",
+    "Rotterdam",
+    "The Hague",
+    "Utrecht"
+   ],
+   [
+    "What is the capital of Thailand?",
+    "Bangkok",
+    "Phuket",
+    "Chiang Mai",
+    "Hanoi"
+   ],
+   [
+    "What is the capital of Vietnam?",
+    "Hanoi",
+    "Ho Chi Minh City",
+    "Da Nang",
+    "Bangkok"
+   ],
+   [
+    "What is the capital of Kenya?",
+    "Nairobi",
+    "Mombasa",
+    "Kampala",
+    "Addis Ababa"
+   ],
+   [
+    "What is the capital of Nigeria?",
+    "Abuja",
+    "Lagos",
+    "Accra",
+    "Kano"
+   ],
+   [
+    "What is the capital of Morocco?",
+    "Rabat",
+    "Casablanca",
+    "Marrakesh",
+    "Fez"
+   ],
+   [
+    "What is the capital of Saudi Arabia?",
+    "Riyadh",
+    "Jeddah",
+    "Mecca",
+    "Dubai"
+   ],
+   [
+    "What is the capital of India?",
+    "New Delhi",
+    "Mumbai",
+    "Kolkata",
+    "Bangalore"
+   ],
+   [
+    "What is the capital of Pakistan?",
+    "Islamabad",
+    "Karachi",
+    "Lahore",
+    "Kabul"
+   ],
+   [
+    "What is the longest river in Europe?",
+    "Volga",
+    "Danube",
+    "Rhine",
+    "Thames"
+   ],
+   [
+    "Which river flows through Baghdad?",
+    "Tigris",
+    "Euphrates",
+    "Nile",
+    "Jordan"
+   ],
+   [
+    "Which river flows through Vienna, Budapest and Belgrade?",
+    "Danube",
+    "Rhine",
+    "Elbe",
+    "Vistula"
+   ],
+   [
+    "What is the largest lake in Africa?",
+    "Lake Victoria",
+    "Lake Tanganyika",
+    "Lake Malawi",
+    "Lake Chad"
+   ],
+   [
+    "Which of the Great Lakes is the largest?",
+    "Lake Superior",
+    "Lake Michigan",
+    "Lake Huron",
+    "Lake Erie"
+   ],
+   [
+    "Which US state has the most people?",
+    "California",
+    "Texas",
+    "Florida",
+    "New York"
+   ],
+   [
+    "What is the smallest US state by area?",
+    "Rhode Island",
+    "Delaware",
+    "Connecticut",
+    "Vermont"
+   ],
+   [
+    "Which strait separates Spain from Morocco?",
+    "Strait of Gibraltar",
+    "Bosphorus",
+    "Strait of Hormuz",
+    "Strait of Messina"
+   ],
+   [
+    "Which canal links the Atlantic and Pacific oceans?",
+    "Panama Canal",
+    "Suez Canal",
+    "Kiel Canal",
+    "Erie Canal"
+   ],
+   [
+    "Which canal links the Mediterranean and Red Sea?",
+    "Suez Canal",
+    "Panama Canal",
+    "Corinth Canal",
+    "Kiel Canal"
+   ],
+   [
+    "In which country is the city of Marrakesh?",
+    "Morocco",
+    "Egypt",
+    "Tunisia",
+    "Algeria"
+   ],
+   [
+    "Which country has the city of Istanbul?",
+    "Turkey",
+    "Greece",
+    "Egypt",
+    "Iran"
+   ],
+   [
+    "Which island nation lies off the southeast coast of Africa?",
+    "Madagascar",
+    "Sri Lanka",
+    "Mauritius",
+    "Seychelles"
+   ],
+   [
+    "What is the tallest mountain in Africa?",
+    "Kilimanjaro",
+    "Mount Kenya",
+    "Atlas",
+    "Table Mountain"
+   ],
+   [
+    "What is the tallest mountain in North America?",
+    "Denali",
+    "Mount Whitney",
+    "Mount Rainier",
+    "Pikes Peak"
+   ],
+   [
+    "Which desert covers much of Mongolia?",
+    "Gobi",
+    "Sahara",
+    "Taklamakan",
+    "Karakum"
+   ],
+   [
+    "Which country has the most volcanoes?",
+    "Indonesia",
+    "Japan",
+    "Iceland",
+    "Italy"
+   ],
+   [
+    "What is the highest waterfall in the world?",
+    "Angel Falls",
+    "Niagara Falls",
+    "Victoria Falls",
+    "Iguazu Falls"
+   ],
+   [
+    "Which sea is so salty people float easily in it?",
+    "Dead Sea",
+    "Red Sea",
+    "Black Sea",
+    "Caspian Sea"
+   ],
+   [
+    "What is the largest lake in the world by area?",
+    "Caspian Sea",
+    "Lake Superior",
+    "Lake Victoria",
+    "Lake Baikal"
+   ],
+   [
+    "What is the deepest lake in the world?",
+    "Lake Baikal",
+    "Lake Tanganyika",
+    "Crater Lake",
+    "Lake Superior"
+   ],
+   [
+    "Which European country has the most people?",
+    "Germany",
+    "France",
+    "United Kingdom",
+    "Italy"
    ]
   ],
   "h": [
@@ -1107,6 +3502,314 @@ window.TT_Q_EXTRA = {
     "Sahara",
     "Gobi",
     "Kalahari"
+   ],
+   [
+    "What is the capital of Azerbaijan?",
+    "Baku",
+    "Tbilisi",
+    "Yerevan",
+    "Ganja"
+   ],
+   [
+    "What is the capital of Georgia, the country?",
+    "Tbilisi",
+    "Batumi",
+    "Baku",
+    "Yerevan"
+   ],
+   [
+    "What is the capital of Armenia?",
+    "Yerevan",
+    "Tbilisi",
+    "Baku",
+    "Gyumri"
+   ],
+   [
+    "What is the capital of Malta?",
+    "Valletta",
+    "Mdina",
+    "Sliema",
+    "Nicosia"
+   ],
+   [
+    "What is the capital of Kazakhstan?",
+    "Astana",
+    "Almaty",
+    "Tashkent",
+    "Bishkek"
+   ],
+   [
+    "What is the capital of Myanmar?",
+    "Naypyidaw",
+    "Yangon",
+    "Mandalay",
+    "Bangkok"
+   ],
+   [
+    "What is the capital of Bolivia's government?",
+    "La Paz",
+    "Sucre",
+    "Santa Cruz",
+    "Cochabamba"
+   ],
+   [
+    "What is the capital of Tanzania?",
+    "Dodoma",
+    "Dar es Salaam",
+    "Zanzibar City",
+    "Arusha"
+   ],
+   [
+    "What is the capital of Ivory Coast?",
+    "Yamoussoukro",
+    "Abidjan",
+    "Accra",
+    "Dakar"
+   ],
+   [
+    "What is the capital of Nigeria's neighbor Ghana?",
+    "Accra",
+    "Kumasi",
+    "Lomé",
+    "Abuja"
+   ],
+   [
+    "What is the capital of Ethiopia?",
+    "Addis Ababa",
+    "Asmara",
+    "Nairobi",
+    "Khartoum"
+   ],
+   [
+    "What is the capital of Iceland?",
+    "Reykjavík",
+    "Akureyri",
+    "Oslo",
+    "Tórshavn"
+   ],
+   [
+    "What is the capital of Slovenia?",
+    "Ljubljana",
+    "Zagreb",
+    "Bratislava",
+    "Maribor"
+   ],
+   [
+    "What is the capital of Slovakia?",
+    "Bratislava",
+    "Košice",
+    "Ljubljana",
+    "Prague"
+   ],
+   [
+    "What is the capital of Croatia?",
+    "Zagreb",
+    "Split",
+    "Dubrovnik",
+    "Belgrade"
+   ],
+   [
+    "What is the capital of Romania?",
+    "Bucharest",
+    "Cluj-Napoca",
+    "Budapest",
+    "Sofia"
+   ],
+   [
+    "What is the capital of Bulgaria?",
+    "Sofia",
+    "Plovdiv",
+    "Varna",
+    "Bucharest"
+   ],
+   [
+    "What is the capital of Lithuania?",
+    "Vilnius",
+    "Kaunas",
+    "Riga",
+    "Tallinn"
+   ],
+   [
+    "What is the capital of Latvia?",
+    "Riga",
+    "Vilnius",
+    "Tallinn",
+    "Daugavpils"
+   ],
+   [
+    "What is the capital of Estonia?",
+    "Tallinn",
+    "Tartu",
+    "Riga",
+    "Helsinki"
+   ],
+   [
+    "What is the capital of Uzbekistan?",
+    "Tashkent",
+    "Samarkand",
+    "Bukhara",
+    "Astana"
+   ],
+   [
+    "What is the capital of Nepal?",
+    "Kathmandu",
+    "Pokhara",
+    "Thimphu",
+    "Lhasa"
+   ],
+   [
+    "What is the capital of Bhutan?",
+    "Thimphu",
+    "Paro",
+    "Kathmandu",
+    "Punakha"
+   ],
+   [
+    "What is the capital of Jordan?",
+    "Amman",
+    "Petra",
+    "Aqaba",
+    "Damascus"
+   ],
+   [
+    "What is the capital of Syria?",
+    "Damascus",
+    "Aleppo",
+    "Beirut",
+    "Homs"
+   ],
+   [
+    "What is the capital of Lebanon?",
+    "Beirut",
+    "Tripoli",
+    "Damascus",
+    "Sidon"
+   ],
+   [
+    "What is the capital of Venezuela?",
+    "Caracas",
+    "Maracaibo",
+    "Bogotá",
+    "Valencia"
+   ],
+   [
+    "What is the capital of Ecuador?",
+    "Quito",
+    "Guayaquil",
+    "Lima",
+    "Cuenca"
+   ],
+   [
+    "What is the capital of Paraguay?",
+    "Asunción",
+    "Montevideo",
+    "La Paz",
+    "Encarnación"
+   ],
+   [
+    "What is the capital of Uruguay?",
+    "Montevideo",
+    "Punta del Este",
+    "Buenos Aires",
+    "Asunción"
+   ],
+   [
+    "What is the capital of Honduras?",
+    "Tegucigalpa",
+    "San Pedro Sula",
+    "Managua",
+    "San Salvador"
+   ],
+   [
+    "What is the capital of Cuba?",
+    "Havana",
+    "Santiago de Cuba",
+    "Varadero",
+    "San Juan"
+   ],
+   [
+    "What is the capital of Jamaica?",
+    "Kingston",
+    "Montego Bay",
+    "Ocho Rios",
+    "Nassau"
+   ],
+   [
+    "What is the capital of Fiji?",
+    "Suva",
+    "Nadi",
+    "Apia",
+    "Port Moresby"
+   ],
+   [
+    "Which country was formerly called Siam?",
+    "Thailand",
+    "Cambodia",
+    "Laos",
+    "Myanmar"
+   ],
+   [
+    "Which country was formerly called Persia?",
+    "Iran",
+    "Iraq",
+    "Turkey",
+    "Afghanistan"
+   ],
+   [
+    "Which country was formerly called Ceylon?",
+    "Sri Lanka",
+    "Myanmar",
+    "Bangladesh",
+    "Maldives"
+   ],
+   [
+    "Which landlocked country is completely surrounded by South Africa?",
+    "Lesotho",
+    "Eswatini",
+    "Botswana",
+    "Malawi"
+   ],
+   [
+    "Which country has the most time zones on its mainland?",
+    "Russia",
+    "USA",
+    "China",
+    "Brazil"
+   ],
+   [
+    "What is the longest river in Asia?",
+    "Yangtze",
+    "Yellow River",
+    "Mekong",
+    "Ganges"
+   ],
+   [
+    "Which two countries share the longest international border?",
+    "Canada and USA",
+    "Russia and China",
+    "Argentina and Chile",
+    "Russia and Kazakhstan"
+   ],
+   [
+    "Which European microstate lies between France and Spain?",
+    "Andorra",
+    "Monaco",
+    "Liechtenstein",
+    "San Marino"
+   ],
+   [
+    "Which microstate is completely surrounded by Italy, besides Vatican City?",
+    "San Marino",
+    "Monaco",
+    "Malta",
+    "Andorra"
+   ],
+   [
+    "What is the largest country in Africa by area?",
+    "Algeria",
+    "Congo DR",
+    "Sudan",
+    "Libya"
    ]
   ]
  },
@@ -1125,6 +3828,307 @@ window.TT_Q_EXTRA = {
     "Red",
     "Blue",
     "Purple"
+   ],
+   [
+    "Which movie stars a family of trolls with colorful hair?",
+    "Trolls",
+    "Smurfs",
+    "Gnomeo & Juliet",
+    "Shrek"
+   ],
+   [
+    "In Zootopia, what kind of animal is Judy Hopps?",
+    "Rabbit",
+    "Fox",
+    "Sheep",
+    "Cat"
+   ],
+   [
+    "In Zootopia, what kind of animal is Nick Wilde?",
+    "Fox",
+    "Wolf",
+    "Rabbit",
+    "Weasel"
+   ],
+   [
+    "Which movie features a sloth named Sid and a mammoth named Manny?",
+    "Ice Age",
+    "Madagascar",
+    "Rio",
+    "The Croods"
+   ],
+   [
+    "What kind of animal is Remy in Ratatouille?",
+    "Rat",
+    "Mouse",
+    "Hamster",
+    "Squirrel"
+   ],
+   [
+    "What is the name of the talking donkey's ogre friend?",
+    "Shrek",
+    "Puss",
+    "Gingy",
+    "Pinocchio"
+   ],
+   [
+    "Which superhero carries a shield with a star on it?",
+    "Captain America",
+    "Thor",
+    "Hawkeye",
+    "Falcon"
+   ],
+   [
+    "In Monsters, Inc., what is the name of the little girl?",
+    "Boo",
+    "Lily",
+    "Ellie",
+    "Riley"
+   ],
+   [
+    "Which green monster with one eye is Sulley's best friend?",
+    "Mike Wazowski",
+    "Randall",
+    "Roz",
+    "Celia"
+   ],
+   [
+    "Which family movie features a talking pig named Babe?",
+    "Babe",
+    "Charlotte's Web",
+    "Wilbur",
+    "Gordy"
+   ],
+   [
+    "Which magical nanny flies with an umbrella?",
+    "Mary Poppins",
+    "Nanny McPhee",
+    "Maria",
+    "Matilda"
+   ],
+   [
+    "Which girl falls down a rabbit hole into Wonderland?",
+    "Alice",
+    "Dorothy",
+    "Wendy",
+    "Lucy"
+   ],
+   [
+    "In Kung Fu Panda, what is the panda's name?",
+    "Po",
+    "Shifu",
+    "Tai Lung",
+    "Mantis"
+   ],
+   [
+    "What kind of animal is Puss in Boots?",
+    "Cat",
+    "Dog",
+    "Fox",
+    "Rabbit"
+   ],
+   [
+    "Which space ranger says 'To infinity and beyond!'?",
+    "Buzz Lightyear",
+    "Woody",
+    "Zurg",
+    "Rex"
+   ],
+   [
+    "Who is the ice queen sister in Frozen?",
+    "Elsa",
+    "Anna",
+    "Rapunzel",
+    "Merida"
+   ],
+   [
+    "What does E.T. want to do?",
+    "Phone home",
+    "Eat candy",
+    "Fly",
+    "Sleep"
+   ],
+   [
+    "What kind of animal is King Kong?",
+    "Gorilla",
+    "Lion",
+    "Bear",
+    "Dinosaur"
+   ],
+   [
+    "Which giant lizard monster comes from Japan?",
+    "Godzilla",
+    "Mothra",
+    "Rodan",
+    "Gamera"
+   ],
+   [
+    "In which movie do dinosaurs come back to life on an island park?",
+    "Jurassic Park",
+    "King Kong",
+    "Avatar",
+    "Land of the Lost"
+   ],
+   [
+    "What do the Ghostbusters catch?",
+    "Ghosts",
+    "Aliens",
+    "Robots",
+    "Vampires"
+   ],
+   [
+    "Which superhero is Clark Kent?",
+    "Superman",
+    "Batman",
+    "Flash",
+    "Aquaman"
+   ],
+   [
+    "Which superhero is Peter Parker?",
+    "Spider-Man",
+    "Iron Man",
+    "Ant-Man",
+    "Daredevil"
+   ],
+   [
+    "Which movie features a car named Lightning McQueen?",
+    "Cars",
+    "Planes",
+    "Turbo",
+    "Speed Racer"
+   ],
+   [
+    "Who is Gru's army of little helpers?",
+    "Minions",
+    "Smurfs",
+    "Oompa Loompas",
+    "Gremlins"
+   ],
+   [
+    "Which chocolate factory owner is played by Gene Wilder and Johnny Depp?",
+    "Willy Wonka",
+    "Charlie Bucket",
+    "Mr. Slugworth",
+    "Grandpa Joe"
+   ],
+   [
+    "What road does Dorothy follow in The Wizard of Oz?",
+    "Yellow brick road",
+    "Red carpet",
+    "Silver path",
+    "Green way"
+   ],
+   [
+    "Which animal is Simba's evil uncle?",
+    "Scar",
+    "Mufasa",
+    "Rafiki",
+    "Zazu"
+   ],
+   [
+    "Which movie is about a rat who wants to be a chef in Paris?",
+    "Ratatouille",
+    "Flushed Away",
+    "Chicken Run",
+    "Mousehunt"
+   ],
+   [
+    "Which big inflatable robot is Hiro's friend in Big Hero 6?",
+    "Baymax",
+    "WALL-E",
+    "Iron Giant",
+    "Bolt"
+   ],
+   [
+    "Who lives in a pineapple under the sea in his movies?",
+    "SpongeBob",
+    "Patrick",
+    "Squidward",
+    "Plankton"
+   ],
+   [
+    "In Home Alone, which city is Kevin left behind in?",
+    "Chicago",
+    "New York",
+    "Boston",
+    "Detroit"
+   ],
+   [
+    "Which movie features the song 'Let It Go'?",
+    "Frozen",
+    "Moana",
+    "Tangled",
+    "Encanto"
+   ],
+   [
+    "What kind of fish is Dory?",
+    "Blue tang",
+    "Clownfish",
+    "Shark",
+    "Angelfish"
+   ],
+   [
+    "Which movie features talking toys that come alive when people leave?",
+    "Toy Story",
+    "Small Soldiers",
+    "The Lego Movie",
+    "Pinocchio"
+   ],
+   [
+    "Which superhero team includes Iron Man, Thor and Hulk?",
+    "Avengers",
+    "Justice League",
+    "X-Men",
+    "Fantastic Four"
+   ],
+   [
+    "What is the name of the clownfish's dad in Finding Nemo?",
+    "Marlin",
+    "Gill",
+    "Bruce",
+    "Crush"
+   ],
+   [
+    "Who is the famous archaeologist with a whip and hat played by Harrison Ford?",
+    "Indiana Jones",
+    "Han Solo",
+    "Rick Deckard",
+    "Jack Ryan"
+   ],
+   [
+    "Which movie stars a car that travels through time, a DeLorean?",
+    "Back to the Future",
+    "Ghostbusters",
+    "Bill & Ted",
+    "The Terminator"
+   ],
+   [
+    "Which Pixar film is about a family of superheroes?",
+    "The Incredibles",
+    "Inside Out",
+    "Up",
+    "Onward"
+   ],
+   [
+    "Which Pixar movie features emotions like Joy and Sadness?",
+    "Inside Out",
+    "Soul",
+    "Coco",
+    "Luca"
+   ],
+   [
+    "Which Pixar film has a house lifted by balloons?",
+    "Up",
+    "Cars",
+    "Brave",
+    "Elemental"
+   ],
+   [
+    "What does Rapunzel have that is very long?",
+    "Hair",
+    "Nose",
+    "Legs",
+    "Ears"
    ]
   ],
   "m": [
@@ -1148,6 +4152,300 @@ window.TT_Q_EXTRA = {
     "Silver",
     "Gold",
     "Emerald green"
+   ],
+   [
+    "Which 1988 film mixes cartoons and live action with a rabbit framed for murder?",
+    "Who Framed Roger Rabbit",
+    "Space Jam",
+    "Cool World",
+    "Looney Tunes: Back in Action"
+   ],
+   [
+    "Which 1985 film features a teen detention on a Saturday?",
+    "The Breakfast Club",
+    "Sixteen Candles",
+    "Pretty in Pink",
+    "Weird Science"
+   ],
+   [
+    "Which movie features 'the dude' Ferris taking a day off school?",
+    "Ferris Bueller's Day Off",
+    "Risky Business",
+    "Fast Times",
+    "Say Anything"
+   ],
+   [
+    "Which film stars Julia Roberts as Vivian Ward?",
+    "Pretty Woman",
+    "Erin Brockovich",
+    "Notting Hill",
+    "Runaway Bride"
+   ],
+   [
+    "Who played Mrs. Doubtfire?",
+    "Robin Williams",
+    "Steve Martin",
+    "Dustin Hoffman",
+    "Tom Hanks"
+   ],
+   [
+    "Which actor played Austin Powers?",
+    "Mike Myers",
+    "Dana Carvey",
+    "Will Ferrell",
+    "Steve Carell"
+   ],
+   [
+    "Which movie features Elle Woods going to Harvard Law?",
+    "Legally Blonde",
+    "Clueless",
+    "Miss Congeniality",
+    "The Proposal"
+   ],
+   [
+    "Who directed The Godfather?",
+    "Francis Ford Coppola",
+    "Martin Scorsese",
+    "Brian De Palma",
+    "Sergio Leone"
+   ],
+   [
+    "Who played Jack Sparrow?",
+    "Johnny Depp",
+    "Orlando Bloom",
+    "Brad Pitt",
+    "Keanu Reeves"
+   ],
+   [
+    "Who played Forrest Gump?",
+    "Tom Hanks",
+    "Tom Cruise",
+    "Kevin Costner",
+    "Robin Williams"
+   ],
+   [
+    "Which actor played Neo in The Matrix?",
+    "Keanu Reeves",
+    "Will Smith",
+    "Laurence Fishburne",
+    "Hugo Weaving"
+   ],
+   [
+    "Which actor played the Joker in The Dark Knight?",
+    "Heath Ledger",
+    "Jack Nicholson",
+    "Joaquin Phoenix",
+    "Jared Leto"
+   ],
+   [
+    "In which movie does Tom Hanks talk to a volleyball named Wilson?",
+    "Cast Away",
+    "The Terminal",
+    "Big",
+    "Splash"
+   ],
+   [
+    "Who played Rocky Balboa?",
+    "Sylvester Stallone",
+    "Arnold Schwarzenegger",
+    "Dolph Lundgren",
+    "Carl Weathers"
+   ],
+   [
+    "In Jurassic Park, what kind of dinosaur chases the jeep?",
+    "T. rex",
+    "Velociraptor",
+    "Triceratops",
+    "Spinosaurus"
+   ],
+   [
+    "Which 1939 film features Scarlett O'Hara?",
+    "Gone with the Wind",
+    "The Wizard of Oz",
+    "Rebecca",
+    "Wuthering Heights"
+   ],
+   [
+    "Which actor played James Bond in Casino Royale (2006)?",
+    "Daniel Craig",
+    "Pierce Brosnan",
+    "Sean Connery",
+    "Roger Moore"
+   ],
+   [
+    "Who was the first actor to play James Bond in films?",
+    "Sean Connery",
+    "Roger Moore",
+    "David Niven",
+    "George Lazenby"
+   ],
+   [
+    "Which movie features the line 'I'll be back'?",
+    "The Terminator",
+    "Predator",
+    "Total Recall",
+    "Commando"
+   ],
+   [
+    "Which movie is about a shark terrorizing Amity Island?",
+    "Jaws",
+    "Deep Blue Sea",
+    "The Meg",
+    "Open Water"
+   ],
+   [
+    "Which film has the line 'You can't handle the truth!'?",
+    "A Few Good Men",
+    "The Firm",
+    "Top Gun",
+    "Jerry Maguire"
+   ],
+   [
+    "In which movie does Bill Murray relive the same day?",
+    "Groundhog Day",
+    "Ghostbusters",
+    "Caddyshack",
+    "Scrooged"
+   ],
+   [
+    "What is the name of the lion in The Chronicles of Narnia?",
+    "Aslan",
+    "Mufasa",
+    "Simba",
+    "Leo"
+   ],
+   [
+    "Which 2009 film is set on the moon Pandora?",
+    "Avatar",
+    "District 9",
+    "Moon",
+    "Prometheus"
+   ],
+   [
+    "Who directed Titanic and Avatar?",
+    "James Cameron",
+    "Steven Spielberg",
+    "Peter Jackson",
+    "Ridley Scott"
+   ],
+   [
+    "Who directed The Lord of the Rings trilogy?",
+    "Peter Jackson",
+    "Guillermo del Toro",
+    "Ridley Scott",
+    "Sam Raimi"
+   ],
+   [
+    "Which actress played Katniss Everdeen?",
+    "Jennifer Lawrence",
+    "Shailene Woodley",
+    "Emma Stone",
+    "Kristen Stewart"
+   ],
+   [
+    "Which 2016 musical film stars Ryan Gosling and Emma Stone?",
+    "La La Land",
+    "The Greatest Showman",
+    "Mamma Mia",
+    "Moulin Rouge"
+   ],
+   [
+    "Which 2023 film about a doll became a box office hit?",
+    "Barbie",
+    "Polly Pocket",
+    "Bratz",
+    "American Girl"
+   ],
+   [
+    "Which 2023 film is about the creator of the atomic bomb?",
+    "Oppenheimer",
+    "The Imitation Game",
+    "Tenet",
+    "Manhattan"
+   ],
+   [
+    "Which movie features the Dude and bowling?",
+    "The Big Lebowski",
+    "Fargo",
+    "Kingpin",
+    "Tin Cup"
+   ],
+   [
+    "Which film is about a boxer named Adonis Creed?",
+    "Creed",
+    "Southpaw",
+    "Cinderella Man",
+    "Raging Bull"
+   ],
+   [
+    "Who directed Get Out?",
+    "Jordan Peele",
+    "Ari Aster",
+    "James Wan",
+    "Robert Eggers"
+   ],
+   [
+    "Which movie features a 'Mean Girls' clique called The Plastics?",
+    "Mean Girls",
+    "Clueless",
+    "Heathers",
+    "Bring It On"
+   ],
+   [
+    "Which film's poster shows a girl with a red balloon and Pennywise?",
+    "It",
+    "The Conjuring",
+    "Annabelle",
+    "Insidious"
+   ],
+   [
+    "Which famous film boxer runs up the steps in Philadelphia?",
+    "Rocky",
+    "Creed",
+    "Raging Bull",
+    "Ali"
+   ],
+   [
+    "Which 1994 film features Andy Dufresne escaping prison?",
+    "The Shawshank Redemption",
+    "The Green Mile",
+    "Escape from Alcatraz",
+    "Papillon"
+   ],
+   [
+    "Which film features Hannibal Lecter and Clarice Starling?",
+    "The Silence of the Lambs",
+    "Se7en",
+    "Zodiac",
+    "Psycho"
+   ],
+   [
+    "Which Hitchcock film features the Bates Motel?",
+    "Psycho",
+    "Vertigo",
+    "Rear Window",
+    "The Birds"
+   ],
+   [
+    "Which movie is about a fight club with rules?",
+    "Fight Club",
+    "Snatch",
+    "Se7en",
+    "American Psycho"
+   ],
+   [
+    "Which 2000 film stars Russell Crowe as Maximus?",
+    "Gladiator",
+    "Troy",
+    "Braveheart",
+    "300"
+   ],
+   [
+    "Who played Willy Wonka in the 2023 film Wonka?",
+    "Timothée Chalamet",
+    "Tom Holland",
+    "Johnny Depp",
+    "Gene Wilder"
    ]
   ],
   "h": [
@@ -1171,6 +4469,300 @@ window.TT_Q_EXTRA = {
     "Skynet",
     "JARVIS",
     "MU-TH-UR"
+   ],
+   [
+    "Which director made Lady Bird and Little Women (2019)?",
+    "Greta Gerwig",
+    "Sofia Coppola",
+    "Kathryn Bigelow",
+    "Jane Campion"
+   ],
+   [
+    "Who directed Taxi Driver?",
+    "Martin Scorsese",
+    "Francis Ford Coppola",
+    "Sidney Lumet",
+    "Brian De Palma"
+   ],
+   [
+    "Which actress won Best Actress for 2023's Poor Things?",
+    "Emma Stone",
+    "Lily Gladstone",
+    "Margot Robbie",
+    "Carey Mulligan"
+   ],
+   [
+    "Who directed Moonlight?",
+    "Barry Jenkins",
+    "Damien Chazelle",
+    "Spike Lee",
+    "Steve McQueen"
+   ],
+   [
+    "Which famous 1950 film is about aging star Norma Desmond?",
+    "Sunset Boulevard",
+    "All About Eve",
+    "Rebecca",
+    "Notorious"
+   ],
+   [
+    "Which 1959 epic famous for its chariot race won 11 Oscars?",
+    "Ben-Hur",
+    "Spartacus",
+    "Cleopatra",
+    "The Ten Commandments"
+   ],
+   [
+    "Who was the director of Vertigo?",
+    "Alfred Hitchcock",
+    "Orson Welles",
+    "Billy Wilder",
+    "John Ford"
+   ],
+   [
+    "Which actor famously said 'I'm the king of the world!' on a ship's bow?",
+    "Leonardo DiCaprio",
+    "Kate Winslet",
+    "Billy Zane",
+    "Brad Pitt"
+   ],
+   [
+    "Which film was the first full-length 'talkie'?",
+    "The Jazz Singer",
+    "Wings",
+    "Metropolis",
+    "Steamboat Willie"
+   ],
+   [
+    "Which actress has won the most Best Actress Oscars?",
+    "Katharine Hepburn",
+    "Meryl Streep",
+    "Frances McDormand",
+    "Ingrid Bergman"
+   ],
+   [
+    "Which actor has won the most Best Actor Oscars?",
+    "Daniel Day-Lewis",
+    "Jack Nicholson",
+    "Tom Hanks",
+    "Marlon Brando"
+   ],
+   [
+    "Who directed Parasite?",
+    "Bong Joon-ho",
+    "Park Chan-wook",
+    "Hirokazu Kore-eda",
+    "Lee Chang-dong"
+   ],
+   [
+    "Who directed Spirited Away?",
+    "Hayao Miyazaki",
+    "Isao Takahata",
+    "Makoto Shinkai",
+    "Mamoru Hosoda"
+   ],
+   [
+    "What is the name of the studio behind Spirited Away?",
+    "Studio Ghibli",
+    "Toei",
+    "Madhouse",
+    "Pixar"
+   ],
+   [
+    "Which 1941 film is about Charles Foster Kane?",
+    "Citizen Kane",
+    "Casablanca",
+    "The Third Man",
+    "Sunset Boulevard"
+   ],
+   [
+    "What is 'Rosebud' in Citizen Kane?",
+    "A sled",
+    "A horse",
+    "A flower",
+    "A ship"
+   ],
+   [
+    "Who composed the score for Inception and The Lion King (1994)?",
+    "Hans Zimmer",
+    "John Williams",
+    "Danny Elfman",
+    "Alan Silvestri"
+   ],
+   [
+    "Which movie has a character named Keyser Söze?",
+    "The Usual Suspects",
+    "Se7en",
+    "Memento",
+    "Heat"
+   ],
+   [
+    "Who directed Memento and Inception?",
+    "Christopher Nolan",
+    "David Fincher",
+    "Denis Villeneuve",
+    "Darren Aronofsky"
+   ],
+   [
+    "Which film is set in a hotel run by M. Gustave?",
+    "The Grand Budapest Hotel",
+    "Moonrise Kingdom",
+    "The French Dispatch",
+    "Asteroid City"
+   ],
+   [
+    "Which film won Best Picture for 2022, about a multiverse laundromat owner?",
+    "Everything Everywhere All at Once",
+    "Tár",
+    "The Banshees of Inisherin",
+    "Top Gun: Maverick"
+   ],
+   [
+    "Which actress starred in Everything Everywhere All at Once?",
+    "Michelle Yeoh",
+    "Lucy Liu",
+    "Awkwafina",
+    "Sandra Oh"
+   ],
+   [
+    "Which 1927 German sci-fi film features the robot Maria?",
+    "Metropolis",
+    "Nosferatu",
+    "M",
+    "The Cabinet of Dr. Caligari"
+   ],
+   [
+    "Which 1922 film is an unofficial Dracula adaptation?",
+    "Nosferatu",
+    "Dracula",
+    "Frankenstein",
+    "The Golem"
+   ],
+   [
+    "Who directed 2001: A Space Odyssey?",
+    "Stanley Kubrick",
+    "Ridley Scott",
+    "Andrei Tarkovsky",
+    "George Lucas"
+   ],
+   [
+    "What is the name of the AI in The Terminator films?",
+    "Skynet",
+    "HAL 9000",
+    "Ultron",
+    "Matrix"
+   ],
+   [
+    "Which actor played Vito Corleone in The Godfather?",
+    "Marlon Brando",
+    "Al Pacino",
+    "Robert De Niro",
+    "James Caan"
+   ],
+   [
+    "Which actor played young Vito Corleone in The Godfather Part II?",
+    "Robert De Niro",
+    "Al Pacino",
+    "Marlon Brando",
+    "Joe Pesci"
+   ],
+   [
+    "Which Kurosawa film inspired The Magnificent Seven?",
+    "Seven Samurai",
+    "Rashomon",
+    "Yojimbo",
+    "Ran"
+   ],
+   [
+    "Which Kurosawa film inspired A Fistful of Dollars?",
+    "Yojimbo",
+    "Seven Samurai",
+    "Ikiru",
+    "Throne of Blood"
+   ],
+   [
+    "Who played Lawrence in Lawrence of Arabia?",
+    "Peter O'Toole",
+    "Alec Guinness",
+    "Omar Sharif",
+    "Richard Burton"
+   ],
+   [
+    "Which film won 11 Oscars, tying Titanic and Ben-Hur?",
+    "The Return of the King",
+    "Lawrence of Arabia",
+    "Gone with the Wind",
+    "Schindler's List"
+   ],
+   [
+    "Which film features a heist inside people's dreams?",
+    "Inception",
+    "Tenet",
+    "The Prestige",
+    "Interstellar"
+   ],
+   [
+    "Which film is about two magicians in a deadly rivalry?",
+    "The Prestige",
+    "The Illusionist",
+    "Now You See Me",
+    "Houdini"
+   ],
+   [
+    "Who directed Alien and Blade Runner?",
+    "Ridley Scott",
+    "James Cameron",
+    "John Carpenter",
+    "David Lynch"
+   ],
+   [
+    "What is the name of the ship in Alien?",
+    "Nostromo",
+    "Sulaco",
+    "Prometheus",
+    "Covenant"
+   ],
+   [
+    "Who played Ellen Ripley in Alien?",
+    "Sigourney Weaver",
+    "Linda Hamilton",
+    "Jamie Lee Curtis",
+    "Carrie Fisher"
+   ],
+   [
+    "Which film made Jamie Lee Curtis a scream queen in 1978?",
+    "Halloween",
+    "Friday the 13th",
+    "Prom Night",
+    "The Fog"
+   ],
+   [
+    "What's the name of the killer in Friday the 13th's sequels?",
+    "Jason Voorhees",
+    "Michael Myers",
+    "Freddy Krueger",
+    "Leatherface"
+   ],
+   [
+    "In which film does Freddy Krueger appear first?",
+    "A Nightmare on Elm Street",
+    "Friday the 13th",
+    "Halloween",
+    "Child's Play"
+   ],
+   [
+    "What is the name of the doll in Child's Play?",
+    "Chucky",
+    "Annabelle",
+    "Billy",
+    "Robert"
+   ],
+   [
+    "Which actor won Best Actor for Oppenheimer?",
+    "Cillian Murphy",
+    "Robert Downey Jr.",
+    "Matt Damon",
+    "Bradley Cooper"
    ]
   ]
  },
@@ -1203,6 +4795,293 @@ window.TT_Q_EXTRA = {
     "The Simpsons",
     "American Dad!",
     "South Park"
+   ],
+   [
+    "Which teen show is set at Hollywood Arts high school?",
+    "Victorious",
+    "iCarly",
+    "Zoey 101",
+    "Drake & Josh"
+   ],
+   [
+    "Which kids' show features a purple dinosaur?",
+    "Barney",
+    "Rex",
+    "Dino",
+    "Littlefoot"
+   ],
+   [
+    "Which show has a cooking competition with mystery baskets?",
+    "Chopped",
+    "Top Chef",
+    "MasterChef",
+    "Iron Chef"
+   ],
+   [
+    "What is the name of the yellow family's dad in The Simpsons?",
+    "Homer",
+    "Bart",
+    "Ned",
+    "Moe"
+   ],
+   [
+    "Which Simpsons kid says 'Eat my shorts'?",
+    "Bart",
+    "Lisa",
+    "Maggie",
+    "Milhouse"
+   ],
+   [
+    "What kind of animal is SpongeBob's friend Patrick?",
+    "Starfish",
+    "Crab",
+    "Squid",
+    "Snail"
+   ],
+   [
+    "What is SpongeBob's pet snail's name?",
+    "Gary",
+    "Larry",
+    "Barry",
+    "Terry"
+   ],
+   [
+    "Which grouchy Sesame Street muppet lives in a trash can?",
+    "Oscar",
+    "Grover",
+    "Ernie",
+    "Bert"
+   ],
+   [
+    "Which cartoon dog solves mysteries with Shaggy?",
+    "Scooby-Doo",
+    "Snoopy",
+    "Pluto",
+    "Courage"
+   ],
+   [
+    "What do Scooby and Shaggy love to eat?",
+    "Scooby Snacks",
+    "Pizza only",
+    "Burgers",
+    "Sushi"
+   ],
+   [
+    "Which cartoon family lives in the Stone Age town of Bedrock?",
+    "The Flintstones",
+    "The Jetsons",
+    "The Simpsons",
+    "The Croods"
+   ],
+   [
+    "Which cartoon family lives in a space-age future?",
+    "The Jetsons",
+    "The Flintstones",
+    "The Incredibles",
+    "The Robinsons"
+   ],
+   [
+    "Which show features a Belcher family burger restaurant?",
+    "Bob's Burgers",
+    "Family Guy",
+    "King of the Hill",
+    "The Cleveland Show"
+   ],
+   [
+    "What is the name of the Addams daughter starring in her own 2022 Netflix show?",
+    "Wednesday",
+    "Morticia",
+    "Pugsley",
+    "Thing"
+   ],
+   [
+    "Which talent show uses a golden buzzer?",
+    "America's Got Talent",
+    "American Idol",
+    "The Voice",
+    "X Factor"
+   ],
+   [
+    "Which singing show has judges in spinning chairs?",
+    "The Voice",
+    "American Idol",
+    "X Factor",
+    "The Masked Singer"
+   ],
+   [
+    "Which reality show has contestants voted off an island?",
+    "Survivor",
+    "Big Brother",
+    "The Amazing Race",
+    "Love Island"
+   ],
+   [
+    "Which show features dragons and the Iron Throne?",
+    "Game of Thrones",
+    "The Witcher",
+    "Merlin",
+    "Vikings"
+   ],
+   [
+    "Which teen wizard show starred Selena Gomez?",
+    "Wizards of Waverly Place",
+    "Hannah Montana",
+    "Sabrina",
+    "iCarly"
+   ],
+   [
+    "Which Disney show starred Miley Cyrus as a secret pop star?",
+    "Hannah Montana",
+    "Lizzie McGuire",
+    "That's So Raven",
+    "Victorious"
+   ],
+   [
+    "Which cartoon features Ash and Pikachu?",
+    "Pokémon",
+    "Digimon",
+    "Yu-Gi-Oh!",
+    "Beyblade"
+   ],
+   [
+    "Which cartoon features the dog Bluey?",
+    "Bluey",
+    "Peppa Pig",
+    "PAW Patrol",
+    "Clifford"
+   ],
+   [
+    "What kind of animal is Peppa?",
+    "Pig",
+    "Sheep",
+    "Rabbit",
+    "Dog"
+   ],
+   [
+    "Which show has pups that go on rescue missions?",
+    "PAW Patrol",
+    "Bluey",
+    "Puppy Dog Pals",
+    "Clifford"
+   ],
+   [
+    "What is the name of the big red dog in a kids' TV show?",
+    "Clifford",
+    "Odie",
+    "Snoopy",
+    "Spike"
+   ],
+   [
+    "Which show is about a chemistry teacher who makes meth?",
+    "Breaking Bad",
+    "Ozark",
+    "Weeds",
+    "Narcos"
+   ],
+   [
+    "Which show is set in the fictional Seattle Grace hospital?",
+    "Grey's Anatomy",
+    "ER",
+    "House",
+    "Scrubs"
+   ],
+   [
+    "What is the name of the doctor played by Hugh Laurie?",
+    "Dr. House",
+    "Dr. Ross",
+    "Dr. Shepherd",
+    "Dr. Carter"
+   ],
+   [
+    "Which comedy show features Sheldon Cooper?",
+    "The Big Bang Theory",
+    "Young Sheldon only",
+    "Community",
+    "New Girl"
+   ],
+   [
+    "Which British baking show features a tent?",
+    "The Great British Bake Off",
+    "MasterChef",
+    "Hell's Kitchen",
+    "Nailed It"
+   ],
+   [
+    "Which chef yells a lot on Hell's Kitchen?",
+    "Gordon Ramsay",
+    "Jamie Oliver",
+    "Bobby Flay",
+    "Guy Fieri"
+   ],
+   [
+    "Which show features a family of millionaires called the Roys?",
+    "Succession",
+    "Billions",
+    "Dynasty",
+    "Yellowstone"
+   ],
+   [
+    "Which cartoon features Rick and his grandson Morty?",
+    "Rick and Morty",
+    "Futurama",
+    "Archer",
+    "Gravity Falls"
+   ],
+   [
+    "Which cartoon features delivery boy Fry and robot Bender?",
+    "Futurama",
+    "Rick and Morty",
+    "The Jetsons",
+    "Solar Opposites"
+   ],
+   [
+    "Which show features the Dutton family ranch?",
+    "Yellowstone",
+    "Succession",
+    "Ozark",
+    "Dallas"
+   ],
+   [
+    "Which Star Wars show features Grogu?",
+    "The Mandalorian",
+    "Andor",
+    "Ahsoka",
+    "The Book of Boba Fett"
+   ],
+   [
+    "Which show features a crown and Queen Elizabeth II's life?",
+    "The Crown",
+    "Victoria",
+    "The Tudors",
+    "Downton Abbey"
+   ],
+   [
+    "Which show features friends Jerry, George, Elaine and Kramer?",
+    "Seinfeld",
+    "Friends",
+    "Frasier",
+    "Cheers"
+   ],
+   [
+    "Which cartoon features Tom and his mouse rival?",
+    "Tom and Jerry",
+    "Itchy & Scratchy",
+    "Pinky and the Brain",
+    "Mickey Mouse"
+   ],
+   [
+    "Which rabbit says 'What's up, Doc?'",
+    "Bugs Bunny",
+    "Roger Rabbit",
+    "Peter Rabbit",
+    "Buster Bunny"
+   ],
+   [
+    "Which duck shouts 'You're despicable!'?",
+    "Daffy Duck",
+    "Donald Duck",
+    "Darkwing Duck",
+    "Scrooge McDuck"
    ]
   ],
   "m": [
@@ -1233,6 +5112,293 @@ window.TT_Q_EXTRA = {
     "A phone booth",
     "A red bus",
     "A wardrobe"
+   ],
+   [
+    "Which show features the White House life of President Jed Bartlet?",
+    "The West Wing",
+    "House of Cards",
+    "Veep",
+    "Scandal"
+   ],
+   [
+    "Which show stars Kevin Spacey as Frank Underwood?",
+    "House of Cards",
+    "The West Wing",
+    "Boss",
+    "Billions"
+   ],
+   [
+    "In The Simpsons, what is the name of the bar Homer goes to?",
+    "Moe's Tavern",
+    "Cheers",
+    "Paddy's Pub",
+    "The Drunken Clam"
+   ],
+   [
+    "What is the name of Homer Simpson's neighbor?",
+    "Ned Flanders",
+    "Lenny",
+    "Barney",
+    "Mr. Burns"
+   ],
+   [
+    "Who is Homer's boss at the nuclear plant?",
+    "Mr. Burns",
+    "Smithers",
+    "Lenny",
+    "Moe"
+   ],
+   [
+    "Who plays Walter White?",
+    "Bryan Cranston",
+    "Aaron Paul",
+    "Bob Odenkirk",
+    "Dean Norris"
+   ],
+   [
+    "Which Breaking Bad spin-off follows a lawyer?",
+    "Better Call Saul",
+    "El Camino",
+    "Suits",
+    "Ozark"
+   ],
+   [
+    "Who is the 'Mother of Dragons' in Game of Thrones?",
+    "Daenerys Targaryen",
+    "Cersei Lannister",
+    "Sansa Stark",
+    "Arya Stark"
+   ],
+   [
+    "What is the motto of House Stark?",
+    "Winter is Coming",
+    "Fire and Blood",
+    "Hear Me Roar",
+    "We Do Not Sow"
+   ],
+   [
+    "Which Game of Thrones prequel is about House Targaryen?",
+    "House of the Dragon",
+    "The Rings of Power",
+    "Knight of the Seven Kingdoms",
+    "Blood of Dragons"
+   ],
+   [
+    "In Stranger Things, what game do the boys play in the basement?",
+    "Dungeons & Dragons",
+    "Monopoly",
+    "Magic: The Gathering",
+    "Risk"
+   ],
+   [
+    "Which British show stars a time-traveling alien in a police box?",
+    "Doctor Who",
+    "Sherlock",
+    "Torchwood",
+    "Red Dwarf"
+   ],
+   [
+    "Which show has Ted Mosby telling his kids a long story?",
+    "How I Met Your Mother",
+    "Friends",
+    "New Girl",
+    "Scrubs"
+   ],
+   [
+    "Which show stars Jason Sudeikis as a football coach in England?",
+    "Ted Lasso",
+    "Shrinking",
+    "The League",
+    "Coach"
+   ],
+   [
+    "Which show follows the Bluth family?",
+    "Arrested Development",
+    "Modern Family",
+    "Schitt's Creek",
+    "The Middle"
+   ],
+   [
+    "Which show follows the Rose family who lose their fortune?",
+    "Schitt's Creek",
+    "Arrested Development",
+    "Gilmore Girls",
+    "Kim's Convenience"
+   ],
+   [
+    "Which show features the Dunphy and Pritchett families?",
+    "Modern Family",
+    "The Middle",
+    "Black-ish",
+    "Parenthood"
+   ],
+   [
+    "Who plays Leslie Knope in Parks and Recreation?",
+    "Amy Poehler",
+    "Tina Fey",
+    "Aubrey Plaza",
+    "Rashida Jones"
+   ],
+   [
+    "Which show is set at the 99th precinct in Brooklyn?",
+    "Brooklyn Nine-Nine",
+    "Blue Bloods",
+    "NYPD Blue",
+    "Reno 911!"
+   ],
+   [
+    "Which show is about the Gilmore mother and daughter?",
+    "Gilmore Girls",
+    "Gossip Girl",
+    "Pretty Little Liars",
+    "Dawson's Creek"
+   ],
+   [
+    "Which show features 'XOXO' from an anonymous blogger?",
+    "Gossip Girl",
+    "Pretty Little Liars",
+    "Riverdale",
+    "The O.C."
+   ],
+   [
+    "Which show is set in the fictional town of Riverdale?",
+    "Riverdale",
+    "Smallville",
+    "Twin Peaks",
+    "Hawkins"
+   ],
+   [
+    "Which show starring Tom Selleck follows the Reagan police family?",
+    "Blue Bloods",
+    "Magnum, P.I.",
+    "NYPD Blue",
+    "Law & Order"
+   ],
+   [
+    "Which crime show franchise opens with 'dun dun'?",
+    "Law & Order",
+    "CSI",
+    "NCIS",
+    "Criminal Minds"
+   ],
+   [
+    "Which Netflix show is a Korean survival game with deadly children's games?",
+    "Squid Game",
+    "Alice in Borderland",
+    "Kingdom",
+    "All of Us Are Dead"
+   ],
+   [
+    "Which Netflix series follows a heist on the Royal Mint of Spain?",
+    "Money Heist",
+    "Narcos",
+    "Elite",
+    "Lupin"
+   ],
+   [
+    "Which show features Joel and Ellie in a fungal apocalypse?",
+    "The Last of Us",
+    "The Walking Dead",
+    "Fear the Walking Dead",
+    "Station Eleven"
+   ],
+   [
+    "Which show features Rick Grimes fighting walkers?",
+    "The Walking Dead",
+    "The Last of Us",
+    "Z Nation",
+    "iZombie"
+   ],
+   [
+    "Which anthology show explores dark sides of technology?",
+    "Black Mirror",
+    "The Twilight Zone",
+    "Love, Death & Robots",
+    "Electric Dreams"
+   ],
+   [
+    "Which show features the Shelby family gangsters in Birmingham?",
+    "Peaky Blinders",
+    "Boardwalk Empire",
+    "The Sopranos",
+    "Gangs of London"
+   ],
+   [
+    "Which HBO show follows mob boss Tony Soprano?",
+    "The Sopranos",
+    "Boardwalk Empire",
+    "Oz",
+    "The Wire"
+   ],
+   [
+    "Which show is set in a Baltimore drug world, from HBO?",
+    "The Wire",
+    "The Corner",
+    "Oz",
+    "Treme"
+   ],
+   [
+    "Which Apple TV show has Mark and Helly with split memories?",
+    "Severance",
+    "Silo",
+    "Foundation",
+    "Loki"
+   ],
+   [
+    "Which reality show features dating in a villa?",
+    "Love Island",
+    "The Bachelor",
+    "Too Hot to Handle",
+    "Temptation Island"
+   ],
+   [
+    "What does a contestant receive to stay on The Bachelor?",
+    "A rose",
+    "A ring",
+    "A key",
+    "A necklace"
+   ],
+   [
+    "Which competition show features drag queens and RuPaul?",
+    "RuPaul's Drag Race",
+    "Queer Eye",
+    "Project Runway",
+    "Glow Up"
+   ],
+   [
+    "Which show features the 'Fab Five' makeover team?",
+    "Queer Eye",
+    "Fixer Upper",
+    "What Not to Wear",
+    "Extreme Makeover"
+   ],
+   [
+    "Which show has a team of special agents investigating navy crimes?",
+    "NCIS",
+    "JAG",
+    "CSI",
+    "Criminal Minds"
+   ],
+   [
+    "Which British car show was hosted by Jeremy Clarkson?",
+    "Top Gear",
+    "Fifth Gear",
+    "Wheeler Dealers",
+    "The Grand Tour only"
+   ],
+   [
+    "Which anime follows Goku?",
+    "Dragon Ball",
+    "Naruto",
+    "One Piece",
+    "Bleach"
+   ],
+   [
+    "Which anime has a ninja named Naruto Uzumaki?",
+    "Naruto",
+    "Bleach",
+    "One Piece",
+    "Boruto only"
    ]
   ],
   "h": [
@@ -1256,6 +5422,300 @@ window.TT_Q_EXTRA = {
     "The Bada Boom",
     "Satriale's",
     "The Crazy Horse"
+   ],
+   [
+    "What is the name of Jerry's arch-enemy neighbor in Seinfeld?",
+    "Newman",
+    "Kramer",
+    "Puddy",
+    "Bania"
+   ],
+   [
+    "Which restaurant do the Seinfeld friends hang out at?",
+    "Monk's Café",
+    "Central Perk",
+    "MacLaren's",
+    "Luke's"
+   ],
+   [
+    "Which bar do the How I Met Your Mother friends visit?",
+    "MacLaren's",
+    "Monk's",
+    "Paddy's Pub",
+    "Cheers"
+   ],
+   [
+    "In It's Always Sunny in Philadelphia, what is the gang's bar called?",
+    "Paddy's Pub",
+    "MacLaren's",
+    "Moe's",
+    "The Drunken Clam"
+   ],
+   [
+    "Who created The Simpsons?",
+    "Matt Groening",
+    "Seth MacFarlane",
+    "Trey Parker",
+    "Mike Judge"
+   ],
+   [
+    "Who created Family Guy?",
+    "Seth MacFarlane",
+    "Matt Groening",
+    "Dan Harmon",
+    "Mike Judge"
+   ],
+   [
+    "What is the name of the Griffin family's talking dog?",
+    "Brian",
+    "Stewie",
+    "Quagmire",
+    "Cleveland"
+   ],
+   [
+    "In The Wire, what is Omar's famous whistled tune?",
+    "The Farmer in the Dell",
+    "Yankee Doodle",
+    "Pop Goes the Weasel",
+    "Camptown Races"
+   ],
+   [
+    "What is Don Draper's profession in Mad Men?",
+    "Advertising executive",
+    "Lawyer",
+    "Banker",
+    "Journalist"
+   ],
+   [
+    "Which fictional ad agency does Don Draper work at first?",
+    "Sterling Cooper",
+    "Dunder Mifflin",
+    "Pearson Hardman",
+    "Wernham Hogg"
+   ],
+   [
+    "In Breaking Bad, what is the name of Gus Fring's restaurant chain?",
+    "Los Pollos Hermanos",
+    "Taco Loco",
+    "El Pollo Loco",
+    "Chicken Shack"
+   ],
+   [
+    "In Game of Thrones, what is the name of Arya Stark's sword?",
+    "Needle",
+    "Longclaw",
+    "Oathkeeper",
+    "Ice"
+   ],
+   [
+    "What is Jon Snow's direwolf called?",
+    "Ghost",
+    "Summer",
+    "Nymeria",
+    "Grey Wind"
+   ],
+   [
+    "What is the name of the castle that guards the Wall's main gate?",
+    "Castle Black",
+    "Winterfell",
+    "Dragonstone",
+    "Harrenhal"
+   ],
+   [
+    "In Doctor Who, what are the Doctor's metal enemies with plungers?",
+    "Daleks",
+    "Cybermen",
+    "Sontarans",
+    "Weeping Angels"
+   ],
+   [
+    "How many hearts does the Doctor have in Doctor Who?",
+    "2",
+    "1",
+    "3",
+    "4"
+   ],
+   [
+    "Which actor played the Tenth Doctor and returned as the Fourteenth?",
+    "David Tennant",
+    "Matt Smith",
+    "Peter Capaldi",
+    "Christopher Eccleston"
+   ],
+   [
+    "Which sitcom was set in a Boston bar 'where everybody knows your name'?",
+    "Cheers",
+    "Frasier",
+    "Taxi",
+    "Wings"
+   ],
+   [
+    "Which Cheers spin-off follows a radio psychiatrist?",
+    "Frasier",
+    "The Tortellis",
+    "Becker",
+    "Wings"
+   ],
+   [
+    "Which sitcom character says 'Did I do that?'",
+    "Steve Urkel",
+    "Screech",
+    "Kimmy Gibbler",
+    "Balki"
+   ],
+   [
+    "Which show featured the Tanner family in San Francisco?",
+    "Full House",
+    "Family Matters",
+    "Step by Step",
+    "Growing Pains"
+   ],
+   [
+    "Which 1970s show featured the Fonz?",
+    "Happy Days",
+    "Laverne & Shirley",
+    "Welcome Back, Kotter",
+    "The Brady Bunch"
+   ],
+   [
+    "Which 1960s sitcom featured a magical housewife who twitched her nose?",
+    "Bewitched",
+    "I Dream of Jeannie",
+    "The Munsters",
+    "Gidget"
+   ],
+   [
+    "Which 1950s sitcom starred Lucille Ball?",
+    "I Love Lucy",
+    "The Honeymooners",
+    "Leave It to Beaver",
+    "Father Knows Best"
+   ],
+   [
+    "Which show's finale was watched by over 100 million Americans in 1983?",
+    "M*A*S*H",
+    "Cheers",
+    "Dallas",
+    "Seinfeld"
+   ],
+   [
+    "Which 1980 cliffhanger asked 'Who shot J.R.?'",
+    "Dallas",
+    "Dynasty",
+    "Falcon Crest",
+    "Knots Landing"
+   ],
+   [
+    "In Succession, what is the name of the Roy family company?",
+    "Waystar Royco",
+    "Pierce & Pierce",
+    "Pearson Specter",
+    "Initech"
+   ],
+   [
+    "Who played Logan Roy in Succession?",
+    "Brian Cox",
+    "Jeremy Strong",
+    "Kieran Culkin",
+    "Alexander Skarsgård"
+   ],
+   [
+    "In Severance, what is the name of the company?",
+    "Lumon",
+    "Initech",
+    "Hooli",
+    "Waystar"
+   ],
+   [
+    "In Ted Lasso, what is the name of the football club?",
+    "AFC Richmond",
+    "West Ham",
+    "Nottingham Forest",
+    "Crystal Palace"
+   ],
+   [
+    "In The Crown, which actress played Elizabeth II in the first two seasons?",
+    "Claire Foy",
+    "Olivia Colman",
+    "Imelda Staunton",
+    "Helen Mirren"
+   ],
+   [
+    "Which streaming show is based on The Witcher books by Andrzej Sapkowski?",
+    "The Witcher",
+    "Shadow and Bone",
+    "The Wheel of Time",
+    "Carnival Row"
+   ],
+   [
+    "In Squid Game, what is the first game played?",
+    "Red Light, Green Light",
+    "Tug of war",
+    "Marbles",
+    "Glass bridge"
+   ],
+   [
+    "Who created Stranger Things?",
+    "The Duffer Brothers",
+    "J.J. Abrams",
+    "Shawn Levy",
+    "Ryan Murphy"
+   ],
+   [
+    "Which Brooklyn Nine-Nine captain is famously stoic?",
+    "Raymond Holt",
+    "Terry Jeffords",
+    "Jake Peralta",
+    "Charles Boyle"
+   ],
+   [
+    "In Parks and Recreation, what is Ron Swanson's saxophonist alter ego?",
+    "Duke Silver",
+    "Johnny Karate",
+    "Burt Macklin",
+    "Tammy Two"
+   ],
+   [
+    "In How I Met Your Mother, what is Barney's catchphrase?",
+    "Legendary",
+    "Bazinga",
+    "How you doin'?",
+    "Cowabunga"
+   ],
+   [
+    "In Arrested Development, what does the family business keep in its banana stand?",
+    "Money",
+    "Bananas only",
+    "Drugs",
+    "Documents"
+   ],
+   [
+    "Which character says 'I am the one who knocks'?",
+    "Walter White",
+    "Jesse Pinkman",
+    "Saul Goodman",
+    "Gus Fring"
+   ],
+   [
+    "What is the name of the meth lab RV in Breaking Bad?",
+    "The Krystal Ship",
+    "The Cooker",
+    "Blue Sky",
+    "The Pinkman"
+   ],
+   [
+    "In The Last of Us, what kind of fungus causes the outbreak?",
+    "Cordyceps",
+    "Mold",
+    "Yeast",
+    "Truffle"
+   ],
+   [
+    "What was the name of the hospital in Scrubs?",
+    "Sacred Heart",
+    "Seattle Grace",
+    "County General",
+    "Princeton-Plainsboro"
    ]
   ]
  },
@@ -1267,6 +5727,314 @@ window.TT_Q_EXTRA = {
     "4",
     "5",
     "8"
+   ],
+   [
+    "Who sang 'Party in the U.S.A.'?",
+    "Miley Cyrus",
+    "Demi Lovato",
+    "Selena Gomez",
+    "Taylor Swift"
+   ],
+   [
+    "Who sang 'Dynamite' in 2020, in English?",
+    "BTS",
+    "BLACKPINK",
+    "NCT",
+    "EXO"
+   ],
+   [
+    "Who sang 'Girls Just Want to Have Fun'?",
+    "Cyndi Lauper",
+    "Madonna",
+    "Pat Benatar",
+    "Debbie Gibson"
+   ],
+   [
+    "Who sang 'Halo' in 2008?",
+    "Beyoncé",
+    "Leona Lewis",
+    "Rihanna",
+    "Alicia Keys"
+   ],
+   [
+    "Who sang 'Roar'?",
+    "Katy Perry",
+    "Sia",
+    "Kesha",
+    "Demi Lovato"
+   ],
+   [
+    "Who sang 'Thank U, Next'?",
+    "Ariana Grande",
+    "Selena Gomez",
+    "Camila Cabello",
+    "Normani"
+   ],
+   [
+    "Who sang 'Watermelon Sugar'?",
+    "Harry Styles",
+    "Niall Horan",
+    "Shawn Mendes",
+    "Louis Tomlinson"
+   ],
+   [
+    "Who sang 'Old Town Road'?",
+    "Lil Nas X",
+    "Billy Ray Cyrus only",
+    "Post Malone",
+    "Travis Scott"
+   ],
+   [
+    "Who sang 'Someone Like You'?",
+    "Adele",
+    "Birdy",
+    "Sam Smith",
+    "Ellie Goulding"
+   ],
+   [
+    "Who sang 'Perfect' in 2017?",
+    "Ed Sheeran",
+    "James Arthur",
+    "Calum Scott",
+    "Lewis Capaldi"
+   ],
+   [
+    "Which band sang 'Yellow'?",
+    "Coldplay",
+    "Keane",
+    "Snow Patrol",
+    "Travis"
+   ],
+   [
+    "Who sang 'Shake It Off'?",
+    "Taylor Swift",
+    "Katy Perry",
+    "Ariana Grande",
+    "Selena Gomez"
+   ],
+   [
+    "Who sang 'Thriller'?",
+    "Michael Jackson",
+    "Prince",
+    "Stevie Wonder",
+    "Lionel Richie"
+   ],
+   [
+    "Which instrument is blown and has a slide?",
+    "Trombone",
+    "Trumpet",
+    "Tuba",
+    "Saxophone"
+   ],
+   [
+    "Which string instrument is the largest in an orchestra?",
+    "Double bass",
+    "Cello",
+    "Viola",
+    "Harp"
+   ],
+   [
+    "What do you call a group of four musicians?",
+    "Quartet",
+    "Trio",
+    "Quintet",
+    "Duet"
+   ],
+   [
+    "What do you call a group of three musicians?",
+    "Trio",
+    "Duo",
+    "Quartet",
+    "Octet"
+   ],
+   [
+    "What do you call a song sung by two people?",
+    "Duet",
+    "Solo",
+    "Trio",
+    "Chorus"
+   ],
+   [
+    "Who sang 'Baby' as a teen in 2010?",
+    "Justin Bieber",
+    "Shawn Mendes",
+    "Harry Styles",
+    "Nick Jonas"
+   ],
+   [
+    "Which band did Harry Styles start in?",
+    "One Direction",
+    "The Wanted",
+    "5 Seconds of Summer",
+    "Jonas Brothers"
+   ],
+   [
+    "Who sang 'Bad Guy'?",
+    "Billie Eilish",
+    "Olivia Rodrigo",
+    "Doja Cat",
+    "Lorde"
+   ],
+   [
+    "Who sang 'Drivers License'?",
+    "Olivia Rodrigo",
+    "Billie Eilish",
+    "Sabrina Carpenter",
+    "Lorde"
+   ],
+   [
+    "Who sang 'Uptown Funk' with Mark Ronson?",
+    "Bruno Mars",
+    "Pharrell",
+    "The Weeknd",
+    "Justin Timberlake"
+   ],
+   [
+    "Who sang 'Happy' in 2013?",
+    "Pharrell Williams",
+    "Bruno Mars",
+    "Ed Sheeran",
+    "Justin Timberlake"
+   ],
+   [
+    "Who sang 'Blinding Lights'?",
+    "The Weeknd",
+    "Drake",
+    "Post Malone",
+    "Dua Lipa"
+   ],
+   [
+    "Who sang 'Umbrella'?",
+    "Rihanna",
+    "Beyoncé",
+    "Ciara",
+    "Nelly Furtado"
+   ],
+   [
+    "Who sang 'Poker Face'?",
+    "Lady Gaga",
+    "Britney Spears",
+    "Kesha",
+    "Madonna"
+   ],
+   [
+    "Who is the lead singer of U2?",
+    "Bono",
+    "Sting",
+    "Edge",
+    "Chris Martin"
+   ],
+   [
+    "Who is the lead singer of Coldplay?",
+    "Chris Martin",
+    "Bono",
+    "Brandon Flowers",
+    "Thom Yorke"
+   ],
+   [
+    "Which singer is known as 'Queen B'?",
+    "Beyoncé",
+    "Rihanna",
+    "Madonna",
+    "Mariah Carey"
+   ],
+   [
+    "What does a conductor hold to lead an orchestra?",
+    "Baton",
+    "Bow",
+    "Stick",
+    "Wand"
+   ],
+   [
+    "How many lines are in a music staff?",
+    "5",
+    "4",
+    "6",
+    "7"
+   ],
+   [
+    "Which famous children's song asks a star how you wonder what you are?",
+    "Twinkle, Twinkle, Little Star",
+    "Mary Had a Little Lamb",
+    "Row, Row, Row Your Boat",
+    "Baa, Baa, Black Sheep"
+   ],
+   [
+    "Which singer is known for 'Purple Rain'?",
+    "Prince",
+    "Michael Jackson",
+    "Jimi Hendrix",
+    "David Bowie"
+   ],
+   [
+    "Who sang 'Respect' in 1967?",
+    "Aretha Franklin",
+    "Diana Ross",
+    "Tina Turner",
+    "Etta James"
+   ],
+   [
+    "Who sang 'Like a Prayer'?",
+    "Madonna",
+    "Cyndi Lauper",
+    "Whitney Houston",
+    "Janet Jackson"
+   ],
+   [
+    "Who sang 'All I Want for Christmas Is You'?",
+    "Mariah Carey",
+    "Ariana Grande",
+    "Kelly Clarkson",
+    "Michael Bublé"
+   ],
+   [
+    "Which instrument has six strings and is often electric?",
+    "Guitar",
+    "Violin",
+    "Ukulele",
+    "Banjo"
+   ],
+   [
+    "Which small four-string instrument is from Hawaii?",
+    "Ukulele",
+    "Banjo",
+    "Mandolin",
+    "Sitar"
+   ],
+   [
+    "Which instrument is played with a bow and held under the chin?",
+    "Violin",
+    "Cello",
+    "Guitar",
+    "Harp"
+   ],
+   [
+    "Who sang 'Levitating'?",
+    "Dua Lipa",
+    "Doja Cat",
+    "Ariana Grande",
+    "Halsey"
+   ],
+   [
+    "Who sang 'Espresso' in 2024?",
+    "Sabrina Carpenter",
+    "Olivia Rodrigo",
+    "Chappell Roan",
+    "Tate McRae"
+   ],
+   [
+    "Who sang 'Gangnam Style'?",
+    "PSY",
+    "BTS",
+    "Big Bang",
+    "EXO"
+   ],
+   [
+    "Who sang \"Stay With Me\"?",
+    "Sam Smith",
+    "John Legend",
+    "Lewis Capaldi",
+    "James Bay"
    ]
   ],
   "m": [
@@ -1297,6 +6065,293 @@ window.TT_Q_EXTRA = {
     "Dr. Dre",
     "Snoop Dogg",
     "50 Cent"
+   ],
+   [
+    "Who sang 'Rehab'?",
+    "Amy Winehouse",
+    "Lily Allen",
+    "Duffy",
+    "Adele"
+   ],
+   [
+    "Which band sang 'Enter Sandman'?",
+    "Metallica",
+    "Megadeth",
+    "Slayer",
+    "Iron Maiden"
+   ],
+   [
+    "Which band sang 'Back in Black'?",
+    "AC/DC",
+    "Kiss",
+    "Aerosmith",
+    "Def Leppard"
+   ],
+   [
+    "Which band sang 'Dream On'?",
+    "Aerosmith",
+    "Kiss",
+    "Boston",
+    "Heart"
+   ],
+   [
+    "Which band sang 'Stairway to Heaven'?",
+    "Led Zeppelin",
+    "Deep Purple",
+    "Black Sabbath",
+    "The Who"
+   ],
+   [
+    "Who sang 'Like a Rolling Stone'?",
+    "Bob Dylan",
+    "Bruce Springsteen",
+    "Neil Young",
+    "Johnny Cash"
+   ],
+   [
+    "Who is called 'The Boss'?",
+    "Bruce Springsteen",
+    "Bon Jovi",
+    "Bob Seger",
+    "Tom Petty"
+   ],
+   [
+    "Who sang 'Rocket Man'?",
+    "Elton John",
+    "David Bowie",
+    "Rod Stewart",
+    "Billy Joel"
+   ],
+   [
+    "Who sang 'Piano Man'?",
+    "Billy Joel",
+    "Elton John",
+    "Barry Manilow",
+    "Bruce Hornsby"
+   ],
+   [
+    "Who sang 'Space Oddity'?",
+    "David Bowie",
+    "Elton John",
+    "Freddie Mercury",
+    "Lou Reed"
+   ],
+   [
+    "Which band sang 'Hotel California'?",
+    "Eagles",
+    "Fleetwood Mac",
+    "Steely Dan",
+    "Chicago"
+   ],
+   [
+    "Which band released the album 'Rumours'?",
+    "Fleetwood Mac",
+    "Eagles",
+    "ABBA",
+    "The Bee Gees"
+   ],
+   [
+    "Which group sang 'Stayin' Alive'?",
+    "Bee Gees",
+    "ABBA",
+    "Earth, Wind & Fire",
+    "Village People"
+   ],
+   [
+    "Which group sang 'Dancing Queen'?",
+    "ABBA",
+    "Bee Gees",
+    "Boney M.",
+    "Roxette"
+   ],
+   [
+    "Who was the lead singer of Queen?",
+    "Freddie Mercury",
+    "Brian May",
+    "Roger Taylor",
+    "John Deacon"
+   ],
+   [
+    "Which band sang 'Sweet Child O' Mine'?",
+    "Guns N' Roses",
+    "Bon Jovi",
+    "Def Leppard",
+    "Mötley Crüe"
+   ],
+   [
+    "Which band sang 'Livin' on a Prayer'?",
+    "Bon Jovi",
+    "Journey",
+    "Van Halen",
+    "Def Leppard"
+   ],
+   [
+    "Which band sang 'Don't Stop Believin''?",
+    "Journey",
+    "Boston",
+    "Foreigner",
+    "Toto"
+   ],
+   [
+    "Which rapper's real name is Shawn Carter?",
+    "Jay-Z",
+    "Diddy",
+    "Nas",
+    "Kanye West"
+   ],
+   [
+    "Which rapper's real name is Aubrey Graham?",
+    "Drake",
+    "J. Cole",
+    "Lil Wayne",
+    "Future"
+   ],
+   [
+    "Who released the album 'To Pimp a Butterfly'?",
+    "Kendrick Lamar",
+    "J. Cole",
+    "Kanye West",
+    "Childish Gambino"
+   ],
+   [
+    "Who released the album 'Lemonade'?",
+    "Beyoncé",
+    "Rihanna",
+    "Solange",
+    "SZA"
+   ],
+   [
+    "Who released the album '21'?",
+    "Adele",
+    "Amy Winehouse",
+    "Lana Del Rey",
+    "Florence + the Machine"
+   ],
+   [
+    "Who released the album '1989'?",
+    "Taylor Swift",
+    "Katy Perry",
+    "Lorde",
+    "Halsey"
+   ],
+   [
+    "Who released the album 'Back to Black'?",
+    "Amy Winehouse",
+    "Adele",
+    "Duffy",
+    "Lily Allen"
+   ],
+   [
+    "Which singer was nicknamed 'The Material Girl'?",
+    "Madonna",
+    "Cyndi Lauper",
+    "Kylie Minogue",
+    "Debbie Harry"
+   ],
+   [
+    "Which country singer wrote 'Jolene'?",
+    "Dolly Parton",
+    "Loretta Lynn",
+    "Reba McEntire",
+    "Patsy Cline"
+   ],
+   [
+    "Which country singer is known as 'The Man in Black'?",
+    "Johnny Cash",
+    "Willie Nelson",
+    "Merle Haggard",
+    "Kris Kristofferson"
+   ],
+   [
+    "Which composer wrote 'The Four Seasons'?",
+    "Vivaldi",
+    "Bach",
+    "Handel",
+    "Mozart"
+   ],
+   [
+    "Which composer wrote 'The Nutcracker'?",
+    "Tchaikovsky",
+    "Rachmaninoff",
+    "Stravinsky",
+    "Prokofiev"
+   ],
+   [
+    "Which K-pop girl group has Lisa and Jennie?",
+    "BLACKPINK",
+    "TWICE",
+    "Red Velvet",
+    "aespa"
+   ],
+   [
+    "Which Puerto Rican star released 'Despacito' with Daddy Yankee?",
+    "Luis Fonsi",
+    "Bad Bunny",
+    "Ricky Martin",
+    "J Balvin"
+   ],
+   [
+    "Who sang 'Hips Don't Lie'?",
+    "Shakira",
+    "Jennifer Lopez",
+    "Gloria Estefan",
+    "Thalía"
+   ],
+   [
+    "Which band had hits with 'Mr. Brightside'?",
+    "The Killers",
+    "The Strokes",
+    "Arctic Monkeys",
+    "Franz Ferdinand"
+   ],
+   [
+    "Which band sang 'Seven Nation Army'?",
+    "The White Stripes",
+    "The Black Keys",
+    "The Strokes",
+    "Kings of Leon"
+   ],
+   [
+    "What music genre did Bob Marley popularize?",
+    "Reggae",
+    "Ska",
+    "Calypso",
+    "Soca"
+   ],
+   [
+    "Which famous guitarist played 'Purple Haze'?",
+    "Jimi Hendrix",
+    "Eric Clapton",
+    "Jimmy Page",
+    "Carlos Santana"
+   ],
+   [
+    "Which festival in 1969 drew 400,000 people to New York farmland?",
+    "Woodstock",
+    "Monterey Pop",
+    "Altamont",
+    "Coachella"
+   ],
+   [
+    "Which singer is famous for 'What a Wonderful World'?",
+    "Louis Armstrong",
+    "Frank Sinatra",
+    "Nat King Cole",
+    "Ray Charles"
+   ],
+   [
+    "Which singer was called 'Ol' Blue Eyes'?",
+    "Frank Sinatra",
+    "Dean Martin",
+    "Bing Crosby",
+    "Tony Bennett"
+   ],
+   [
+    "Who sang 'Lose Yourself' from 8 Mile?",
+    "Eminem",
+    "50 Cent",
+    "Dr. Dre",
+    "Snoop Dogg"
    ]
   ],
   "h": [
@@ -1327,6 +6382,293 @@ window.TT_Q_EXTRA = {
     "David Smith",
     "David Stone",
     "David Brown"
+   ],
+   [
+    "Which composer wrote the opera 'Carmen'?",
+    "Georges Bizet",
+    "Giuseppe Verdi",
+    "Jules Massenet",
+    "Charles Gounod"
+   ],
+   [
+    "Which composer wrote 'The Barber of Seville' opera?",
+    "Gioachino Rossini",
+    "Mozart",
+    "Verdi",
+    "Donizetti"
+   ],
+   [
+    "Which Verdi opera is set in ancient Egypt?",
+    "Aida",
+    "Rigoletto",
+    "La Traviata",
+    "Otello"
+   ],
+   [
+    "How many keys does a standard piano have that are black?",
+    "36",
+    "52",
+    "40",
+    "32"
+   ],
+   [
+    "Which Norwegian composer wrote 'In the Hall of the Mountain King'?",
+    "Edvard Grieg",
+    "Jean Sibelius",
+    "Carl Nielsen",
+    "Johan Svendsen"
+   ],
+   [
+    "Which Finnish composer wrote 'Finlandia'?",
+    "Jean Sibelius",
+    "Edvard Grieg",
+    "Carl Nielsen",
+    "Arvo Pärt"
+   ],
+   [
+    "What is the Italian music term for 'very loud'?",
+    "Fortissimo",
+    "Pianissimo",
+    "Allegro",
+    "Crescendo"
+   ],
+   [
+    "What musical term means playing notes short and detached?",
+    "Staccato",
+    "Legato",
+    "Rubato",
+    "Tenuto"
+   ],
+   [
+    "What is the term for the speed of a piece of music?",
+    "Tempo",
+    "Pitch",
+    "Timbre",
+    "Meter"
+   ],
+   [
+    "Which clef is also known as the G clef?",
+    "Treble clef",
+    "Bass clef",
+    "Alto clef",
+    "Tenor clef"
+   ],
+   [
+    "How many symphonies did Mozart write, roughly?",
+    "41",
+    "9",
+    "104",
+    "27"
+   ],
+   [
+    "Which composer wrote the 'Ring' cycle of operas?",
+    "Richard Wagner",
+    "Giuseppe Verdi",
+    "Giacomo Puccini",
+    "Richard Strauss"
+   ],
+   [
+    "Which Puccini opera features 'Nessun dorma'?",
+    "Turandot",
+    "La Bohème",
+    "Tosca",
+    "Madama Butterfly"
+   ],
+   [
+    "Which composer wrote 'Bolero'?",
+    "Maurice Ravel",
+    "Claude Debussy",
+    "Erik Satie",
+    "Camille Saint-Saëns"
+   ],
+   [
+    "Which composer wrote 'Clair de Lune'?",
+    "Claude Debussy",
+    "Maurice Ravel",
+    "Frédéric Chopin",
+    "Franz Liszt"
+   ],
+   [
+    "Which composer wrote 'The Rite of Spring'?",
+    "Igor Stravinsky",
+    "Sergei Prokofiev",
+    "Dmitri Shostakovich",
+    "Béla Bartók"
+   ],
+   [
+    "Which Beatles member wrote 'Something'?",
+    "George Harrison",
+    "John Lennon",
+    "Paul McCartney",
+    "Ringo Starr"
+   ],
+   [
+    "What was the Beatles' final studio album recorded?",
+    "Abbey Road",
+    "Let It Be",
+    "The White Album",
+    "Revolver"
+   ],
+   [
+    "What was the name of the Beatles' manager?",
+    "Brian Epstein",
+    "George Martin",
+    "Allen Klein",
+    "Phil Spector"
+   ],
+   [
+    "Who produced most of the Beatles' records?",
+    "George Martin",
+    "Brian Epstein",
+    "Phil Spector",
+    "Quincy Jones"
+   ],
+   [
+    "Who produced Michael Jackson's 'Thriller'?",
+    "Quincy Jones",
+    "Rick Rubin",
+    "Babyface",
+    "Nile Rodgers"
+   ],
+   [
+    "Which AC/DC album is one of the best-selling ever?",
+    "Back in Black",
+    "Highway to Hell",
+    "Let There Be Rock",
+    "Powerage"
+   ],
+   [
+    "What was Elton John's birth name?",
+    "Reginald Dwight",
+    "Reginald Kray",
+    "Edward Johnson",
+    "David Jones"
+   ],
+   [
+    "What was Freddie Mercury's birth name?",
+    "Farrokh Bulsara",
+    "Frederick Mercer",
+    "Faisal Bhatia",
+    "Frank Bowie"
+   ],
+   [
+    "Which band's members included Sid Vicious and Johnny Rotten?",
+    "Sex Pistols",
+    "The Clash",
+    "The Ramones",
+    "The Damned"
+   ],
+   [
+    "Which band released 'London Calling'?",
+    "The Clash",
+    "Sex Pistols",
+    "The Jam",
+    "Buzzcocks"
+   ],
+   [
+    "What is the name of Radiohead's 1997 landmark album?",
+    "OK Computer",
+    "The Bends",
+    "Kid A",
+    "In Rainbows"
+   ],
+   [
+    "Which singer's real name is Robyn Fenty?",
+    "Rihanna",
+    "SZA",
+    "Ciara",
+    "Brandy"
+   ],
+   [
+    "Which singer's real name is Abel Tesfaye?",
+    "The Weeknd",
+    "Frank Ocean",
+    "Khalid",
+    "Miguel"
+   ],
+   [
+    "Which rapper's real name is Calvin Broadus?",
+    "Snoop Dogg",
+    "Ice Cube",
+    "Dr. Dre",
+    "Warren G"
+   ],
+   [
+    "In what year did Elvis Presley die?",
+    "1977",
+    "1969",
+    "1981",
+    "1974"
+   ],
+   [
+    "In what year did John Lennon die?",
+    "1980",
+    "1975",
+    "1985",
+    "1970"
+   ],
+   [
+    "Which jazz trumpeter recorded 'Kind of Blue'?",
+    "Miles Davis",
+    "Louis Armstrong",
+    "Dizzy Gillespie",
+    "Chet Baker"
+   ],
+   [
+    "Which jazz saxophonist recorded 'A Love Supreme'?",
+    "John Coltrane",
+    "Charlie Parker",
+    "Sonny Rollins",
+    "Stan Getz"
+   ],
+   [
+    "Which singer is the 'Queen of Soul'?",
+    "Aretha Franklin",
+    "Diana Ross",
+    "Gladys Knight",
+    "Nina Simone"
+   ],
+   [
+    "Which singer is the 'Godfather of Soul'?",
+    "James Brown",
+    "Ray Charles",
+    "Otis Redding",
+    "Marvin Gaye"
+   ],
+   [
+    "Which Motown group did Diana Ross lead?",
+    "The Supremes",
+    "The Ronettes",
+    "The Shirelles",
+    "Martha and the Vandellas"
+   ],
+   [
+    "Who wrote the song 'Hallelujah'?",
+    "Leonard Cohen",
+    "Jeff Buckley",
+    "Bob Dylan",
+    "John Cale"
+   ],
+   [
+    "How many strings does a standard violin have?",
+    "4",
+    "5",
+    "6",
+    "3"
+   ],
+   [
+    "How many strings does a standard harp have, roughly?",
+    "47",
+    "22",
+    "60",
+    "36"
+   ],
+   [
+    "What genre originated in the Bronx in the 1970s?",
+    "Hip-hop",
+    "Disco",
+    "Punk",
+    "Grunge"
    ]
   ]
  },
@@ -1352,6 +6694,300 @@ window.TT_Q_EXTRA = {
     "4",
     "6",
     "7"
+   ],
+   [
+    "Which sport uses a net, a racket and a fuzzy yellow ball?",
+    "Tennis",
+    "Badminton",
+    "Squash",
+    "Table tennis"
+   ],
+   [
+    "What is another name for table tennis?",
+    "Ping pong",
+    "Squash",
+    "Paddle ball",
+    "Racquetball"
+   ],
+   [
+    "What do skiers go down?",
+    "Slopes",
+    "Rivers",
+    "Rapids",
+    "Waves"
+   ],
+   [
+    "In which sport do you ride waves on a board?",
+    "Surfing",
+    "Skiing",
+    "Skateboarding",
+    "Sailing"
+   ],
+   [
+    "In which sport do riders jump horses over fences?",
+    "Show jumping",
+    "Polo",
+    "Rodeo",
+    "Dressage"
+   ],
+   [
+    "Which sport do the Boston Bruins play?",
+    "Ice hockey",
+    "Basketball",
+    "Baseball",
+    "Football"
+   ],
+   [
+    "Which sport do the Chicago Bulls play?",
+    "Basketball",
+    "Football",
+    "Hockey",
+    "Baseball"
+   ],
+   [
+    "Which sport is Roger Federer famous for?",
+    "Tennis",
+    "Golf",
+    "Skiing",
+    "Soccer"
+   ],
+   [
+    "Which sport is Cristiano Ronaldo famous for?",
+    "Soccer",
+    "Basketball",
+    "Tennis",
+    "Golf"
+   ],
+   [
+    "Which sport is Caitlin Clark famous for?",
+    "Basketball",
+    "Soccer",
+    "Golf",
+    "Softball"
+   ],
+   [
+    "What do you call a tie in a game?",
+    "Draw",
+    "Strike",
+    "Foul",
+    "Penalty"
+   ],
+   [
+    "In baseball, how many strikes make an out?",
+    "3",
+    "2",
+    "4",
+    "5"
+   ],
+   [
+    "Which sport uses a pommel horse and balance beam?",
+    "Gymnastics",
+    "Equestrian",
+    "Diving",
+    "Weightlifting"
+   ],
+   [
+    "In which sport do you hit a home run?",
+    "Baseball",
+    "Cricket",
+    "Softball only",
+    "Tennis"
+   ],
+   [
+    "In which sport do you use a puck?",
+    "Ice hockey",
+    "Field hockey",
+    "Lacrosse",
+    "Curling"
+   ],
+   [
+    "In which sport would you do a slam dunk?",
+    "Basketball",
+    "Volleyball",
+    "Tennis",
+    "Handball"
+   ],
+   [
+    "What shape is a rugby ball?",
+    "Oval",
+    "Round",
+    "Square",
+    "Flat"
+   ],
+   [
+    "Which sport uses a bat, wickets and bowlers?",
+    "Cricket",
+    "Baseball",
+    "Croquet",
+    "Rounders"
+   ],
+   [
+    "In which sport do you try to get a hole in one?",
+    "Golf",
+    "Mini-basketball",
+    "Bowling",
+    "Billiards"
+   ],
+   [
+    "Which country invented sumo wrestling?",
+    "Japan",
+    "China",
+    "Korea",
+    "Mongolia"
+   ],
+   [
+    "What do you call three strikes in a row in bowling?",
+    "Turkey",
+    "Hat trick",
+    "Triple",
+    "Eagle"
+   ],
+   [
+    "What do you call it when a soccer player scores three goals in a game?",
+    "Hat trick",
+    "Turkey",
+    "Triple",
+    "Grand slam"
+   ],
+   [
+    "Which sport is Michael Jordan famous for?",
+    "Basketball",
+    "Baseball",
+    "Golf",
+    "Football"
+   ],
+   [
+    "Which sport is Serena Williams famous for?",
+    "Tennis",
+    "Golf",
+    "Track",
+    "Gymnastics"
+   ],
+   [
+    "Which sport is Tiger Woods famous for?",
+    "Golf",
+    "Tennis",
+    "Baseball",
+    "Polo"
+   ],
+   [
+    "Which sport is Usain Bolt famous for?",
+    "Sprinting",
+    "Swimming",
+    "Boxing",
+    "Cycling"
+   ],
+   [
+    "Which sport is Michael Phelps famous for?",
+    "Swimming",
+    "Diving",
+    "Rowing",
+    "Running"
+   ],
+   [
+    "Which sport is Simone Biles famous for?",
+    "Gymnastics",
+    "Figure skating",
+    "Diving",
+    "Tennis"
+   ],
+   [
+    "Which sport is Tom Brady famous for?",
+    "American football",
+    "Baseball",
+    "Hockey",
+    "Basketball"
+   ],
+   [
+    "Which sport is Lionel Messi famous for?",
+    "Soccer",
+    "Basketball",
+    "Tennis",
+    "Rugby"
+   ],
+   [
+    "Which sport is Wayne Gretzky famous for?",
+    "Ice hockey",
+    "Baseball",
+    "Golf",
+    "Lacrosse"
+   ],
+   [
+    "How often are the Summer Olympics held?",
+    "Every 4 years",
+    "Every 2 years",
+    "Every year",
+    "Every 5 years"
+   ],
+   [
+    "Which sport is played on a diamond?",
+    "Baseball",
+    "Soccer",
+    "Basketball",
+    "Hockey"
+   ],
+   [
+    "Which game do you play with a cue and balls on a green table?",
+    "Pool",
+    "Bowling",
+    "Croquet",
+    "Darts"
+   ],
+   [
+    "What is the name of the NFL's championship game?",
+    "Super Bowl",
+    "World Series",
+    "Stanley Cup",
+    "Grand Final"
+   ],
+   [
+    "What is the name of baseball's championship series in the US?",
+    "World Series",
+    "Super Bowl",
+    "Final Four",
+    "Pennant Cup"
+   ],
+   [
+    "What trophy is awarded in the NHL?",
+    "Stanley Cup",
+    "Larry O'Brien Trophy",
+    "Lombardi Trophy",
+    "Grey Cup"
+   ],
+   [
+    "In soccer, which player can use their hands?",
+    "Goalkeeper",
+    "Striker",
+    "Defender",
+    "Midfielder"
+   ],
+   [
+    "How many points is a free throw worth in basketball?",
+    "1",
+    "2",
+    "3",
+    "0"
+   ],
+   [
+    "How many points is a shot from behind the arc worth in basketball?",
+    "3",
+    "2",
+    "4",
+    "1"
+   ],
+   [
+    "Which sport has a 'love' score?",
+    "Tennis",
+    "Golf",
+    "Squash only",
+    "Badminton"
+   ],
+   [
+    "In which sport would you see a 'spike'?",
+    "Volleyball",
+    "Tennis",
+    "Cricket",
+    "Bowling"
    ]
   ],
   "m": [
@@ -1368,6 +7004,307 @@ window.TT_Q_EXTRA = {
     "A spare",
     "A turkey",
     "A split"
+   ],
+   [
+    "Who invented basketball?",
+    "James Naismith",
+    "Walter Camp",
+    "Abner Doubleday",
+    "William Morgan"
+   ],
+   [
+    "Which sport was invented by William Morgan in 1895?",
+    "Volleyball",
+    "Basketball",
+    "Softball",
+    "Handball"
+   ],
+   [
+    "What is the name of the area at each end of an American football field?",
+    "End zone",
+    "Goal box",
+    "Try line",
+    "Crease"
+   ],
+   [
+    "In tennis, what is a score of 40-40 called?",
+    "Deuce",
+    "Love",
+    "Advantage",
+    "Let"
+   ],
+   [
+    "What is a serve that the opponent can't touch called in tennis?",
+    "Ace",
+    "Let",
+    "Fault",
+    "Smash"
+   ],
+   [
+    "Which sport has positions called 'point guard' and 'center'?",
+    "Basketball",
+    "Hockey",
+    "Baseball",
+    "Soccer"
+   ],
+   [
+    "Which sport has positions called 'shortstop' and 'catcher'?",
+    "Baseball",
+    "Cricket",
+    "Football",
+    "Lacrosse"
+   ],
+   [
+    "What is the national sport of Canada in winter?",
+    "Ice hockey",
+    "Curling",
+    "Skiing",
+    "Lacrosse"
+   ],
+   [
+    "Which NFL team plays home games at Lambeau Field?",
+    "Green Bay Packers",
+    "Chicago Bears",
+    "Minnesota Vikings",
+    "Detroit Lions"
+   ],
+   [
+    "Which Grand Slam tennis tournament is played on grass?",
+    "Wimbledon",
+    "US Open",
+    "French Open",
+    "Australian Open"
+   ],
+   [
+    "How many players are on a volleyball team on court?",
+    "6",
+    "5",
+    "7",
+    "9"
+   ],
+   [
+    "How many periods are in an NHL hockey game?",
+    "3",
+    "2",
+    "4",
+    "5"
+   ],
+   [
+    "How long is an NBA quarter?",
+    "12 minutes",
+    "10 minutes",
+    "15 minutes",
+    "20 minutes"
+   ],
+   [
+    "How long is a standard soccer match?",
+    "90 minutes",
+    "60 minutes",
+    "80 minutes",
+    "100 minutes"
+   ],
+   [
+    "Who won the 2022 FIFA World Cup?",
+    "Argentina",
+    "France",
+    "Brazil",
+    "Croatia"
+   ],
+   [
+    "Who scored the 'Hand of God' goal?",
+    "Diego Maradona",
+    "Pelé",
+    "Lionel Messi",
+    "Zinedine Zidane"
+   ],
+   [
+    "Which country hosted the 2016 Summer Olympics?",
+    "Brazil",
+    "UK",
+    "China",
+    "Japan"
+   ],
+   [
+    "Which city hosted the 2024 Summer Olympics?",
+    "Paris",
+    "Los Angeles",
+    "Tokyo",
+    "Brisbane"
+   ],
+   [
+    "Which city will host the 2028 Summer Olympics?",
+    "Los Angeles",
+    "Brisbane",
+    "Paris",
+    "Rome"
+   ],
+   [
+    "Which tennis player has the most Grand Slam men's singles titles?",
+    "Novak Djokovic",
+    "Rafael Nadal",
+    "Roger Federer",
+    "Pete Sampras"
+   ],
+   [
+    "Which NBA player was nicknamed 'Black Mamba'?",
+    "Kobe Bryant",
+    "Michael Jordan",
+    "Shaquille O'Neal",
+    "Allen Iverson"
+   ],
+   [
+    "Which NBA player is nicknamed 'King James'?",
+    "LeBron James",
+    "James Harden",
+    "Kevin Durant",
+    "Stephen Curry"
+   ],
+   [
+    "Which boxer called himself 'The Greatest'?",
+    "Muhammad Ali",
+    "Mike Tyson",
+    "Joe Frazier",
+    "George Foreman"
+   ],
+   [
+    "Which baseball player hit 762 career home runs?",
+    "Barry Bonds",
+    "Hank Aaron",
+    "Babe Ruth",
+    "Alex Rodriguez"
+   ],
+   [
+    "Which baseball player was nicknamed 'The Sultan of Swat'?",
+    "Babe Ruth",
+    "Lou Gehrig",
+    "Ted Williams",
+    "Mickey Mantle"
+   ],
+   [
+    "Which NFL team has the most Super Bowl titles as of 2025, tied with the Patriots?",
+    "Pittsburgh Steelers",
+    "Dallas Cowboys",
+    "San Francisco 49ers",
+    "Green Bay Packers"
+   ],
+   [
+    "Which country does soccer star Cristiano Ronaldo come from?",
+    "Portugal",
+    "Spain",
+    "Brazil",
+    "Italy"
+   ],
+   [
+    "Which club did Lionel Messi play for until 2021?",
+    "Barcelona",
+    "Real Madrid",
+    "PSG",
+    "Manchester City"
+   ],
+   [
+    "Which English club plays at Old Trafford?",
+    "Manchester United",
+    "Manchester City",
+    "Liverpool",
+    "Arsenal"
+   ],
+   [
+    "Which English club plays at Anfield?",
+    "Liverpool",
+    "Everton",
+    "Chelsea",
+    "Arsenal"
+   ],
+   [
+    "What is a score of one under par called in golf?",
+    "Birdie",
+    "Eagle",
+    "Bogey",
+    "Albatross"
+   ],
+   [
+    "What is a score of two under par called in golf?",
+    "Eagle",
+    "Birdie",
+    "Albatross",
+    "Condor"
+   ],
+   [
+    "Which country is famous for the All Blacks rugby team?",
+    "New Zealand",
+    "Australia",
+    "South Africa",
+    "Fiji"
+   ],
+   [
+    "In which sport is the Ryder Cup played?",
+    "Golf",
+    "Tennis",
+    "Sailing",
+    "Cricket"
+   ],
+   [
+    "In which sport is the Davis Cup played?",
+    "Tennis",
+    "Golf",
+    "Rugby",
+    "Polo"
+   ],
+   [
+    "Which race is known as 'The Greatest Spectacle in Racing'?",
+    "Indianapolis 500",
+    "Daytona 500",
+    "Monaco Grand Prix",
+    "Le Mans"
+   ],
+   [
+    "Which motor racing series has Lewis Hamilton won seven times?",
+    "Formula 1",
+    "NASCAR",
+    "IndyCar",
+    "MotoGP"
+   ],
+   [
+    "Which city hosts the famous Grand Prix on narrow streets by the sea?",
+    "Monaco",
+    "Monza",
+    "Barcelona",
+    "Nice"
+   ],
+   [
+    "What is the top division of English soccer called?",
+    "Premier League",
+    "Championship",
+    "League One",
+    "First Division"
+   ],
+   [
+    "Which female tennis player won 23 Grand Slam singles titles in the Open Era?",
+    "Serena Williams",
+    "Steffi Graf",
+    "Martina Navratilova",
+    "Chris Evert"
+   ],
+   [
+    "In bowling, what is it called when you knock all pins down with two balls?",
+    "Spare",
+    "Strike",
+    "Split",
+    "Gutter"
+   ],
+   [
+    "Which sport is the Stanley Cup awarded in?",
+    "Ice hockey",
+    "Basketball",
+    "Lacrosse",
+    "Baseball"
+   ],
+   [
+    "Which sport is played in the Wimbledon of darts, the 'Ally Pally'?",
+    "Darts",
+    "Snooker",
+    "Bowls",
+    "Table tennis"
    ]
   ],
   "h": [
@@ -1398,6 +7335,293 @@ window.TT_Q_EXTRA = {
     "Eagle",
     "Condor",
     "Birdie"
+   ],
+   [
+    "Which country won the first FIFA World Cup in 1930?",
+    "Uruguay",
+    "Brazil",
+    "Argentina",
+    "Italy"
+   ],
+   [
+    "Who is the all-time top scorer in men's World Cup matches?",
+    "Miroslav Klose",
+    "Ronaldo",
+    "Pelé",
+    "Lionel Messi"
+   ],
+   [
+    "Who holds the men's 100m world record?",
+    "Usain Bolt",
+    "Tyson Gay",
+    "Yohan Blake",
+    "Asafa Powell"
+   ],
+   [
+    "What is the men's 100m world record time?",
+    "9.58 seconds",
+    "9.69 seconds",
+    "9.72 seconds",
+    "9.63 seconds"
+   ],
+   [
+    "Which athlete won 9 Olympic golds in track and field, from Alabama?",
+    "Carl Lewis",
+    "Jesse Owens",
+    "Michael Johnson",
+    "Ashton Eaton"
+   ],
+   [
+    "Who won four golds at the 1936 Berlin Olympics?",
+    "Jesse Owens",
+    "Carl Lewis",
+    "Paavo Nurmi",
+    "Emil Zátopek"
+   ],
+   [
+    "Who was the first gymnast to score a perfect 10 at the Olympics?",
+    "Nadia Comăneci",
+    "Olga Korbut",
+    "Mary Lou Retton",
+    "Simone Biles"
+   ],
+   [
+    "How many Olympic gold medals did Michael Phelps win?",
+    "23",
+    "18",
+    "28",
+    "21"
+   ],
+   [
+    "Which NBA team has won the most championships, as of 2025?",
+    "Boston Celtics",
+    "Los Angeles Lakers",
+    "Chicago Bulls",
+    "Golden State Warriors"
+   ],
+   [
+    "Who holds the NBA record for career points, as of 2025?",
+    "LeBron James",
+    "Kareem Abdul-Jabbar",
+    "Karl Malone",
+    "Kobe Bryant"
+   ],
+   [
+    "Who scored 100 points in a single NBA game?",
+    "Wilt Chamberlain",
+    "Kobe Bryant",
+    "Michael Jordan",
+    "Elgin Baylor"
+   ],
+   [
+    "Which NHL player is called 'The Great One'?",
+    "Wayne Gretzky",
+    "Mario Lemieux",
+    "Bobby Orr",
+    "Gordie Howe"
+   ],
+   [
+    "Which NFL quarterback has the most Super Bowl wins?",
+    "Tom Brady",
+    "Joe Montana",
+    "Terry Bradshaw",
+    "Patrick Mahomes"
+   ],
+   [
+    "Which team won the first Super Bowl?",
+    "Green Bay Packers",
+    "Kansas City Chiefs",
+    "New York Jets",
+    "Baltimore Colts"
+   ],
+   [
+    "Which NFL team went undefeated through the 1972 season and Super Bowl?",
+    "Miami Dolphins",
+    "New England Patriots",
+    "Chicago Bears",
+    "Pittsburgh Steelers"
+   ],
+   [
+    "Which MLB player broke baseball's color barrier in 1947?",
+    "Jackie Robinson",
+    "Satchel Paige",
+    "Larry Doby",
+    "Willie Mays"
+   ],
+   [
+    "Which pitcher has the most career strikeouts?",
+    "Nolan Ryan",
+    "Randy Johnson",
+    "Roger Clemens",
+    "Walter Johnson"
+   ],
+   [
+    "Who holds MLB's record for consecutive games played?",
+    "Cal Ripken Jr.",
+    "Lou Gehrig",
+    "Pete Rose",
+    "Derek Jeter"
+   ],
+   [
+    "Who has the most career hits in MLB history?",
+    "Pete Rose",
+    "Ty Cobb",
+    "Hank Aaron",
+    "Derek Jeter"
+   ],
+   [
+    "Which tennis player won a record 14 French Open titles?",
+    "Rafael Nadal",
+    "Björn Borg",
+    "Novak Djokovic",
+    "Roger Federer"
+   ],
+   [
+    "How many majors has Tiger Woods won?",
+    "15",
+    "18",
+    "14",
+    "12"
+   ],
+   [
+    "Which country won the 2023 Rugby World Cup?",
+    "South Africa",
+    "New Zealand",
+    "France",
+    "England"
+   ],
+   [
+    "Which country has won the most Cricket World Cups (ODI)?",
+    "Australia",
+    "India",
+    "West Indies",
+    "England"
+   ],
+   [
+    "Which cricketer is called 'The Little Master' with 100 international centuries?",
+    "Sachin Tendulkar",
+    "Virat Kohli",
+    "Brian Lara",
+    "Don Bradman"
+   ],
+   [
+    "What is Don Bradman's famous Test batting average?",
+    "99.94",
+    "89.78",
+    "100.00",
+    "78.21"
+   ],
+   [
+    "Which horse won the US Triple Crown in 1973 by 31 lengths?",
+    "Secretariat",
+    "Seattle Slew",
+    "Affirmed",
+    "Citation"
+   ],
+   [
+    "Which three races make up the US Triple Crown?",
+    "Kentucky Derby, Preakness, Belmont",
+    "Kentucky Derby, Breeders' Cup, Belmont",
+    "Preakness, Travers, Belmont",
+    "Kentucky Derby, Preakness, Santa Anita"
+   ],
+   [
+    "Which country has won the most Olympic medals overall?",
+    "United States",
+    "Soviet Union",
+    "Germany",
+    "Great Britain"
+   ],
+   [
+    "In which year did the 'Miracle on Ice' happen?",
+    "1980",
+    "1976",
+    "1984",
+    "1972"
+   ],
+   [
+    "Which country did the USA beat in the 'Miracle on Ice'?",
+    "Soviet Union",
+    "Finland",
+    "Canada",
+    "Sweden"
+   ],
+   [
+    "Which athlete is the most decorated Winter Olympian, Norwegian biathlete?",
+    "Ole Einar Bjørndalen",
+    "Marit Bjørgen",
+    "Bjørn Dæhlie",
+    "Johannes Klæbo"
+   ],
+   [
+    "What is the length of an Olympic swimming pool?",
+    "50 meters",
+    "25 meters",
+    "100 meters",
+    "75 meters"
+   ],
+   [
+    "How high is a basketball hoop from the floor?",
+    "10 feet",
+    "9 feet",
+    "11 feet",
+    "12 feet"
+   ],
+   [
+    "How far is the pitcher's mound from home plate in MLB?",
+    "60 feet 6 inches",
+    "50 feet",
+    "66 feet",
+    "90 feet"
+   ],
+   [
+    "How far apart are the bases in MLB?",
+    "90 feet",
+    "60 feet",
+    "100 feet",
+    "80 feet"
+   ],
+   [
+    "What is the diameter of a basketball hoop?",
+    "18 inches",
+    "16 inches",
+    "20 inches",
+    "24 inches"
+   ],
+   [
+    "Which country hosted the 2018 FIFA World Cup?",
+    "Russia",
+    "Qatar",
+    "Brazil",
+    "Germany"
+   ],
+   [
+    "Which Brazilian soccer legend won three World Cups?",
+    "Pelé",
+    "Ronaldo",
+    "Ronaldinho",
+    "Zico"
+   ],
+   [
+    "Which club has won the most UEFA Champions League titles?",
+    "Real Madrid",
+    "AC Milan",
+    "Bayern Munich",
+    "Liverpool"
+   ],
+   [
+    "Who won the 2024 Ballon d'Or?",
+    "Rodri",
+    "Vinícius Júnior",
+    "Jude Bellingham",
+    "Erling Haaland"
+   ],
+   [
+    "Who won the most Ballon d'Or awards?",
+    "Lionel Messi",
+    "Cristiano Ronaldo",
+    "Michel Platini",
+    "Johan Cruyff"
    ]
   ]
  },
@@ -1430,6 +7654,293 @@ window.TT_Q_EXTRA = {
     "A beetle",
     "A dragonfly",
     "A bee"
+   ],
+   [
+    "Which animal is known for carrying its house on its back in the sea?",
+    "Hermit crab",
+    "Lobster",
+    "Shrimp",
+    "Clam"
+   ],
+   [
+    "Which farm animal gives us wool?",
+    "Sheep",
+    "Cow",
+    "Pig",
+    "Horse"
+   ],
+   [
+    "Which animal is famous for laughing sounds in Africa?",
+    "Hyena",
+    "Monkey",
+    "Jackal",
+    "Meerkat"
+   ],
+   [
+    "What do pandas mostly eat?",
+    "Bamboo",
+    "Fish",
+    "Berries",
+    "Grass"
+   ],
+   [
+    "Which animal is black and white and lives in Antarctica?",
+    "Penguin",
+    "Puffin",
+    "Orca",
+    "Panda"
+   ],
+   [
+    "What do you call a baby dog?",
+    "Puppy",
+    "Kitten",
+    "Cub",
+    "Foal"
+   ],
+   [
+    "What do you call a baby horse?",
+    "Foal",
+    "Calf",
+    "Kid",
+    "Lamb"
+   ],
+   [
+    "What do you call a baby sheep?",
+    "Lamb",
+    "Kid",
+    "Calf",
+    "Piglet"
+   ],
+   [
+    "What do you call a baby cow?",
+    "Calf",
+    "Foal",
+    "Lamb",
+    "Joey"
+   ],
+   [
+    "What do you call a baby goat?",
+    "Kid",
+    "Lamb",
+    "Calf",
+    "Cub"
+   ],
+   [
+    "What do you call a baby bear?",
+    "Cub",
+    "Pup",
+    "Kit",
+    "Calf"
+   ],
+   [
+    "What do you call a baby duck?",
+    "Duckling",
+    "Gosling",
+    "Chick",
+    "Cygnet"
+   ],
+   [
+    "Which animal says 'moo'?",
+    "Cow",
+    "Sheep",
+    "Pig",
+    "Horse"
+   ],
+   [
+    "Which bird is known for repeating words?",
+    "Parrot",
+    "Crow",
+    "Pigeon",
+    "Owl"
+   ],
+   [
+    "Which animal is known for its black and white stripes?",
+    "Zebra",
+    "Tiger",
+    "Skunk",
+    "Panda"
+   ],
+   [
+    "Which animal has a hump and lives in the desert?",
+    "Camel",
+    "Llama",
+    "Horse",
+    "Donkey"
+   ],
+   [
+    "Which animal hops and carries its baby in a pouch?",
+    "Kangaroo",
+    "Koala",
+    "Rabbit",
+    "Wallaby only"
+   ],
+   [
+    "Which animal is the slowest, hanging upside down in trees?",
+    "Sloth",
+    "Koala",
+    "Turtle",
+    "Snail"
+   ],
+   [
+    "Which animal is a 'living fossil' with a shell that lives very long?",
+    "Tortoise",
+    "Snail",
+    "Crab",
+    "Armadillo"
+   ],
+   [
+    "What do caterpillars eat?",
+    "Leaves",
+    "Meat",
+    "Seeds",
+    "Fish"
+   ],
+   [
+    "Which animal spins a web?",
+    "Spider",
+    "Ant",
+    "Bee",
+    "Fly"
+   ],
+   [
+    "What do we call an animal's long winter sleep?",
+    "Hibernation",
+    "Migration",
+    "Molting",
+    "Camouflage"
+   ],
+   [
+    "Which animal has quills?",
+    "Porcupine",
+    "Raccoon",
+    "Badger",
+    "Otter"
+   ],
+   [
+    "Which animal has a mask-like face and washes its food?",
+    "Raccoon",
+    "Skunk",
+    "Opossum",
+    "Badger"
+   ],
+   [
+    "Which animal sprays a bad smell to defend itself?",
+    "Skunk",
+    "Raccoon",
+    "Ferret",
+    "Weasel"
+   ],
+   [
+    "Which bird cannot fly and is the largest bird?",
+    "Ostrich",
+    "Emu",
+    "Penguin",
+    "Kiwi"
+   ],
+   [
+    "Which sea animal has eight arms?",
+    "Octopus",
+    "Squid",
+    "Starfish",
+    "Jellyfish"
+   ],
+   [
+    "What do frogs catch with their long tongues?",
+    "Insects",
+    "Fish",
+    "Leaves",
+    "Seeds"
+   ],
+   [
+    "Which animal is the largest cat?",
+    "Tiger",
+    "Lion",
+    "Jaguar",
+    "Cougar"
+   ],
+   [
+    "Which animal is known for building dams?",
+    "Beaver",
+    "Otter",
+    "Muskrat",
+    "Badger"
+   ],
+   [
+    "Which farm bird lays most of the eggs we eat?",
+    "Chicken",
+    "Duck",
+    "Goose",
+    "Turkey"
+   ],
+   [
+    "Which animal is famous for changing color?",
+    "Chameleon",
+    "Gecko",
+    "Iguana",
+    "Frog"
+   ],
+   [
+    "Which bird is a symbol of the USA?",
+    "Bald eagle",
+    "Turkey",
+    "Hawk",
+    "Owl"
+   ],
+   [
+    "Which insect makes honey?",
+    "Bee",
+    "Wasp",
+    "Fly",
+    "Ant"
+   ],
+   [
+    "Which animal has a shell and moves very slowly in the garden?",
+    "Snail",
+    "Beetle",
+    "Worm",
+    "Ant"
+   ],
+   [
+    "Which animal lives in a hive?",
+    "Bee",
+    "Ant",
+    "Termite",
+    "Wasp only"
+   ],
+   [
+    "What is a male chicken called?",
+    "Rooster",
+    "Hen",
+    "Chick",
+    "Drake"
+   ],
+   [
+    "What is a female chicken called?",
+    "Hen",
+    "Rooster",
+    "Cock",
+    "Duck"
+   ],
+   [
+    "Which animal is known for its pink color and standing on one leg?",
+    "Flamingo",
+    "Heron",
+    "Stork",
+    "Pelican"
+   ],
+   [
+    "Which animal is the biggest fish?",
+    "Whale shark",
+    "Great white shark",
+    "Blue whale",
+    "Manta ray"
+   ],
+   [
+    "What kind of animal is a dolphin?",
+    "Mammal",
+    "Fish",
+    "Reptile",
+    "Amphibian"
    ]
   ],
   "m": [
@@ -1460,6 +7971,293 @@ window.TT_Q_EXTRA = {
     "Flying squirrel",
     "Sugar glider",
     "Colugo"
+   ],
+   [
+    "Which African animal's name means 'river horse'?",
+    "Hippopotamus",
+    "Rhinoceros",
+    "Warthog",
+    "Tapir"
+   ],
+   [
+    "Which small meerkat-like animal stands guard in groups in the Kalahari?",
+    "Meerkat",
+    "Mongoose",
+    "Prairie dog",
+    "Lemur"
+   ],
+   [
+    "Which primates live only on Madagascar?",
+    "Lemurs",
+    "Gibbons",
+    "Tarsiers",
+    "Baboons"
+   ],
+   [
+    "Which ape is known as the 'man of the forest'?",
+    "Orangutan",
+    "Gorilla",
+    "Chimpanzee",
+    "Bonobo"
+   ],
+   [
+    "What is a group of wolves called?",
+    "Pack",
+    "Herd",
+    "Pride",
+    "School"
+   ],
+   [
+    "What is a group of fish called?",
+    "School",
+    "Pack",
+    "Flock",
+    "Gaggle"
+   ],
+   [
+    "What is a group of geese on the ground called?",
+    "Gaggle",
+    "Flock",
+    "Murder",
+    "Parliament"
+   ],
+   [
+    "What is a group of cows called?",
+    "Herd",
+    "Flock",
+    "Pack",
+    "Pod"
+   ],
+   [
+    "What is a group of whales called?",
+    "Pod",
+    "School",
+    "Herd",
+    "Pack"
+   ],
+   [
+    "What is a group of bees called?",
+    "Swarm",
+    "Flock",
+    "Herd",
+    "Colony only"
+   ],
+   [
+    "What is a female deer called?",
+    "Doe",
+    "Hind only",
+    "Mare",
+    "Sow"
+   ],
+   [
+    "What is a male deer called?",
+    "Buck",
+    "Stag only",
+    "Bull",
+    "Ram"
+   ],
+   [
+    "What is a female horse called?",
+    "Mare",
+    "Filly only",
+    "Doe",
+    "Jenny"
+   ],
+   [
+    "What is a male sheep called?",
+    "Ram",
+    "Buck",
+    "Billy",
+    "Bull"
+   ],
+   [
+    "What is a baby swan called?",
+    "Cygnet",
+    "Gosling",
+    "Duckling",
+    "Eaglet"
+   ],
+   [
+    "What is a baby goose called?",
+    "Gosling",
+    "Cygnet",
+    "Duckling",
+    "Poult"
+   ],
+   [
+    "What is a baby fox called?",
+    "Kit",
+    "Pup only",
+    "Cub only",
+    "Joey"
+   ],
+   [
+    "What is a baby owl called?",
+    "Owlet",
+    "Eaglet",
+    "Chick only",
+    "Fledgling"
+   ],
+   [
+    "Which bird is the fastest diver in the world?",
+    "Peregrine falcon",
+    "Bald eagle",
+    "Golden eagle",
+    "Osprey"
+   ],
+   [
+    "Which animal has the strongest bite?",
+    "Saltwater crocodile",
+    "Great white shark",
+    "Hippo",
+    "Lion"
+   ],
+   [
+    "Which animal has black skin under white fur?",
+    "Polar bear",
+    "Arctic fox",
+    "Snow leopard",
+    "Beluga"
+   ],
+   [
+    "How many legs does a lobster have?",
+    "10",
+    "8",
+    "6",
+    "12"
+   ],
+   [
+    "How many arms does a typical starfish have?",
+    "5",
+    "4",
+    "6",
+    "8"
+   ],
+   [
+    "What do koalas eat?",
+    "Eucalyptus leaves",
+    "Bamboo",
+    "Grass",
+    "Insects"
+   ],
+   [
+    "Which animal has cube-shaped poop?",
+    "Wombat",
+    "Koala",
+    "Kangaroo",
+    "Sloth"
+   ],
+   [
+    "Which Australian bird is famous for its laughing call?",
+    "Kookaburra",
+    "Emu",
+    "Cockatoo",
+    "Galah"
+   ],
+   [
+    "What is the largest lizard in the world?",
+    "Komodo dragon",
+    "Iguana",
+    "Monitor lizard",
+    "Gila monster"
+   ],
+   [
+    "What is the largest species of penguin?",
+    "Emperor penguin",
+    "King penguin",
+    "Adélie penguin",
+    "Gentoo penguin"
+   ],
+   [
+    "Which big cat cannot roar but purrs?",
+    "Cheetah",
+    "Lion",
+    "Tiger",
+    "Jaguar"
+   ],
+   [
+    "Which is the only big cat that lives in groups called prides?",
+    "Lion",
+    "Tiger",
+    "Leopard",
+    "Jaguar"
+   ],
+   [
+    "Which animal is the closest living relative of the giraffe?",
+    "Okapi",
+    "Zebra",
+    "Camel",
+    "Antelope"
+   ],
+   [
+    "Which animal can regrow its lost tail?",
+    "Lizard",
+    "Snake",
+    "Turtle",
+    "Frog"
+   ],
+   [
+    "How many hearts does an earthworm have?",
+    "5",
+    "1",
+    "3",
+    "8"
+   ],
+   [
+    "Which ocean animal has no brain, heart or bones and stings?",
+    "Jellyfish",
+    "Squid",
+    "Starfish",
+    "Sea cucumber"
+   ],
+   [
+    "What is a baby kangaroo's home called?",
+    "Pouch",
+    "Den",
+    "Burrow",
+    "Nest"
+   ],
+   [
+    "What animal is the mascot of WWF?",
+    "Giant panda",
+    "Polar bear",
+    "Tiger",
+    "Elephant"
+   ],
+   [
+    "What do you call animals that eat both plants and meat?",
+    "Omnivores",
+    "Herbivores",
+    "Carnivores",
+    "Scavengers"
+   ],
+   [
+    "What is the national bird of New Zealand?",
+    "Kiwi",
+    "Kea",
+    "Tui",
+    "Emu"
+   ],
+   [
+    "Which marine mammal is called the 'sea cow'?",
+    "Manatee",
+    "Walrus",
+    "Seal",
+    "Sea lion"
+   ],
+   [
+    "Which animal uses echolocation to hunt at night?",
+    "Bat",
+    "Owl",
+    "Cat",
+    "Mole"
+   ],
+   [
+    "Which snake is the longest in the world?",
+    "Reticulated python",
+    "Green anaconda",
+    "King cobra",
+    "Black mamba"
    ]
   ],
   "h": [
@@ -1476,6 +8274,307 @@ window.TT_Q_EXTRA = {
     "Echidna",
     "Otter",
     "Beaver"
+   ],
+   [
+    "What is the term for animals that carry their young in a pouch?",
+    "Marsupials",
+    "Monotremes",
+    "Rodents",
+    "Primates"
+   ],
+   [
+    "What is the term for egg-laying mammals?",
+    "Monotremes",
+    "Marsupials",
+    "Placentals",
+    "Ungulates"
+   ],
+   [
+    "What is a baby echidna called?",
+    "Puggle",
+    "Kit",
+    "Joey",
+    "Hoglet"
+   ],
+   [
+    "What is a group of porcupines called?",
+    "Prickle",
+    "Spike",
+    "Bristle",
+    "Quiver"
+   ],
+   [
+    "What is a group of ferrets called?",
+    "Business",
+    "Gang",
+    "Mischief",
+    "Clowder"
+   ],
+   [
+    "What is a group of cats called?",
+    "Clowder",
+    "Pride",
+    "Pack",
+    "Kindle"
+   ],
+   [
+    "What is a group of rhinos called?",
+    "Crash",
+    "Herd",
+    "Bloat",
+    "Tower"
+   ],
+   [
+    "What is a group of hippos called?",
+    "Bloat",
+    "Crash",
+    "Pod",
+    "Raft"
+   ],
+   [
+    "What is a group of giraffes called?",
+    "Tower",
+    "Crash",
+    "Parade",
+    "Herd only"
+   ],
+   [
+    "What is a group of jellyfish called?",
+    "Smack",
+    "School",
+    "Bloom only",
+    "Fleet"
+   ],
+   [
+    "What is a group of zebras called?",
+    "Dazzle",
+    "Herd only",
+    "Stripe",
+    "Crash"
+   ],
+   [
+    "What is a group of ravens called?",
+    "Unkindness",
+    "Murder",
+    "Parliament",
+    "Conspiracy only"
+   ],
+   [
+    "What is a male bee called?",
+    "Drone",
+    "Worker",
+    "King",
+    "Queen"
+   ],
+   [
+    "What is a male duck called?",
+    "Drake",
+    "Gander",
+    "Cob",
+    "Tom"
+   ],
+   [
+    "What is a male swan called?",
+    "Cob",
+    "Pen",
+    "Drake",
+    "Gander"
+   ],
+   [
+    "What is a female swan called?",
+    "Pen",
+    "Cob",
+    "Hen",
+    "Duck"
+   ],
+   [
+    "What is a male goose called?",
+    "Gander",
+    "Drake",
+    "Cob",
+    "Rooster"
+   ],
+   [
+    "What is a female fox called?",
+    "Vixen",
+    "Doe",
+    "Sow",
+    "Jenny"
+   ],
+   [
+    "What is a baby hedgehog called?",
+    "Hoglet",
+    "Piglet",
+    "Kit",
+    "Pup"
+   ],
+   [
+    "What is the fastest bird in level flight?",
+    "White-throated needletail",
+    "Peregrine falcon",
+    "Ostrich",
+    "Swift"
+   ],
+   [
+    "Which animal has the longest lifespan among vertebrates?",
+    "Greenland shark",
+    "Bowhead whale",
+    "Giant tortoise",
+    "Koi"
+   ],
+   [
+    "How long can a Greenland shark live, estimated?",
+    "Over 250 years",
+    "About 100 years",
+    "About 50 years",
+    "About 1,000 years"
+   ],
+   [
+    "What is the only mammal with true scales?",
+    "Pangolin",
+    "Armadillo",
+    "Aardvark",
+    "Echidna"
+   ],
+   [
+    "What is the national animal of India?",
+    "Bengal tiger",
+    "Indian elephant",
+    "Peacock",
+    "Lion"
+   ],
+   [
+    "How many teeth does an adult dog normally have?",
+    "42",
+    "32",
+    "28",
+    "36"
+   ],
+   [
+    "How many teeth does an adult cat normally have?",
+    "30",
+    "42",
+    "26",
+    "32"
+   ],
+   [
+    "What is the scientific name for the gray wolf?",
+    "Canis lupus",
+    "Felis catus",
+    "Ursus arctos",
+    "Vulpes vulpes"
+   ],
+   [
+    "What is the scientific name for the house cat?",
+    "Felis catus",
+    "Canis lupus",
+    "Felis leo",
+    "Panthera domestica"
+   ],
+   [
+    "Which animal family includes lions, tigers and house cats?",
+    "Felidae",
+    "Canidae",
+    "Ursidae",
+    "Mustelidae"
+   ],
+   [
+    "Which family includes dogs, wolves and foxes?",
+    "Canidae",
+    "Felidae",
+    "Hyaenidae",
+    "Procyonidae"
+   ],
+   [
+    "Which family includes weasels, otters and badgers?",
+    "Mustelidae",
+    "Canidae",
+    "Ursidae",
+    "Viverridae"
+   ],
+   [
+    "What is the largest living species of bear?",
+    "Polar bear",
+    "Kodiak bear",
+    "Grizzly bear",
+    "Black bear"
+   ],
+   [
+    "What is the smallest bear species?",
+    "Sun bear",
+    "Sloth bear",
+    "Spectacled bear",
+    "Black bear"
+   ],
+   [
+    "What is the only bear native to South America?",
+    "Spectacled bear",
+    "Sun bear",
+    "Sloth bear",
+    "Andean black bear"
+   ],
+   [
+    "Which animal produces 'ambergris'?",
+    "Sperm whale",
+    "Blue whale",
+    "Narwhal",
+    "Beluga"
+   ],
+   [
+    "Which whale has a long spiral tusk?",
+    "Narwhal",
+    "Beluga",
+    "Orca",
+    "Sperm whale"
+   ],
+   [
+    "What is the narwhal's tusk actually?",
+    "A tooth",
+    "A horn",
+    "A bone",
+    "A nose"
+   ],
+   [
+    "How many stomach compartments does a camel have?",
+    "3",
+    "4",
+    "1",
+    "2"
+   ],
+   [
+    "Which animal has blue blood?",
+    "Horseshoe crab",
+    "Lobster only",
+    "Squid only",
+    "Spider"
+   ],
+   [
+    "Which bird mimics chainsaws and camera shutters?",
+    "Lyrebird",
+    "Mockingbird",
+    "Parrot",
+    "Myna"
+   ],
+   [
+    "Which tiny animal is known to survive in space?",
+    "Tardigrade",
+    "Rotifer",
+    "Ant",
+    "Flea"
+   ],
+   [
+    "What is the world's most venomous snake by venom strength?",
+    "Inland taipan",
+    "Black mamba",
+    "King cobra",
+    "Eastern brown snake"
+   ],
+   [
+    "What is the world's most venomous fish?",
+    "Stonefish",
+    "Pufferfish",
+    "Lionfish",
+    "Stingray"
    ]
   ]
  },
