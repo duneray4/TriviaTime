@@ -8593,6 +8593,307 @@ window.TT_Q_EXTRA = {
     "China",
     "Korea",
     "Thailand"
+   ],
+   [
+    "Which fruit is green on the outside, brown and fuzzy, and green inside?",
+    "Kiwi",
+    "Lime",
+    "Pear",
+    "Avocado"
+   ],
+   [
+    "Which vegetable makes you cry when you cut it?",
+    "Onion",
+    "Carrot",
+    "Potato",
+    "Celery"
+   ],
+   [
+    "Which breakfast cereal grain is rolled to make porridge?",
+    "Oats",
+    "Rice",
+    "Corn",
+    "Barley"
+   ],
+   [
+    "What do you call bread that's been browned in a toaster?",
+    "Toast",
+    "Crouton",
+    "Biscuit",
+    "Rusk"
+   ],
+   [
+    "Which sauce is red, made from tomatoes and served with pasta?",
+    "Marinara",
+    "Alfredo",
+    "Pesto",
+    "Carbonara"
+   ],
+   [
+    "Which fruit is famous for being pink inside and making smoothies, with tiny black seeds?",
+    "Dragon fruit",
+    "Mango",
+    "Peach",
+    "Banana"
+   ],
+   [
+    "What is the white sauce in fettuccine Alfredo mainly made from?",
+    "Butter and parmesan",
+    "Tomatoes",
+    "Basil",
+    "Mustard"
+   ],
+   [
+    "Which food is a Japanese noodle soup?",
+    "Ramen",
+    "Burrito",
+    "Paella",
+    "Gumbo"
+   ],
+   [
+    "Which drink is made from cocoa and hot milk?",
+    "Hot chocolate",
+    "Coffee",
+    "Tea",
+    "Cider"
+   ],
+   [
+    "Which red fruit is famous for being a vegetable at dinner?",
+    "Tomato",
+    "Cherry",
+    "Strawberry",
+    "Raspberry"
+   ],
+   [
+    "Which treat is a frozen juice on a stick?",
+    "Popsicle",
+    "Cupcake",
+    "Donut",
+    "Brownie"
+   ],
+   [
+    "What is a sweet ring of fried dough called?",
+    "Donut",
+    "Bagel",
+    "Pretzel",
+    "Muffin"
+   ],
+   [
+    "What fruit is used to make wine?",
+    "Grapes",
+    "Apples",
+    "Cherries",
+    "Plums"
+   ],
+   [
+    "What is the main ingredient in French fries?",
+    "Potatoes",
+    "Carrots",
+    "Corn",
+    "Rice"
+   ],
+   [
+    "Which country is famous for spaghetti?",
+    "Italy",
+    "France",
+    "Spain",
+    "Greece"
+   ],
+   [
+    "What vegetable is orange and good for your eyes, as the saying goes?",
+    "Carrot",
+    "Pumpkin",
+    "Sweet potato",
+    "Squash"
+   ],
+   [
+    "What is a hot dog usually served in?",
+    "Bun",
+    "Tortilla",
+    "Pita",
+    "Croissant"
+   ],
+   [
+    "What fruit is yellow and curved?",
+    "Banana",
+    "Lemon",
+    "Mango",
+    "Pear"
+   ],
+   [
+    "What fruit has its seeds on the outside?",
+    "Strawberry",
+    "Raspberry",
+    "Blueberry",
+    "Cherry"
+   ],
+   [
+    "What is the main ingredient in ketchup?",
+    "Tomatoes",
+    "Peppers",
+    "Carrots",
+    "Beets"
+   ],
+   [
+    "Which nut is used to make peanut butter?",
+    "Peanuts",
+    "Almonds",
+    "Cashews",
+    "Walnuts"
+   ],
+   [
+    "What is popcorn made from?",
+    "Corn",
+    "Rice",
+    "Wheat",
+    "Oats"
+   ],
+   [
+    "What is made by churning cream?",
+    "Butter",
+    "Cheese",
+    "Yogurt",
+    "Ice cream"
+   ],
+   [
+    "Which fruit is used to make orange juice?",
+    "Orange",
+    "Lemon",
+    "Grapefruit",
+    "Mango"
+   ],
+   [
+    "What do you call a sandwich of bread, peanut butter and jelly?",
+    "PB&J",
+    "BLT",
+    "Club",
+    "Reuben"
+   ],
+   [
+    "What does BLT stand for?",
+    "Bacon, lettuce, tomato",
+    "Beef, lettuce, turkey",
+    "Bread, lemon, tuna",
+    "Bacon, leek, tomato"
+   ],
+   [
+    "What is the frozen dessert made from cream and sugar?",
+    "Ice cream",
+    "Pudding",
+    "Custard",
+    "Jelly"
+   ],
+   [
+    "Which country are tacos from?",
+    "Mexico",
+    "Spain",
+    "Brazil",
+    "USA"
+   ],
+   [
+    "What is the most popular pizza topping in the US?",
+    "Pepperoni",
+    "Mushrooms",
+    "Olives",
+    "Pineapple"
+   ],
+   [
+    "What fruit is known as the 'king of fruits' and smells very strong?",
+    "Durian",
+    "Jackfruit",
+    "Mango",
+    "Papaya"
+   ],
+   [
+    "What fruit is dried to make prunes?",
+    "Plums",
+    "Grapes",
+    "Figs",
+    "Dates"
+   ],
+   [
+    "What is a baby cow's meat called?",
+    "Veal",
+    "Venison",
+    "Mutton",
+    "Lamb"
+   ],
+   [
+    "What meat comes from deer?",
+    "Venison",
+    "Veal",
+    "Mutton",
+    "Pork"
+   ],
+   [
+    "What meat comes from pigs?",
+    "Pork",
+    "Beef",
+    "Mutton",
+    "Veal"
+   ],
+   [
+    "What meat comes from cows?",
+    "Beef",
+    "Pork",
+    "Mutton",
+    "Venison"
+   ],
+   [
+    "What type of food is cheddar?",
+    "Cheese",
+    "Bread",
+    "Sausage",
+    "Apple"
+   ],
+   [
+    "What hot drink is made from leaves?",
+    "Tea",
+    "Coffee",
+    "Cocoa",
+    "Cider"
+   ],
+   [
+    "What is a breakfast food made from batter cooked in a griddle with squares?",
+    "Waffle",
+    "Pancake",
+    "Crepe",
+    "Toast"
+   ],
+   [
+    "Which spice makes food spicy-hot, often from peppers?",
+    "Chili",
+    "Cinnamon",
+    "Nutmeg",
+    "Vanilla"
+   ],
+   [
+    "What is the main ingredient in a Caesar salad?",
+    "Romaine lettuce",
+    "Spinach",
+    "Kale",
+    "Cabbage"
+   ],
+   [
+    "Which drink is made by fermenting apples?",
+    "Cider",
+    "Beer",
+    "Wine",
+    "Sake"
+   ],
+   [
+    "What is the main ingredient of a burrito's wrap?",
+    "Tortilla",
+    "Pita",
+    "Naan",
+    "Rice paper"
+   ],
+   [
+    "Which fruit is a 'superfood' with a large pit and green flesh?",
+    "Avocado",
+    "Kiwi",
+    "Lime",
+    "Pear"
    ]
   ],
   "m": [
@@ -8602,6 +8903,314 @@ window.TT_Q_EXTRA = {
     "Italy",
     "Spain",
     "Germany"
+   ],
+   [
+    "Which hot sauce comes from Louisiana and is named after a Mexican state?",
+    "Tabasco",
+    "Sriracha",
+    "Cholula",
+    "Valentina"
+   ],
+   [
+    "Which Thai-style chili sauce has a rooster on the bottle?",
+    "Sriracha",
+    "Tabasco",
+    "Frank's RedHot",
+    "Cholula"
+   ],
+   [
+    "Which Mexican dip is made from tomatoes, onions and chilies?",
+    "Salsa",
+    "Guacamole",
+    "Queso",
+    "Mole"
+   ],
+   [
+    "Which chocolate sauce from Mexico is served on chicken?",
+    "Mole",
+    "Salsa verde",
+    "Pico de gallo",
+    "Adobo"
+   ],
+   [
+    "Which Italian dish is layers of pasta, sauce and cheese, baked?",
+    "Lasagna",
+    "Risotto",
+    "Gnocchi",
+    "Ravioli"
+   ],
+   [
+    "Which Italian dumplings are made from potato?",
+    "Gnocchi",
+    "Ravioli",
+    "Tortellini",
+    "Orzo"
+   ],
+   [
+    "Which country does feta cheese come from?",
+    "Greece",
+    "Italy",
+    "France",
+    "Turkey"
+   ],
+   [
+    "Which country does gouda cheese come from?",
+    "Netherlands",
+    "Belgium",
+    "Germany",
+    "Denmark"
+   ],
+   [
+    "Which country is famous for kimchi?",
+    "South Korea",
+    "Japan",
+    "China",
+    "Vietnam"
+   ],
+   [
+    "Which country is famous for pho?",
+    "Vietnam",
+    "Thailand",
+    "China",
+    "Laos"
+   ],
+   [
+    "Which country is famous for pad thai?",
+    "Thailand",
+    "Vietnam",
+    "Malaysia",
+    "Indonesia"
+   ],
+   [
+    "Which country is famous for goulash?",
+    "Hungary",
+    "Austria",
+    "Poland",
+    "Czech Republic"
+   ],
+   [
+    "Which country is famous for haggis?",
+    "Scotland",
+    "Ireland",
+    "Wales",
+    "England"
+   ],
+   [
+    "Which country gave us croissants as we know them?",
+    "France",
+    "Austria",
+    "Belgium",
+    "Italy"
+   ],
+   [
+    "What is the main ingredient in tzatziki besides yogurt?",
+    "Cucumber",
+    "Tomato",
+    "Onion",
+    "Lemon"
+   ],
+   [
+    "What is the main ingredient in pesto?",
+    "Basil",
+    "Parsley",
+    "Spinach",
+    "Mint"
+   ],
+   [
+    "What is the main ingredient of tahini?",
+    "Sesame seeds",
+    "Chickpeas",
+    "Peanuts",
+    "Almonds"
+   ],
+   [
+    "What kind of pastry is used in baklava?",
+    "Filo",
+    "Puff",
+    "Choux",
+    "Shortcrust"
+   ],
+   [
+    "What Italian word means 'firm to the bite' for pasta?",
+    "Al dente",
+    "Al fresco",
+    "A la carte",
+    "Al forno"
+   ],
+   [
+    "What type of food is prosciutto?",
+    "Ham",
+    "Cheese",
+    "Pasta",
+    "Bread"
+   ],
+   [
+    "What type of food is chorizo?",
+    "Sausage",
+    "Cheese",
+    "Bread",
+    "Soup"
+   ],
+   [
+    "What type of food is gazpacho?",
+    "Cold soup",
+    "Pasta",
+    "Pastry",
+    "Salad"
+   ],
+   [
+    "What type of food is a sommelier an expert in?",
+    "Wine",
+    "Cheese",
+    "Coffee",
+    "Bread"
+   ],
+   [
+    "What is a barista's specialty?",
+    "Coffee",
+    "Wine",
+    "Beer",
+    "Cocktails"
+   ],
+   [
+    "What is the main spirit in a margarita?",
+    "Tequila",
+    "Rum",
+    "Vodka",
+    "Gin"
+   ],
+   [
+    "What is the main spirit in a mojito?",
+    "Rum",
+    "Vodka",
+    "Gin",
+    "Tequila"
+   ],
+   [
+    "What is the main spirit in a martini?",
+    "Gin",
+    "Rum",
+    "Tequila",
+    "Whiskey"
+   ],
+   [
+    "Which liquor is made from agave?",
+    "Tequila",
+    "Rum",
+    "Vodka",
+    "Whiskey"
+   ],
+   [
+    "Which liquor is traditionally made from sugarcane?",
+    "Rum",
+    "Gin",
+    "Vodka",
+    "Brandy"
+   ],
+   [
+    "Which drink is made from fermented rice in Japan?",
+    "Sake",
+    "Soju",
+    "Baijiu",
+    "Mirin"
+   ],
+   [
+    "Which coffee drink is espresso with steamed milk and foam?",
+    "Cappuccino",
+    "Americano",
+    "Macchiato",
+    "Ristretto"
+   ],
+   [
+    "Which coffee is espresso diluted with hot water?",
+    "Americano",
+    "Latte",
+    "Flat white",
+    "Cortado"
+   ],
+   [
+    "Which nut is in Nutella?",
+    "Hazelnut",
+    "Almond",
+    "Peanut",
+    "Cashew"
+   ],
+   [
+    "What is the green nut in many Middle Eastern desserts?",
+    "Pistachio",
+    "Almond",
+    "Cashew",
+    "Macadamia"
+   ],
+   [
+    "Which vegetable is used to make sauerkraut?",
+    "Cabbage",
+    "Cucumber",
+    "Turnip",
+    "Lettuce"
+   ],
+   [
+    "Which vegetable are pickles usually made from?",
+    "Cucumbers",
+    "Zucchini",
+    "Carrots",
+    "Onions"
+   ],
+   [
+    "What is the main ingredient of borscht?",
+    "Beets",
+    "Cabbage",
+    "Potatoes",
+    "Tomatoes"
+   ],
+   [
+    "What is the main ingredient of hummus besides chickpeas?",
+    "Tahini",
+    "Yogurt",
+    "Mayonnaise",
+    "Cream"
+   ],
+   [
+    "What kind of food is wasabi?",
+    "Spicy green paste",
+    "Pickled ginger",
+    "Seaweed",
+    "Soy sauce"
+   ],
+   [
+    "What is nori?",
+    "Seaweed",
+    "Rice",
+    "Fish roe",
+    "Soy paste"
+   ],
+   [
+    "Which grain is used to make risotto?",
+    "Arborio rice",
+    "Basmati rice",
+    "Quinoa",
+    "Barley"
+   ],
+   [
+    "Which grain is used to make couscous?",
+    "Wheat",
+    "Rice",
+    "Corn",
+    "Oats"
+   ],
+   [
+    "What is the main ingredient of a traditional Caesar dressing's salty kick?",
+    "Anchovies",
+    "Bacon",
+    "Olives",
+    "Capers"
+   ],
+   [
+    "Which country does Gruyère cheese come from?",
+    "Switzerland",
+    "France",
+    "Germany",
+    "Austria"
    ]
   ],
   "h": [
@@ -8632,6 +9241,293 @@ window.TT_Q_EXTRA = {
     "Barley",
     "Wheat",
     "Millet"
+   ],
+   [
+    "Which French dessert has a burnt sugar top?",
+    "Crème brûlée",
+    "Mousse",
+    "Soufflé",
+    "Clafoutis"
+   ],
+   [
+    "What is the hottest chili pepper, per Guinness as of 2023?",
+    "Pepper X",
+    "Carolina Reaper",
+    "Ghost pepper",
+    "Trinidad Scorpion"
+   ],
+   [
+    "What unit measures the heat of chili peppers?",
+    "Scoville units",
+    "Kelvin",
+    "Brix",
+    "Fahrenheit"
+   ],
+   [
+    "Which country is believed to be the birthplace of coffee?",
+    "Ethiopia",
+    "Yemen",
+    "Brazil",
+    "Turkey"
+   ],
+   [
+    "Which country produces the most tea?",
+    "China",
+    "India",
+    "Kenya",
+    "Sri Lanka"
+   ],
+   [
+    "Which country produces the most cocoa?",
+    "Ivory Coast",
+    "Ghana",
+    "Brazil",
+    "Indonesia"
+   ],
+   [
+    "Which cheese is traditionally used on a Reuben sandwich?",
+    "Swiss",
+    "Cheddar",
+    "Provolone",
+    "American"
+   ],
+   [
+    "Which cheese is used in tiramisu?",
+    "Mascarpone",
+    "Ricotta",
+    "Cream cheese",
+    "Mozzarella"
+   ],
+   [
+    "Which blue cheese is from France and aged in caves?",
+    "Roquefort",
+    "Gorgonzola",
+    "Stilton",
+    "Danish Blue"
+   ],
+   [
+    "Which blue cheese is from Italy?",
+    "Gorgonzola",
+    "Roquefort",
+    "Stilton",
+    "Cabrales"
+   ],
+   [
+    "Which blue cheese is from England?",
+    "Stilton",
+    "Roquefort",
+    "Gorgonzola",
+    "Cambozola"
+   ],
+   [
+    "Which cheese is often grilled and comes from Cyprus?",
+    "Halloumi",
+    "Feta",
+    "Paneer",
+    "Manchego"
+   ],
+   [
+    "Which cheese is used in Indian dishes like saag?",
+    "Paneer",
+    "Halloumi",
+    "Ricotta",
+    "Feta"
+   ],
+   [
+    "Which Spanish cheese is made from sheep's milk in La Mancha?",
+    "Manchego",
+    "Mahón",
+    "Idiazábal",
+    "Cabrales"
+   ],
+   [
+    "What is the French term for a cooking set-up of chopped ingredients ready to go?",
+    "Mise en place",
+    "Sous vide",
+    "Amuse-bouche",
+    "Roux"
+   ],
+   [
+    "What is a roux made from?",
+    "Flour and fat",
+    "Eggs and milk",
+    "Butter and sugar",
+    "Stock and wine"
+   ],
+   [
+    "Which of the five French mother sauces is made with egg yolk and butter?",
+    "Hollandaise",
+    "Béchamel",
+    "Velouté",
+    "Espagnole"
+   ],
+   [
+    "Which mother sauce is made with milk and a white roux?",
+    "Béchamel",
+    "Velouté",
+    "Hollandaise",
+    "Espagnole"
+   ],
+   [
+    "What is the main fish used in traditional dashi?",
+    "Bonito",
+    "Tuna",
+    "Salmon",
+    "Mackerel"
+   ],
+   [
+    "Which Italian dish's name means 'pulled' or 'stretched' cheese?",
+    "Mozzarella",
+    "Provolone",
+    "Burrata",
+    "Stracciatella"
+   ],
+   [
+    "What is the main ingredient in the Japanese dish 'tamago'?",
+    "Egg",
+    "Tofu",
+    "Fish",
+    "Rice"
+   ],
+   [
+    "Which grape is Champagne mainly made from, besides Chardonnay and Pinot Meunier?",
+    "Pinot Noir",
+    "Merlot",
+    "Cabernet Sauvignon",
+    "Syrah"
+   ],
+   [
+    "Which wine region is famous for its Cabernet blends on the Left Bank?",
+    "Bordeaux",
+    "Burgundy",
+    "Rioja",
+    "Tuscany"
+   ],
+   [
+    "Which Italian region is famous for Chianti?",
+    "Tuscany",
+    "Piedmont",
+    "Veneto",
+    "Sicily"
+   ],
+   [
+    "What is the main grape in Spanish Rioja?",
+    "Tempranillo",
+    "Garnacha",
+    "Albariño",
+    "Monastrell"
+   ],
+   [
+    "Which spirit is used in a Moscow Mule?",
+    "Vodka",
+    "Gin",
+    "Rum",
+    "Bourbon"
+   ],
+   [
+    "Which spirit is used in a Manhattan?",
+    "Whiskey",
+    "Gin",
+    "Vodka",
+    "Brandy"
+   ],
+   [
+    "Which liqueur gives a Cosmopolitan its orange flavor?",
+    "Triple sec",
+    "Amaretto",
+    "Kahlúa",
+    "Chambord"
+   ],
+   [
+    "Which spirit is flavored with anise and called 'the green fairy'?",
+    "Absinthe",
+    "Ouzo",
+    "Pastis",
+    "Sambuca"
+   ],
+   [
+    "What must bourbon be aged in?",
+    "New charred oak barrels",
+    "Used sherry casks",
+    "Steel tanks",
+    "Clay pots"
+   ],
+   [
+    "Which US state produces most of the world's bourbon?",
+    "Kentucky",
+    "Tennessee",
+    "Virginia",
+    "Texas"
+   ],
+   [
+    "What is the Korean spirit that's the best-selling liquor in the world?",
+    "Soju",
+    "Sake",
+    "Baijiu",
+    "Makgeolli"
+   ],
+   [
+    "What is the national dish of Spain's Valencia region?",
+    "Paella",
+    "Gazpacho",
+    "Tortilla",
+    "Fabada"
+   ],
+   [
+    "What is the national dish of Hungary?",
+    "Goulash",
+    "Pierogi",
+    "Schnitzel",
+    "Borscht"
+   ],
+   [
+    "What is the national dish of Peru?",
+    "Ceviche",
+    "Empanadas",
+    "Tamales",
+    "Arepas"
+   ],
+   [
+    "What is the national dish of Brazil?",
+    "Feijoada",
+    "Churrasco",
+    "Moqueca",
+    "Pão de queijo"
+   ],
+   [
+    "What is the national dish of Austria?",
+    "Wiener schnitzel",
+    "Goulash",
+    "Strudel",
+    "Sachertorte"
+   ],
+   [
+    "What is the national dish of the Philippines?",
+    "Adobo",
+    "Lumpia",
+    "Sinigang",
+    "Lechon"
+   ],
+   [
+    "Which Indian bread is cooked in a tandoor oven?",
+    "Naan",
+    "Chapati",
+    "Puri",
+    "Paratha"
+   ],
+   [
+    "Which Italian bread is flat and topped with olive oil and herbs?",
+    "Focaccia",
+    "Ciabatta",
+    "Grissini",
+    "Panettone"
+   ],
+   [
+    "Which Italian sweet bread is eaten at Christmas?",
+    "Panettone",
+    "Pandoro only",
+    "Focaccia",
+    "Ciabatta"
    ]
   ]
  },
