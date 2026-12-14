@@ -204,7 +204,7 @@ window.TT_SEASON = {
 };
 
 let S; // game state
-const fresh = () => ({screen:'home', name: store.get('tt_name',''), rounds: store.get('tt_rounds',3), diff: store.get('tt_diff','m'), speed: store.get('tt_speed', false), avatar: store.get('tt_avatar', 'ace'), power: store.get('tt_power', false), pu: null, hidden: [], dbl: false, ced: null, usedCustom: false,
+const fresh = () => ({screen:'home', name: store.get('tt_name',''), rounds: store.get('tt_rounds',3), diff: store.get('tt_diff','m'), speed: store.get('tt_speed', false), avatar: store.get('tt_avatar', 'ace'), power: store.get('tt_power', false), style: store.get('tt_style', 'mc'), pu: null, hidden: [], dbl: false, ced: null, usedCustom: false,
   round:0, qi:0, score:0, rounds_log:[], used:{}, cat:null, qs:[], picked:null, left:TIME, correct:0, asked:0, paused:false});
 
 /* ---------- sound ---------- */
@@ -271,6 +271,9 @@ function pick(cat, d){
     S.used[x.id] = 1;
     const [text, right, ...wrong] = x.q;
     if (x.typed) return {c: x.c, text, right, alts: wrong.filter(Boolean), typed: true, opts: []};
+    if (S.style === 'text' && !x.id.startsWith('custom:') && window.TTMP?.typeable && TTMP.typedForm) {
+      try { if (TTMP.typeable(x.q)) { const f = TTMP.typedForm(x.q); return {c: x.c, text: f.t || text, right: f.ans || right, alts: f.alts || [], typed: true, opts: []}; } } catch (e) {}
+    }
     return {c: x.c, text, right, opts: shuffle([right, ...wrong])};
   });
 }
@@ -323,6 +326,9 @@ const view = {
       <div class="seg">${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" aria-pressed="${S.diff===k}">${d.label}</button>`).join('')}</div>
       <p class="lbl">Speed bonus</p>
       <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sp="0" aria-pressed="${!S.speed}">Off</button><button data-sp="1" aria-pressed="${S.speed}">On</button></div>
+      ${window.TTMP?.typeable ? `<p class="lbl">Answer style</p>
+      <div class="seg seg2"><button data-st="mc" aria-pressed="${S.style!=='text'}">Multiple choice</button><button data-st="text" aria-pressed="${S.style==='text'}">Type the answer</button></div>
+      <p class="note" style="margin-top:6px">With Type the answer, questions with long answers still show choices.</p>` : ''}
       <p class="lbl">Power-ups (50/50, +10 seconds, double points; each once per game)</p>
       <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-pw="0" aria-pressed="${!S.power}">Off</button><button data-pw="1" aria-pressed="${S.power}">On</button></div>
       <p class="note">Scoring: Easy 100, Medium 200, Hard 300 points per right answer. With the speed bonus on, fast answers earn up to 50% extra. Double points doubles one answer. 20 seconds per question.</p>
@@ -527,6 +533,7 @@ app.addEventListener('click', e => {
   if (b.dataset.d) { S.diff = b.dataset.d; document.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x.dataset.d === S.diff)); sfx.click(); return; }
   if (b.dataset.sp) { S.speed = b.dataset.sp === '1'; document.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', x.dataset.sp === b.dataset.sp)); sfx.click(); return; }
   if (b.dataset.th) { TT_setTheme(b.dataset.th); sfx.click(); render(); return; }
+  if (b.dataset.st) { S.style = b.dataset.st; store.set('tt_style', S.style); document.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-pressed', x.dataset.st === S.style)); sfx.click(); return; }
   if (b.dataset.av) { S.avatar = b.dataset.av; store.set('tt_avatar', S.avatar); document.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-pressed', x.dataset.av === S.avatar)); sfx.click(); return; }
   if (b.dataset.pw) { S.power = b.dataset.pw === '1'; document.querySelectorAll('[data-pw]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pw === b.dataset.pw)); sfx.click(); return; }
   if (b.dataset.cat) { sfx.click(); startRound(b.dataset.cat); return; }
@@ -581,7 +588,7 @@ function act(a, b){
     case 'mp': sfx.click(); if (window.TTMP) TTMP.open(); break;
     case 'next': next(); break;
     case 'nextround': sfx.click(); go('cats'); break;
-    case 'again': { const keep = {name:S.name, rounds:S.rounds, diff:S.diff, speed:S.speed, power:S.power, avatar:S.avatar}; S = Object.assign(fresh(), keep); go('setup'); break; }
+    case 'again': { const keep = {name:S.name, rounds:S.rounds, diff:S.diff, speed:S.speed, power:S.power, avatar:S.avatar, style:S.style}; S = Object.assign(fresh(), keep); go('setup'); break; }
     case 'mute': muted = !muted; store.set('tt_muted', muted); render(); break;
     case 'pause': if (S.screen === 'q') { S.paused = true; stopTimer(); clearNext(); overlay('pause'); } break;
     case 'resume': S.paused = false; closeOv(); if (S.picked === null) startTimer(); else nextId = setTimeout(next, AUTO_NEXT); break;
