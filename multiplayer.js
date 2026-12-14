@@ -655,6 +655,7 @@
 .ttmp .whoans{gap:10px}.ttmp .wa{display:grid;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}.ttmp .wa.ok{background:rgba(47,191,113,.25)}
 .ttmp .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.ttmp .th{min-height:64px;border-radius:12px;background-size:cover!important;position:relative;padding:0;border:3px solid transparent}.ttmp .th.on{border-color:var(--tt-accent,#ffcf33)}.ttmp .th span{position:absolute;left:4px;right:4px;bottom:4px;font-size:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 4px}
 .ttmp .q,.ttmp .big,.ttmp .meta,.ttmp h2,.ttmp main>p{text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ttmp .tog{display:flex;align-items:center;gap:10px;font-weight:500}.ttmp .tog input{width:24px;min-height:24px;flex:none}
 .ttmp .hostbar{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
 .ttmp .err{background:#e84a5f;color:#fff;padding:12px 16px;border-radius:14px}
 .ttmp .big{font-size:clamp(20px,5vw,28px);font-weight:800;text-align:center}
@@ -680,20 +681,22 @@
     ui.addEventListener('submit', onSubmit);
     ui.addEventListener('change', e => {
       const k = e.target?.dataset?.cfg; if (!k || !H || H.ph !== 'lobby' || mode !== 'host') return;
-      const v = e.target.value, cfg = { ...H.cfg };
+      const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, cfg = { ...H.cfg };
       if (k === 'cat') { const cr = v.startsWith('custom:') ? customs()[+v.slice(7)] : null; cfg.cat = v; cfg.catName = cr ? String(cr.name || 'Custom round').slice(0, 30) : v; }
+      else if (k === 'speed' || k === 'pu') { cfg[k] = !!v; store.set(k, !!v); }
+      else if (k === 'season') { cfg.season = String(v).trim().slice(0, 30); store.set('season', cfg.season); }
       else cfg[k] = k === 'diff' || k === 'mode' ? v : +v;
       if (k === 'mode') store.set('mode', v);
-      H.cfg = cfg; lastPhaseKey = ''; broadcast();
+      H.cfg = cfg; broadcast();
     });
   }
   async function goHome() {
-    if (mode === 'host' && H && H.ph !== 'lobby') { // end the game but keep the room (and video) open: everyone goes back to the lobby
-      if (H.ph !== 'final' && !ui.dataset.sure) { ui.dataset.sure = 1; showErr('Press Home again to end this game. Everyone goes back to the lobby and video stays on.'); setTimeout(() => ui && delete ui.dataset.sure, 4000); return; }
-      delete ui.dataset.sure; hostToLobby(); return;
+    if (mode && !ui.dataset.sure2) { // leaving a room always asks first
+      ui.dataset.sure2 = 1;
+      showErr(mode === 'host' ? 'Press <b>Leave room</b> again to close the room for everyone' + (VID.on ? ' and end video' : '') + '. To keep everyone here and start another game, use <b>End game</b> or <b>New game</b> instead.' : 'Press <b>Leave room</b> again to leave this game' + (VID.on ? ' and video' : '') + '.');
+      setTimeout(() => ui && delete ui.dataset.sure2, 5000); return;
     }
-    if (mode === 'host' && H && VID.on && !ui.dataset.sure2) { ui.dataset.sure2 = 1; showErr('Press Home again to close the room. This ends video for everyone.'); setTimeout(() => ui && delete ui.dataset.sure2, 4000); return; }
-    delete ui.dataset.sure; delete ui.dataset.sure2;
+    delete ui.dataset.sure2;
     if (mode === 'host' && H) { H.ph = 'ended'; broadcast(); store.del('host'); await new Promise(r => setTimeout(r, 400)); }
     await leaveRoom();
     ui.remove(); ui = null; document.querySelectorAll('style').forEach(s => s.textContent === CSS && s.remove());
@@ -710,12 +713,12 @@
     if (mode !== 'host' || !s || s.ph === 'lobby' || s.ph === 'ended') { hb.innerHTML = ''; return; }
     const can = s.ph === 'q' || s.ph === 'rev';
     const next = { q: 'Reveal now', rev: 'Next question', board: 'Start next round', tb: 'Reveal now', tbrev: 'Final results', final: '' }[s.ph] || '';
-    const html = `<div class="hostbar">${can ? `<button class="ghost" data-a="pause">${s.paused ? 'Resume' : 'Pause'}</button>` : ''}${next ? `<button data-a="adv">${next}</button>` : ''}${s.ph === 'final' ? `<button data-a="again">Play again</button>` : ''}</div>`;
+    const html = `<div class="hostbar">${can ? `<button class="ghost" data-a="pause">${s.paused ? 'Resume' : 'Pause'}</button>` : ''}${s.ph !== 'final' ? `<button class="ghost" data-a="endgame">End game</button>` : ''}${next ? `<button data-a="adv">${next}</button>` : ''}${s.ph === 'final' ? `<button data-a="again">New game (pick settings)</button>` : ''}</div>`;
     if (hb.innerHTML !== html) hb.innerHTML = html;
   }
 
   function screen(name, arg) {
-    const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = '';
+    const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = ''; $('#tt-home', ui).textContent = 'Home'; delete m.dataset.cj;
     if (name === 'wait') { m.innerHTML = `<div class="spin"></div><p class="big">${arg}</p>`; return; }
     if (name === 'menu') {
       const saved = store.get('host'), resumable = saved && Date.now() - saved.at < 3 * 3600e3 && saved.H.ph !== 'ended' && saved.H.ph !== 'final';
@@ -794,6 +797,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     else if (a === 'speed') { if (H && H.ph === 'lobby') { H.cfg = { ...H.cfg, speed: !H.cfg.speed }; store.set('speed', H.cfg.speed); broadcast(); } }
     else if (a === 'pause') hostPause();
     else if (a === 'again') hostToLobby();
+    else if (a === 'endgame') { if (!ui.dataset.sure) { ui.dataset.sure = 1; b.textContent = 'Tap again to end'; setTimeout(() => { if (ui) delete ui.dataset.sure; }, 4000); } else { delete ui.dataset.sure; hostToLobby(); } }
     else if (a === 'menu') { leaveRoom().then(() => screen('menu')); }
     else if (b.dataset.c != null) pick(+b.dataset.c);
   }
@@ -828,25 +832,33 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     const newPhase = key !== lastPhaseKey; lastPhaseKey = key;
     const meP = s.pl?.find(p => p.id === myId);
     $('#tt-who', ui).textContent = (mode === 'host' ? 'Hosting · ' : '') + 'Room ' + s.code;
+    $('#tt-home', ui).textContent = mode ? 'Leave room' : 'Home';
     hostBar(s);
     if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); }
     const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
 
     if (s.ph === 'lobby') {
-      const others = (s.pl || []), wasOpen = !!m.querySelector('details[open]');
-      m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
-<p class="center">${mode === 'host' ? 'Tell your friends to open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
-<div class="card"><h3>Players (${others.length})</h3><div class="chips">${others.map(p => `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}</span>`).join('') || '<span class="muted">Nobody yet…</span>'}</div></div>
-<p class="center muted">${esc(s.cfg.catName || s.cfg.cat)} · ${String(s.cfg.cat).startsWith('custom:') ? 'Custom' : DIFF[s.cfg.diff]} · ${s.cfg.rounds} round${s.cfg.rounds > 1 ? 's' : ''} of ${s.n} questions · ${s.cfg.mode === 'text' ? 'Type the answer' : 'Multiple choice'} · ${s.cfg.secs}s each · Speed bonus ${s.cfg.speed ? 'on' : 'off'} · Power-ups ${s.cfg.pu ? 'on' : 'off'}</p>
-${mode === 'host' ? `${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
-<details class="card"><summary><b>Change game settings</b></summary><div class="two" style="gap:10px;margin-top:10px">
+      const others = (s.pl || []), cj = JSON.stringify(s.cfg);
+      const playersHTML = `<h3>Players (${others.length})</h3><div class="chips">${others.map(p => `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}</span>`).join('') || '<span class="muted">Nobody yet…</span>'}</div>`;
+      if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { $('#tt-players', m).innerHTML = playersHTML; return; }
+      m.dataset.cj = cj;
+      const chk = (k, label) => `<label class="tog"><input type="checkbox" data-cfg="${k}"${s.cfg[k] ? ' checked' : ''}> ${label}</label>`;
+      const summary = `${esc(s.cfg.catName || s.cfg.cat)} · ${String(s.cfg.cat).startsWith('custom:') ? 'Custom' : DIFF[s.cfg.diff]} · ${s.cfg.rounds} round${s.cfg.rounds > 1 ? 's' : ''} of ${s.n} questions · ${s.cfg.mode === 'text' ? 'Type the answer' : 'Multiple choice'} · ${s.cfg.secs}s each · Speed bonus ${s.cfg.speed ? 'on' : 'off'} · Power-ups ${s.cfg.pu ? 'on' : 'off'}`;
+      const settings = mode !== 'host' ? '' : `
+<div class="card"><h3>Game settings</h3><div class="two" style="gap:10px">
 <label>Category<select data-cfg="cat"><option${s.cfg.cat === 'Random' ? ' selected' : ''}>Random</option>${customs().map((r, i) => `<option value="custom:${i}"${s.cfg.cat === 'custom:' + i ? ' selected' : ''}>${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (custom${r.type === 'text' ? ', typed' : ''})</option>`).join('')}${cats().map(c => `<option${s.cfg.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
 <label>Difficulty<select data-cfg="diff">${Object.entries(DIFF).map(([k, v]) => `<option value="${k}"${s.cfg.diff === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
 <label>Rounds<select data-cfg="rounds">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === s.cfg.rounds ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 <label>Answer style<select data-cfg="mode"><option value="mc">Multiple choice</option><option value="text"${s.cfg.mode === 'text' ? ' selected' : ''}>Type the answer</option></select></label>
-<label>Seconds per question<select data-cfg="secs">${[10, 15, 20, 30, 45].map(n => `<option${n === s.cfg.secs ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div></details>
-<div class="two" style="gap:10px"><button class="ghost" data-a="speed">Turn speed bonus ${s.cfg.speed ? 'off' : 'on'}</button><button class="ghost" data-a="pu">Turn power-ups ${s.cfg.pu ? 'off' : 'on'}</button></div><button data-a="start" style="min-height:60px;font-size:20px">Start game</button>` : ''}`;
-      if (wasOpen) m.querySelector('details')?.setAttribute('open', '');
+<label>Seconds per question<select data-cfg="secs">${[10, 15, 20, 30, 45].map(n => `<option${n === s.cfg.secs ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" maxlength="30" value="${esc(s.cfg.season || '')}" placeholder="e.g. Friday night crew"></label>` : ''}</div>
+${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
+${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
+<button data-a="start" style="min-height:60px;font-size:20px">Start game</button>`;
+      m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
+<p class="center">${mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
+<div class="card" id="tt-players">${playersHTML}</div>
+<p class="center muted">${summary}</p>${settings}`;
       m.querySelectorAll('.th').forEach(b => { const t = window.TT_THEMES.find(x => x.id === b.dataset.id); if (t?.swatch) b.style.background = t.swatch; });
       if (newPhase) sfx('join');
       return;
