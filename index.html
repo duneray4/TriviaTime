@@ -4,25 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TriviaTime</title>
-<meta name="claude:search" content="TriviaTime is a game-show style trivia quiz you play on your phone or computer. Play alone or live with friends using a room code. Pick from 20 categories or Random, choose Easy, Medium or Hard, and answer timed multiple-choice questions in rounds of five, with a scoreboard after each round. It looks like a bright TV quiz stage with marquee lights, sound effects and animations, much like a pub quiz or trivia night app. Players choose a cartoon avatar, can switch on power-ups, write custom rounds of their own questions, and compete on a monthly season leaderboard.">
+<meta name="claude:search" content="TriviaTime is a game-show style trivia quiz you play on your phone or computer. Play alone or live with friends using a room code. Pick from 20 categories or Random, choose Easy, Medium or Hard, and answer timed multiple-choice questions in rounds of five, with a scoreboard after each round. It looks like a bright TV quiz stage with marquee lights, sound effects and animations, much like a pub quiz or trivia night app. Players choose a cartoon avatar, can switch on power-ups, write custom rounds of their own questions, and compete on a monthly season leaderboard. Backgrounds include a game show stage, movie theater, trivia bar, outer space and under the ocean.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--tt-bg:#0a3542;--tt-ink:#fff7ea;--tt-accent:#ffc83d;--tt-font:Nunito,system-ui,sans-serif;color-scheme:dark;--bg:#0a3542;--bg2:#0e4a5c;--ink:#fff7ea;--mute:#a9cbd2;--coral:#ff5a4e;--sun:#ffc83d;--sky:#38c6e0;--pink:#ff6fb5;--ok:#3ddc84;--card:#fff7ea;--cardink:#14262c}
+:root{--tt-bg:#0a3542;--tt-ink:#fff7ea;--tt-accent:#ffc83d;--tt-font:Nunito,system-ui,sans-serif;color-scheme:dark;--bg:#0a3542;--bg2:#00000052;--ink:#fff7ea;--mute:#a9cbd2;--coral:#ff5a4e;--sun:#ffc83d;--sky:#38c6e0;--pink:#ff6fb5;--ok:#3ddc84;--card:#fff7ea;--cardink:#14262c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 20% 0%,#1a6e82 0,transparent 70%),radial-gradient(50% 40% at 85% 10%,#145a6b 0,transparent 70%);z-index:0}
 #app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 40px;min-height:100%;display:flex;flex-direction:column}
 h1,h2,h3,.disp{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
 h2{font-size:clamp(30px,7vw,44px)}
 p{margin:0}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;border-radius:16px;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;border-radius:14px;border:3px solid #2a6b7b;background:#062a34;color:var(--ink)}
+input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;border-radius:14px;border:3px solid #ffffff30;background:#00000066;color:var(--ink)}
 .big{background:var(--sun);color:#2a1a00;font-family:"Lilita One",sans-serif;font-size:24px;padding:12px 28px;box-shadow:0 6px 0 #c48d00;transition:transform .08s}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #c48d00}
-.ghost{background:#0e4a5c;border:2px solid #2a6b7b;padding:8px 18px;font-weight:800}
+.ghost{background:#00000052;border:2px solid #ffffff30;padding:8px 18px;font-weight:800}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .center{text-align:center}
 .lbl{font-weight:800;color:var(--mute);font-size:15px;margin:22px 0 8px}
@@ -30,7 +29,7 @@ input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;b
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* marquee */
-.marquee{position:relative;margin:8px auto 0;width:min(100%,520px);aspect-ratio:1.55;border-radius:28px;background:var(--coral);box-shadow:0 14px 0 #b8382f,0 30px 50px #0008;display:grid;place-items:center;padding:24px}
+.marquee{position:relative;margin:8px auto 0;width:min(100%,520px);aspect-ratio:1.55;border-radius:28px;background:var(--frame,var(--coral));box-shadow:0 14px 0 var(--frameSh,#b8382f),0 30px 50px #0008;display:grid;place-items:center;padding:24px}
 .marquee .inner{background:#14262c;border-radius:18px;width:100%;height:100%;display:grid;place-items:center;text-align:center;padding:10px;overflow:hidden;position:relative}
 .marquee .inner::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-60%;height:90%;background:radial-gradient(closest-side,#ffc83d33,transparent)}
 .logo{font-family:"Lilita One",sans-serif;font-size:clamp(44px,12vw,76px);line-height:.95;color:var(--sun);text-shadow:0 4px 0 #b37a00}
@@ -43,13 +42,13 @@ input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;b
 
 /* home */
 .home-actions{display:grid;gap:12px;margin:34px auto 0;width:min(100%,420px)}
-.mp{background:#0e4a5c;border:2px dashed #2a6b7b;border-radius:16px;padding:12px 16px;color:var(--mute);font-weight:700;font-size:15px}
+.mp{background:#00000052;border:2px dashed #ffffff30;border-radius:16px;padding:12px 16px;color:var(--mute);font-weight:700;font-size:15px}
 .best{margin:26px auto 0;width:min(100%,420px)}
 .best ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
-.best li{display:flex;justify-content:space-between;gap:10px;background:#0e4a5c;border-radius:12px;padding:8px 14px;font-weight:700}
+.best li{display:flex;justify-content:space-between;gap:10px;background:#00000052;border-radius:12px;padding:8px 14px;font-weight:700}
 
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:26px auto 0;width:min(100%,520px)}
-.how div{background:#0e4a5c;border-radius:16px;padding:12px;font-size:14px;font-weight:700;color:var(--mute);line-height:1.3}
+.how div{background:#00000052;border-radius:16px;padding:12px;font-size:14px;font-weight:700;color:var(--mute);line-height:1.3}
 .how b{display:block;font-family:"Lilita One";font-weight:400;font-size:22px;color:var(--sun)}
 .avs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media(max-width:340px){.avs{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -57,22 +56,28 @@ input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;b
 .avs button[aria-pressed=true]{border-color:var(--sun);transform:scale(1.08)}
 .av{display:inline-block;width:36px;height:36px;flex:none;vertical-align:middle}.av svg{width:100%;height:100%;display:block}
 .pus{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.pus button{flex:1;background:#062a34;border:2px solid var(--sun);color:var(--sun);font-weight:900;font-size:15px;padding:6px 10px}
-.pus button:disabled{opacity:.3;border-color:#2a6b7b;color:var(--mute)}
+.pus button{flex:1;background:#00000066;border:2px solid var(--sun);color:var(--sun);font-weight:900;font-size:15px;padding:6px 10px}
+.pus button:disabled{opacity:.3;border-color:#ffffff30;color:var(--mute)}
 .pus button.on{background:var(--sun);color:#2a1a00}
 .ans.gone{visibility:hidden}
-.cq{background:#0e4a5c;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center}
+.typed{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.typed input{flex:1 1 200px;font-size:20px;font-weight:800}.typed input.ok{border-color:var(--ok)}.typed input.no{border-color:var(--coral)}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cq{background:#00000052;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center}
 .cq p{flex:1;font-weight:700}.cq small{color:var(--mute);display:block}
 .cform{display:grid;gap:8px}
 .err{color:#ffb0a8;font-weight:800;min-height:1.5em}
 .season li{align-items:center}.season li .n{flex:1;display:flex;gap:10px;align-items:center}
 .season li small{display:block;color:var(--mute);font-weight:700}
+.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.themes button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0;font-weight:800;font-size:13px;color:var(--mute);min-height:44px}
+.themes i{display:block;width:100%;max-width:64px;aspect-ratio:1;border-radius:16px;border:3px solid #ffffff30;background:var(--sw)}
+.themes button[aria-pressed=true]{color:var(--ink)}.themes button[aria-pressed=true] i{border-color:var(--sun);transform:scale(1.06)}
 /* setup */
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.seg button{background:#0e4a5c;border:3px solid #2a6b7b;font-weight:900}
-.seg button[aria-pressed=true]{background:var(--sky);border-color:#fff;color:#062a34}
+.seg button{background:#00000052;border:3px solid #ffffff30;font-weight:900}
+.seg button[aria-pressed=true]{background:var(--sky);border-color:#fff;color:#00000066}
 .stepper{display:flex;align-items:center;gap:14px}
-.stepper button{width:56px;background:#0e4a5c;border:3px solid #2a6b7b;font-size:28px;font-weight:900}
+.stepper button{width:56px;background:#00000052;border:3px solid #ffffff30;font-size:28px;font-weight:900}
 .stepper .n{font-family:"Lilita One";font-size:44px;min-width:2ch;text-align:center}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .cat{background:var(--c);color:#10232a;font-weight:900;text-align:left;padding:10px 14px;line-height:1.2;box-shadow:0 4px 0 #0005;transition:transform .1s}
@@ -81,14 +86,14 @@ input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;b
 
 /* hud */
 .hud{display:flex;align-items:center;gap:6px;margin-bottom:12px}
-.hud .pill{background:#062a34;border-radius:999px;padding:6px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.hud .pill{background:#00000066;border-radius:999px;padding:6px 10px;font-weight:800;font-size:13px;white-space:nowrap}
 .hud .sp{flex:1}
-.ic{width:44px;height:44px;min-height:44px;flex:none;padding:0;background:#0e4a5c;border:2px solid #2a6b7b;display:grid;place-items:center}
+.ic{width:44px;height:44px;min-height:44px;flex:none;padding:0;background:#00000052;border:2px solid #ffffff30;display:grid;place-items:center}
 .ic svg{width:22px;height:22px;fill:currentColor}
 .score{font-family:"Lilita One";font-size:22px;color:var(--sun)}
 
 /* question */
-.timer{height:14px;background:#062a34;border-radius:999px;overflow:hidden;margin-bottom:14px}
+.timer{height:14px;background:#00000066;border-radius:999px;overflow:hidden;margin-bottom:14px}
 .timer i{display:block;height:100%;background:var(--sky);border-radius:999px;transform-origin:left;transition:background .3s}
 .timer.low i{background:var(--coral)}
 .qcard{background:var(--card);color:var(--cardink);border-radius:22px;padding:22px 20px;box-shadow:0 8px 0 #0004;position:relative}
@@ -113,21 +118,21 @@ input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;b
 /* board */
 .board{display:grid;gap:10px;margin-top:18px}
 .bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4em;gap:10px;align-items:center;font-weight:800}
-.bar .t{height:30px;background:#062a34;border-radius:10px;overflow:hidden}
+.bar .t{height:30px;background:#00000066;border-radius:10px;overflow:hidden}
 .bar .t i{display:block;height:100%;background:var(--c,var(--sky));border-radius:10px;animation:grow .8s ease-out both}
 @keyframes grow{from{width:0!important}}
 .bar .v{text-align:right;font-family:"Lilita One";font-size:20px}
 .total{margin-top:22px;background:var(--card);color:var(--cardink);border-radius:20px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .total .disp{font-size:44px;color:#b8382f}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.stats div{background:#0e4a5c;border-radius:14px;padding:10px;text-align:center;font-weight:800;color:var(--mute);font-size:14px}
+.stats div{background:#00000052;border-radius:14px;padding:10px;text-align:center;font-weight:800;color:var(--mute);font-size:14px}
 .stats b{display:block;font-family:"Lilita One";font-weight:400;font-size:28px;color:var(--ink)}
 .foot{margin-top:auto;padding-top:28px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .note{color:var(--mute);font-size:14px;margin-top:14px}
 
 /* overlay */
 .ov{position:fixed;inset:0;background:#031a21e6;z-index:10;display:grid;place-items:center;padding:20px;animation:in .2s}
-.ov .box{background:var(--bg2);border:3px solid #2a6b7b;border-radius:24px;padding:26px 22px;width:min(100%,380px);text-align:center;display:grid;gap:12px}
+.ov .box{background:var(--bg2);border:3px solid #ffffff30;border-radius:24px;padding:26px 22px;width:min(100%,380px);text-align:center;display:grid;gap:12px}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -138,6 +143,7 @@ input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;b
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
 <script src="questions.js"></script>
 <script src="questions-extra.js"></script>
+<script src="themes.js"></script>
 <script src="avatars.js"></script>
 <script src="firebase-config.js"></script>
 <script src="multiplayer.js"></script>
@@ -240,9 +246,23 @@ function clearNext(){ clearTimeout(nextId); nextId = null; }
 
 /* ---------- questions ---------- */
 function pool(cat, d){
-  if (cat.startsWith('custom:')) { const r = customRounds()[+cat.slice(7)]; return r ? r.qs.map((q, i) => ({c: r.name, id: cat + '|' + i, q})) : []; }
+  if (cat.startsWith('custom:')) { const r = customRounds()[+cat.slice(7)]; return r ? r.qs.map((q, i) => ({c: r.name, id: cat + '|' + i, q, typed: r.type === 'text'})) : []; }
   const cats = cat === 'Random' ? CATS : [cat];
   return cats.flatMap(c => (Q[c][d] || []).map((q, i) => ({c, id: c + '|' + d + '|' + i, q})));
+}
+/* typed answers: same rule as live play (TTMP.matchAnswer when present) */
+function normAns(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(the|a|an) /, ''); }
+function lev(a, b){ const m = a.length, n = b.length; let prev = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); prev = cur; } return prev[n]; }
+function matchAnswer(typed, answer, alts){
+  if (window.TTMP && typeof TTMP.matchAnswer === 'function') { try { return !!TTMP.matchAnswer(typed, answer, alts || []); } catch (e) {} }
+  const t = normAns(typed); if (!t) return false;
+  return [answer, ...(alts || [])].filter(Boolean).some(a => {
+    const n = normAns(a); if (t === n) return true;
+    if (/\d/.test(n)) return false;
+    const len = n.replace(/ /g, '').length, allow = len >= 8 ? 2 : len >= 4 ? 1 : 0;
+    return allow > 0 && lev(t, n) <= allow;
+  });
 }
 function pick(cat, d){
   let p = pool(cat, d), fresh_ = p.filter(x => !S.used[x.id]);
@@ -250,6 +270,7 @@ function pick(cat, d){
   return shuffle(fresh_).slice(0, PER_ROUND).map(x => {
     S.used[x.id] = 1;
     const [text, right, ...wrong] = x.q;
+    if (x.typed) return {c: x.c, text, right, alts: wrong.filter(Boolean), typed: true, opts: []};
     return {c: x.c, text, right, opts: shuffle([right, ...wrong])};
   });
 }
@@ -285,6 +306,7 @@ const view = {
         <div class="row" style="justify-content:center"><button class="ghost" data-act="season">Season leaderboard</button><button class="ghost" data-go="custom">My custom rounds</button></div>
       </div>
       <div class="how">${[['Pick','a category and Easy, Medium or Hard'],['Answer','5 questions, 20 seconds each'],['Score','more points for harder questions']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+      ${window.TT_THEMES ? `<div class="best"><p class="lbl">Background</p><div class="themes">${TT_THEMES.map(t=>`<button data-th="${t.id}" aria-pressed="${TT_getTheme()===t.id}"><i style="--sw:${t.swatch}"></i>${t.label}</button>`).join('')}</div></div>` : ''}
       ${best.length ? `<div class="best"><p class="lbl">Top scores on this device</p><ol>${best.slice(0,5).map((b,i)=>`<li><span>${i+1}. ${b.avatar ? av(b.avatar) + ' ' : ''}${esc(b.name)}</span><span>${b.score.toLocaleString()}</span></li>`).join('')}</ol></div>` : ''}
     </section>`;
   },
@@ -333,13 +355,16 @@ const view = {
         <div class="meta"><span>${esc(q.c)} · ${DIFF[S.diff].label}</span><span>Question ${S.qi+1} of ${PER_ROUND} · <span id="secs">${Math.ceil(S.left)}</span>s</span></div>
         <h3>${esc(q.text)}</h3>
       </div>
+      ${q.typed ? `<form class="typed" id="tform">
+        <input id="tans" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" value="${esc(done ? S.typedAns || '' : '')}" ${done?'disabled':''} class="${done ? (S.wasOk ? 'ok' : 'no') : ''}">
+        ${done ? '' : '<button class="big" type="submit">Submit</button>'}</form>` : ''}
       <div class="answers">${q.opts.map((o,i)=>{
         let cls = S.hidden.includes(i) && !done ? 'gone' : '';
         if (done) cls = o === q.right ? 'right' : (i === S.picked ? 'wrong' : 'dim');
         return `<button class="ans ${cls}" style="--a:${A_COLORS[i]}" data-a="${i}" ${done?'disabled':''}><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`;
       }).join('')}</div>
       ${S.pu && !done ? `<div class="pus">
-        <button data-act="pu-fifty" ${S.pu.fifty?'':'disabled'}>50/50</button>
+        <button data-act="pu-fifty" ${S.pu.fifty && !q.typed?'':'disabled'}>50/50</button>
         <button data-act="pu-time" ${S.pu.time?'':'disabled'}>+10 sec</button>
         <button data-act="pu-dbl" class="${S.dbl?'on':''}" ${S.pu.dbl||S.dbl?'':'disabled'}>${S.dbl?'Double on':'Double'}</button></div>` : ''}
       ${done ? resultBar(q) : ''}
@@ -363,7 +388,7 @@ Object.assign(view, {
     return `<section class="screen">
       <div class="row"><button class="ic" data-act="cback" aria-label="Back">${icons.home}</button><h2>My custom rounds</h2></div>
       <p class="note">Write your own questions and play them as a round. They're saved on this device.</p>
-      <div class="board">${rs.length ? rs.map((r,i)=>`<div class="cq"><p>${esc(r.name)}<small>${r.qs.length} question${r.qs.length===1?'':'s'}${r.qs.length<PER_ROUND?` (needs ${PER_ROUND})`:''}</small></p><button class="ghost" data-act="cedit" data-i="${i}">Edit</button><button class="ghost" data-act="cdel" data-i="${i}">Delete</button></div>`).join('') : '<p class="note">No custom rounds yet.</p>'}</div>
+      <div class="board">${rs.length ? rs.map((r,i)=>`<div class="cq"><p>${esc(r.name)}<small>${r.type==='text'?'Type the answer · ':''}${r.qs.length} question${r.qs.length===1?'':'s'}${r.qs.length<PER_ROUND?` (needs ${PER_ROUND})`:''}</small></p><button class="ghost" data-act="cedit" data-i="${i}">Edit</button><button class="ghost" data-act="cdel" data-i="${i}">Delete</button></div>`).join('') : '<p class="note">No custom rounds yet.</p>'}</div>
       <div class="foot"><button class="big" data-act="newcustom">New custom round</button></div>
     </section>`;
   },
@@ -373,15 +398,20 @@ Object.assign(view, {
       <div class="row"><h2>${c.i < 0 ? 'New custom round' : 'Edit custom round'}</h2></div>
       <p class="lbl">Round name</p>
       <input id="cname" maxlength="30" placeholder="Our family trivia" value="${esc(c.name)}">
+      <p class="lbl">Round type</p>
+      <div class="seg seg2"><button data-act="ctype" data-t="mc" aria-pressed="${c.type!=='text'}">Multiple choice</button><button data-act="ctype" data-t="text" aria-pressed="${c.type==='text'}">Type the answer</button></div>
       <p class="lbl">Questions (${c.qs.length}; at least ${PER_ROUND}, and 5 are picked each time you play it)</p>
       <div class="board" style="margin-top:0">${c.qs.map((q,i)=>`<div class="cq"><p>${esc(q[0])}<small>Answer: ${esc(q[1])}</small></p><button class="ghost" data-act="cqdel" data-i="${i}">Remove</button></div>`).join('')}</div>
       <p class="lbl">Add a question</p>
       <div class="cform">
         <input id="cq0" maxlength="160" placeholder="Question">
-        <input id="cq1" maxlength="60" placeholder="Right answer">
+        ${c.type === 'text' ? `<input id="cq1" maxlength="60" placeholder="Answer">
+        <input id="cq2" maxlength="60" placeholder="Other accepted answer (optional)">
+        <input id="cq3" maxlength="60" placeholder="Another accepted answer (optional)">
+        <p class="note" style="margin:0">Small typos are allowed, and capitals, punctuation and a leading "the" don't matter. Numbers must match exactly.</p>` : `<input id="cq1" maxlength="60" placeholder="Right answer">
         <input id="cq2" maxlength="60" placeholder="Wrong answer 1">
         <input id="cq3" maxlength="60" placeholder="Wrong answer 2">
-        <input id="cq4" maxlength="60" placeholder="Wrong answer 3">
+        <input id="cq4" maxlength="60" placeholder="Wrong answer 3">`}
         <p class="err" id="cerr"></p>
         <button class="ghost" data-act="cqadd">Add question</button>
       </div>
@@ -416,7 +446,7 @@ function finalStats(){
   return `<div class="stats"><div><b>${S.asked ? Math.round(S.correct/S.asked*100) : 0}%</b>accuracy</div><div><b>${S.rounds}</b>rounds</div><div><b>${rank ? '#' + rank : '–'}</b>on this device</div></div>${S.usedCustom ? '<p class="note">This game had a custom round, so it was not added to the season leaderboard.</p>' : `<p class="note">${S.seasonSaved === false ? 'Could not reach the season leaderboard this time.' : 'Added to the ' + esc(SEASON_NAME) + ' season leaderboard.'}</p>`}`;
 }
 function resultBar(q){
-  const ok = S.qs[S.qi].opts[S.picked] === q.right;
+  const ok = S.wasOk;
   const msg = S.picked === -1 ? "Time's up!" : ok ? 'Correct!' : 'Not quite';
   return `<div class="result"><div><p class="msg">${msg}</p>${ok ? `<p class="gain">+${S.gain}</p>` : `<p style="font-weight:800">Answer: ${esc(q.right)}</p>`}</div>
     <button class="big" data-act="next">${S.qi + 1 < PER_ROUND ? 'Next question' : 'See scoreboard'}</button></div>`;
@@ -456,12 +486,14 @@ function startRound(cat){
   S.cat = cat; if (cat.startsWith('custom:')) S.usedCustom = true; S.qs = pick(cat, S.diff); S.qi = 0; S.roundPts = 0;
   showQ();
 }
-function showQ(){ S.picked = null; S.left = TIME; S.gain = 0; S.hidden = []; S.dbl = false; go('q'); startTimer(); }
-function answer(i){
+function showQ(){ S.picked = null; S.left = TIME; S.gain = 0; S.hidden = []; S.dbl = false; go('q'); startTimer(); document.getElementById('tans')?.focus(); }
+function answer(i, typed){
   if (S.picked !== null) return;
   stopTimer();
   const q = S.qs[S.qi]; S.picked = i; S.asked++;
-  const ok = i >= 0 && q.opts[i] === q.right;
+  if (q.typed && i === -1) typed = document.getElementById('tans')?.value || '';
+  const ok = q.typed ? !!typed && i >= 0 && matchAnswer(typed, q.right, q.alts) : i >= 0 && q.opts[i] === q.right;
+  S.typedAns = typed || ''; S.wasOk = ok;
   if (ok) {
     S.gain = Math.round(100 * DIFF[S.diff].mult * (1 + (S.speed ? .5 * Math.min(TIME, S.left) / TIME : 0)) / 10) * 10 * (S.dbl ? 2 : 1);
     S.score += S.gain; S.roundPts += S.gain; S.correct++; sfx.right();
@@ -483,7 +515,7 @@ function next(){
   } else { sfx.round(); go('board'); }
 }
 function skip(){
-  if (S.picked === null) { stopTimer(); S.picked = -1; S.asked++; }
+  if (S.picked === null) { stopTimer(); S.picked = -1; S.asked++; S.wasOk = false; }
   next();
 }
 
@@ -494,23 +526,35 @@ app.addEventListener('click', e => {
   if (b.dataset.r) { S.rounds = Math.max(1, Math.min(10, S.rounds + +b.dataset.r)); document.getElementById('rn').textContent = S.rounds; sfx.click(); return; }
   if (b.dataset.d) { S.diff = b.dataset.d; document.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x.dataset.d === S.diff)); sfx.click(); return; }
   if (b.dataset.sp) { S.speed = b.dataset.sp === '1'; document.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', x.dataset.sp === b.dataset.sp)); sfx.click(); return; }
+  if (b.dataset.th) { TT_setTheme(b.dataset.th); sfx.click(); render(); return; }
   if (b.dataset.av) { S.avatar = b.dataset.av; store.set('tt_avatar', S.avatar); document.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-pressed', x.dataset.av === S.avatar)); sfx.click(); return; }
   if (b.dataset.pw) { S.power = b.dataset.pw === '1'; document.querySelectorAll('[data-pw]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pw === b.dataset.pw)); sfx.click(); return; }
   if (b.dataset.cat) { sfx.click(); startRound(b.dataset.cat); return; }
   if (b.dataset.a !== undefined) { answer(+b.dataset.a); return; }
   act(b.dataset.act, b);
 });
+app.addEventListener('submit', e => { if (e.target.id !== 'tform') return; e.preventDefault(); const v = document.getElementById('tans').value; if (v.trim() && S.picked === null) answer(0, v); });
 document.body.addEventListener('click', e => { const b = e.target.closest('#ov button'); if (b) act(b.dataset.act); });
 function cedRead(){ const n = document.getElementById('cname'); if (n && S.ced) S.ced.name = n.value.trim().slice(0, 30); }
 function act(a, b){
   switch (a) {
     case 'season': sfx.click(); go('season'); loadSeason(); break;
-    case 'newcustom': S.cback = S.screen === 'cats' ? 'cats' : 'custom'; S.ced = {i: -1, name: '', qs: []}; go('cedit'); break;
-    case 'cedit': { const r = customRounds()[+b.dataset.i]; if (r) { S.cback = 'custom'; S.ced = {i: +b.dataset.i, name: r.name, qs: r.qs.slice()}; go('cedit'); } break; }
+    case 'newcustom': S.cback = S.screen === 'cats' ? 'cats' : 'custom'; S.ced = {i: -1, name: '', type: 'mc', qs: []}; go('cedit'); break;
+    case 'cedit': { const r = customRounds()[+b.dataset.i]; if (r) { S.cback = 'custom'; S.ced = {i: +b.dataset.i, name: r.name, type: r.type === 'text' ? 'text' : 'mc', qs: r.qs.slice()}; go('cedit'); } break; }
     case 'cdel': { const rs = customRounds(); rs.splice(+b.dataset.i, 1); store.set('tt_custom', rs); render(); break; }
     case 'cback': go(S.round > 0 || S.rounds_log.length ? 'cats' : 'home'); break;
+    case 'ctype': {
+      cedRead(); const t = b.dataset.t === 'text' ? 'text' : 'mc';
+      if (S.ced.qs.length && t !== (S.ced.type || 'mc')) { document.getElementById('cerr').textContent = 'Remove the questions first to switch the round type.'; break; }
+      S.ced.type = t; render(); break;
+    }
     case 'cqadd': {
       cedRead();
+      if (S.ced.type === 'text') {
+        const v = [0,1,2,3].map(i => document.getElementById('cq' + i).value.trim()), e = document.getElementById('cerr');
+        if (!v[0] || !v[1]) { e.textContent = 'Fill in the question and its answer.'; break; }
+        S.ced.qs.push(v.filter((x, i) => i < 2 || x)); sfx.click(); render(); document.getElementById('cq0').focus(); break;
+      }
       const v = [0,1,2,3,4].map(i => document.getElementById('cq' + i).value.trim()), e = document.getElementById('cerr');
       if (v.some(x => !x)) { e.textContent = 'Fill in the question and all four answers.'; break; }
       if (new Set(v.slice(1).map(x => x.toLowerCase())).size < 4) { e.textContent = 'The four answers must all be different.'; break; }
@@ -522,11 +566,11 @@ function act(a, b){
       cedRead(); const e = document.getElementById('cerr');
       if (!S.ced.name) { e.textContent = 'Give your round a name.'; document.getElementById('cname').focus(); break; }
       if (S.ced.qs.length < PER_ROUND) { e.textContent = `Add at least ${PER_ROUND} questions (you have ${S.ced.qs.length}).`; break; }
-      const rs = customRounds(), r = {name: S.ced.name, qs: S.ced.qs};
+      const rs = customRounds(), r = S.ced.type === 'text' ? {name: S.ced.name, type: 'text', qs: S.ced.qs} : {name: S.ced.name, qs: S.ced.qs};
       if (S.ced.i >= 0) rs[S.ced.i] = r; else rs.push(r);
       store.set('tt_custom', rs); S.ced = null; sfx.round(); go(S.cback || 'custom'); break;
     }
-    case 'pu-fifty': if (S.pu?.fifty && S.picked === null) { const q = S.qs[S.qi]; S.hidden = shuffle(q.opts.map((o,i)=>i).filter(i => q.opts[i] !== q.right)).slice(0, 2); S.pu.fifty = 0; sfx.click(); render(); } break;
+    case 'pu-fifty': if (S.pu?.fifty && S.picked === null && !S.qs[S.qi].typed) { const q = S.qs[S.qi]; S.hidden = shuffle(q.opts.map((o,i)=>i).filter(i => q.opts[i] !== q.right)).slice(0, 2); S.pu.fifty = 0; sfx.click(); render(); } break;
     case 'pu-time': if (S.pu?.time && S.picked === null && tId) { deadline += 10000; S.left += 10; S.pu.time = 0; sfx.click(); render(); } break;
     case 'pu-dbl': if (S.pu?.dbl && S.picked === null) { S.dbl = true; S.pu.dbl = 0; sfx.click(); render(); } break;
     case 'begin':
@@ -549,6 +593,7 @@ function act(a, b){
 }
 document.addEventListener('keydown', e => {
   if (S.screen !== 'q' || document.getElementById('ov')) return;
+  if (S.qs[S.qi]?.typed && S.picked === null) return;
   const k = e.key.toUpperCase(), i = 'ABCD'.indexOf(k) >= 0 ? 'ABCD'.indexOf(k) : '1234'.indexOf(k);
   if (i >= 0 && S.picked === null) answer(i);
   else if ((e.key === 'Enter' || e.key === ' ') && S.picked !== null && !e.target.closest('button')) next();
@@ -562,7 +607,7 @@ function start(saved){
   else { render(); if (S.screen === 'season') loadSeason(); }
 }
 window.TT_SFX = n => ({join:sfx.click, pick:sfx.click, tick:sfx.tick, right:sfx.right, wrong:sfx.wrong, reveal:sfx.round, board:sfx.round, win:sfx.fanfare}[n] || (()=>{}))();
-if (window.TTMP) TTMP.onClose = () => { if (S.screen === 'home') render(); };
+if (window.TTMP) TTMP.onClose = () => { window.TT_restoreTheme?.(); if (S.screen === 'home') render(); };
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
