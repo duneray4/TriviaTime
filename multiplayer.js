@@ -1,0 +1,863 @@
+/* TriviaTime live multiplayer layer (multiplayer.js)
+ * Self-contained: renders its own full-screen overlay, syncs players through the
+ * artifact "room" capability (named room per room code), no server, no paid service.
+ *
+ * Integration (index.html):
+ *   <script src="questions.js"></script>        // window.TT_Q = {Category:{e:[],m:[],h:[]}}, item [q, correct, w1, w2, w3]
+ *   <script src="multiplayer.js"></script>
+ *   button.onclick = () => TTMP.open();          // opens Host / Join
+ *   Optional: TTMP.onClose = () => {...};        // called when the player goes back Home
+ *   Optional: window.TT_SFX = name => {...};     // names: join, tick, pick, right, wrong, reveal, board, win
+ *   Page capability declaration needed: {room: {}}
+ *
+ * Protocol (all in presence, so it is re-sent to newcomers and survives dropped messages):
+ *   host  presence {r:"h", s:STATE}                    STATE is absolute game state (see snap())
+ *   player presence {r:"p", id, n, a:{k:"rd.qi", c:index}}
+ *   Host is authoritative: it scores answers by when IT sees them; players only send picks.
+ */
+(() => {
+  'use strict';
+  const VER = 1, QPR = 5, MAXP = 16, REVEAL_MS = 5000, BOARD_AUTO = 0;
+  const DIFF = { e: 'Easy', m: 'Medium', h: 'Hard', x: 'Mixed' };
+  const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem('ttmp.' + k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem('ttmp.' + k, JSON.stringify(v)); } catch { } },
+    del(k) { try { localStorage.removeItem('ttmp.' + k); } catch { } }
+  };
+  const rid = n => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join('');
+  const myId = location.hash === '#mock' ? rid(10) : store.get('pid') || (() => { const i = rid(10); store.set('pid', i); return i; })();
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ---------- questions ---------- */
+  const FALLBACK = { 'General Knowledge': { e: [['How many days are in a leap year?', '366', '365', '364', '360'], ['What colour do you get mixing blue and yellow?', 'Green', 'Purple', 'Orange', 'Brown'], ['How many sides does a hexagon have?', '6', '5', '7', '8']], m: [['What is the capital of Australia?', 'Canberra', 'Sydney', 'Melbourne', 'Perth'], ['Which planet is known as the Red Planet?', 'Mars', 'Venus', 'Jupiter', 'Mercury']], h: [['What is the chemical symbol for tungsten?', 'W', 'Tu', 'Tg', 'Tn'], ['In what year did the Berlin Wall fall?', '1989', '1987', '1991', '1985']] } };
+  let merged = null;
+  const bank = () => {
+    if (merged) return merged;
+    const srcs = [window.TT_Q, window.TT_Q_EXTRA].filter(b => b && typeof b === 'object');
+    if (!srcs.length) return FALLBACK;
+    merged = {};
+    for (const b of srcs) for (const c in b) { merged[c] = merged[c] || { e: [], m: [], h: [] }; for (const d of ['e', 'm', 'h']) merged[c][d] = merged[c][d].concat(b[c][d] || []); }
+    return merged;
+  };
+  const cats = () => Object.keys(bank());
+  const customs = () => { try { const c = typeof window.TT_CUSTOM === 'function' ? window.TT_CUSTOM() : []; return Array.isArray(c) ? c.filter(r => r && Array.isArray(r.qs) && r.qs.length) : []; } catch { return []; } };
+  function pool(cat, d) {
+    if (String(cat).startsWith('custom:')) {
+      const r = customs()[+cat.slice(7)];
+      return (r?.qs || []).filter(it => Array.isArray(it) && it.length >= 5).map((it, i) => ({ c: String(r.name || 'Custom').slice(0, 30), d: 'm', it, key: cat + '|' + i }));
+    }
+    const B = bank(), cs = cat === 'Random' ? Object.keys(B) : [cat], ds = d === 'x' ? ['e', 'm', 'h'] : [d];
+    const out = [];
+    for (const c of cs) for (const dd of ds) (B[c]?.[dd] || []).forEach((it, i) => out.push({ c, d: dd, it, key: c + '|' + dd + '|' + i }));
+    return out;
+  }
+  function pickQuestions(cfg, used) {
+    let p = pool(cfg.cat, cfg.diff).filter(x => !used.has(x.key));
+    if (String(cfg.cat).startsWith('custom:')) { const all = pool(cfg.cat, 'm'); if (p.length < QPR && all.length >= QPR) { all.forEach(x => used.delete(x.key)); p = all; } }
+    if (p.length < QPR) p = p.concat(pool(cfg.cat, 'x').filter(x => !used.has(x.key) && !p.some(y => y.key === x.key)));
+    if (p.length < QPR) p = p.concat(pool('Random', cfg.diff).filter(x => !used.has(x.key)));
+    if (p.length < QPR) { used.clear(); p = pool('Random', 'x'); }
+    return shuffle(p).slice(0, QPR).map(x => {
+      used.add(x.key);
+      const [t, right, ...wrong] = x.it, o = shuffle([right, ...wrong.slice(0, 3)]);
+      return { t, o, k: o.indexOf(right), c: x.c, d: x.d };
+    });
+  }
+
+  /* ---------- avatars (shared with solo: window.TT_AVATARS = [{id,label,svg}], localStorage tt_avatar = id, tt_name) ---------- */
+  const avatars = () => (Array.isArray(window.TT_AVATARS) ? window.TT_AVATARS.filter(a => a && a.id != null) : []);
+  const lsRaw = k => { try { const v = localStorage.getItem(k); if (v == null) return null; try { const j = JSON.parse(v); return typeof j === 'string' || typeof j === 'number' ? String(j) : v; } catch { return v; } } catch { return null; } };
+  const lsPut = (k, v) => { try { const old = localStorage.getItem(k); localStorage.setItem(k, old && old.startsWith('"') ? JSON.stringify(v) : String(v)); } catch { } };
+  const AV_COL = ['#e84a5f', '#2a7de1', '#e8a317', '#22a06b', '#9b5de5', '#f15bb5', '#00bbf9', '#fb5607'];
+  function avatarHTML(id, n, size = 32) {
+    const a = avatars().find(x => String(x.id) === String(id));
+    if (a && typeof a.svg === 'string') return `<span class="av" style="width:${size}px;height:${size}px">${a.svg}</span>`; // svg is the page's own artwork, not player input
+    const h = [...String(n || '?')].reduce((t, c) => t + c.charCodeAt(0), 0);
+    return `<span class="av av0" style="width:${size}px;height:${size}px;background:${AV_COL[h % AV_COL.length]};font-size:${size * .5}px">${esc((String(n || '?').trim()[0] || '?').toUpperCase())}</span>`;
+  }
+  const myAv = () => { const v = lsRaw('tt_avatar'); const L = avatars(); return v != null && L.some(a => String(a.id) === v) ? v : (L[0] ? String(L[0].id) : ''); };
+
+  /* ---------- tie breaker: closest number wins ---------- */
+  const TB_SECS = 30;
+  const TB_BANK = [
+    ['How many bones are in the adult human body?', 206], ['How many keys are on a standard piano?', 88],
+    ['In what year did the Titanic sink?', 1912], ['How many countries are members of the United Nations?', 193],
+    ['How tall is Mount Everest, in feet?', 29032], ['In what year did people first land on the Moon?', 1969],
+    ['How many minutes are in one week?', 10080], ['How many days does Mars take to orbit the Sun (in Earth days)?', 687],
+    ['How many episodes of Friends were made?', 236], ['In what year was Google founded?', 1998],
+    ['How many elements are on the periodic table?', 118], ['How many seconds are in one day?', 86400],
+    ['In what year was the US Declaration of Independence signed?', 1776], ['In what year did the first iPhone go on sale?', 2007],
+    ['How tall is the Statue of Liberty from the ground to the tip of the torch, in feet?', 305], ['How many tiles are in a standard English Scrabble set?', 100],
+    ['How many dots are there in total on a pair of standard dice?', 42], ['At what temperature does water boil at sea level, in degrees Fahrenheit?', 212],
+    ['On average, how many miles is the Moon from Earth?', 238855], ['How many time zones does Russia have?', 11],
+    ['How many teeth does an adult with a full set have?', 32], ['How many squares are on a chessboard (just the 64 small ones count)?', 64],
+    ['In what year did the Berlin Wall fall?', 1989], ['How many cards are in a standard deck, without jokers?', 52],
+    ['How many hearts does an octopus have?', 3], ['How many legs does a lobster have?', 10],
+    ['How fast does light travel, in kilometres per second (to the nearest thousand)?', 300000], ['How many years did the Hundred Years’ War actually last?', 116]
+  ];
+  const tbBank = () => (Array.isArray(window.TT_TIEBREAK) && window.TT_TIEBREAK.length ? window.TT_TIEBREAK : TB_BANK);
+
+  /* ---------- sound ---------- */
+  let actx;
+  function sfx(name) {
+    if (typeof window.TT_SFX === 'function') { try { window.TT_SFX(name); } catch { } return; }
+    if (store.get('mute')) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const seq = { join: [[660, .08], [880, .1]], tick: [[1200, .03]], pick: [[520, .06]], right: [[660, .09], [880, .09], [1320, .16]], wrong: [[220, .22]], reveal: [[440, .08]], board: [[523, .1], [659, .1], [784, .18]], win: [[523, .12], [659, .12], [784, .12], [1047, .35]] }[name];
+      if (!seq) return;
+      let t = actx.currentTime;
+      for (const [f, d] of seq) {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = name === 'wrong' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02); t += d;
+      }
+    } catch { }
+  }
+
+  /* ---------- room transport ---------- */
+  let roomNs = null, roomP = null;
+  function getRoomNs() {
+    if (roomP) return roomP;
+    if (window.TT_FIREBASE && location.hash !== '#mock') roomP = firebaseRoom(window.TT_FIREBASE).catch(e => { console.warn('[TTMP] firebase', e); return null; });
+    else if (location.hash === '#mock' || !window.claude?.use) roomP = Promise.resolve(location.hash === '#mock' ? mockRoom() : null);
+    else roomP = Promise.race([window.claude.use('room'), new Promise(r => setTimeout(() => r(null), 20000))]).catch(() => null);
+    return roomP.then(r => (roomNs = r));
+  }
+  /* Firebase Realtime Database transport (used when the page is hosted outside Claude and window.TT_FIREBASE holds the web config).
+   * Same calls as a named room. Paths: rooms/CODE/host = {s, at} (host), rooms/CODE/players/PID = {r, id, n, a} (each player). */
+  function loadScript(src) { return new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(e); }); }
+  async function firebaseRoom(cfg) {
+    const V = cfg.sdkBase || 'https://www.gstatic.com/firebasejs/10.14.1/';
+    if (!window.firebase?.database) { await loadScript(V + 'firebase-app-compat.js'); await loadScript(V + 'firebase-database-compat.js'); }
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg), fdb = app.database();
+    if (cfg.emulator) fdb.useEmulator(cfg.emulator[0], cfg.emulator[1]);
+    let conn = false; const connFns = new Set();
+    fdb.ref('.info/connected').on('value', v => { conn = !!v.val(); connFns.forEach(f => f(conn)); });
+    return {
+      async join(name) {
+        const code = name.replace(/^tt-/, '').toUpperCase(), base = fdb.ref('rooms/' + code);
+        let mine = {}, myRef = null, hostRaw = null, playersRaw = {}, list = Object.freeze([]);
+        const cache = new Map(), fns = new Set(), offs = [];
+        const mk = (peer, pr, isMe) => {
+          const j = JSON.stringify(pr), c = cache.get(peer);
+          if (c && c.j === j && c.p.isMe === isMe) return c.p;
+          const p = Object.freeze({ peer, by: null, isMe, sameTab: isMe, kind: 'viewer', guest: false, presence: Object.freeze(pr), updatedAt: Date.now() });
+          cache.set(peer, { j, p }); return p;
+        };
+        const rebuild = () => {
+          const out = [];
+          if (hostRaw && hostRaw.s) { const st = { ...hostRaw.s, pl: hostRaw.s.pl || [] }; out.push(mk('host', { r: 'h', s: st }, mine.r === 'h')); }
+          for (const pid in playersRaw) { const v = playersRaw[pid] || {}; out.push(mk('p-' + pid, { r: 'p', id: pid, n: v.n, v: v.v || '', a: v.a || null, pu: v.pu || null }, mine.r === 'p' && pid === myId)); }
+          list = Object.freeze(out);
+          fns.forEach(f => { try { f({ peers: list, joined: [], left: [], updated: [] }); } catch (e) { console.error(e); } });
+        };
+        const hv = base.child('host').on('value', v => { hostRaw = v.val(); rebuild(); });
+        const pv = base.child('players').on('value', v => { playersRaw = v.val() || {}; rebuild(); });
+        offs.push(() => base.child('host').off('value', hv), () => base.child('players').off('value', pv));
+        return {
+          name, _fb: base,
+          async presence(patch) {
+            mine = { ...mine }; for (const k in patch) patch[k] === null ? delete mine[k] : mine[k] = patch[k];
+            if (mine.r === 'h') {
+              if (!myRef) { myRef = base.child('host'); myRef.onDisconnect().remove(); }
+              await myRef.set({ s: JSON.parse(JSON.stringify(mine.s)), at: firebase.database.ServerValue.TIMESTAMP });
+            } else if (mine.r === 'p') {
+              if (!myRef) { myRef = base.child('players/' + myId); myRef.onDisconnect().remove(); }
+              await myRef.set({ n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null });
+            }
+          },
+          peers: () => list,
+          onPeers(f) { fns.add(f); setTimeout(() => f({ peers: list, joined: list, left: [], updated: [] })); return () => fns.delete(f); },
+          connected: () => conn,
+          onConnection(f) { connFns.add(f); setTimeout(() => f(conn)); return () => connFns.delete(f); },
+          async leave() { offs.forEach(o => o()); fns.clear(); if (myRef) { try { myRef.onDisconnect().cancel(); await myRef.remove(); } catch { } } myRef = null; }
+        };
+      }
+    };
+  }
+
+  /* local-only test double (BroadcastChannel between tabs), used only with #mock */
+  function mockRoom() {
+    const peer = rid(8);
+    return {
+      async join(name) {
+        const bc = new BroadcastChannel('ttmock-' + name), peers = new Map(), fns = new Set();
+        let mine = {};
+        const fire = () => { const ps = Object.freeze([...peers.values()]); fns.forEach(f => f({ peers: ps, joined: [], left: [], updated: [] })); };
+        const put = (p, pr) => peers.set(p, Object.freeze({ peer: p, by: null, isMe: p === peer, sameTab: p === peer, kind: 'viewer', guest: false, presence: Object.freeze(pr), updatedAt: Date.now() }));
+        bc.onmessage = e => { const m = e.data; if (m.t === 'p') { put(m.peer, m.pr); fire(); } else if (m.t === 'hello') { bc.postMessage({ t: 'p', peer, pr: mine }); } else if (m.t === 'bye') { peers.delete(m.peer); fire(); } };
+        put(peer, mine); bc.postMessage({ t: 'hello' });
+        addEventListener('beforeunload', () => bc.postMessage({ t: 'bye', peer }));
+        return {
+          name, async presence(patch) { mine = { ...mine }; for (const k in patch) patch[k] === null ? delete mine[k] : mine[k] = JSON.parse(JSON.stringify(patch[k])); if (JSON.stringify(mine).length > 4096) throw { code: 'invalid_argument' }; put(peer, mine); bc.postMessage({ t: 'p', peer, pr: mine }); setTimeout(fire); },
+          peers: () => Object.freeze([...peers.values()]),
+          onPeers(f) { fns.add(f); setTimeout(fire); return () => fns.delete(f); },
+          connected: () => true, onConnection(f) { setTimeout(() => f(true)); return () => { }; },
+          async leave() { bc.postMessage({ t: 'bye', peer }); bc.close(); }
+        };
+      }
+    };
+  }
+
+  /* ---------- state ---------- */
+  let ui, room = null, offPeers = null, mode = null; // mode: 'host' | 'player'
+  let H = null;   // host-only authoritative state
+  let view = null; // last state seen (host or player)
+  let me = { n: lsRaw('tt_name') || store.get('name') || '', a: null, v: '', pu: null };
+  let hostPeerSeen = 0, tickT = null, lastPhaseKey = '', revealT = null;
+
+  const presence = p => room?.presence(p).catch(e => console.warn('[TTMP] presence', e?.code || e));
+
+  /* ---- host logic ---- */
+  function newHost(code, cfg, playing) {
+    H = { v: VER, code, ph: 'lobby', cfg, rd: 0, qi: 0, qs: [], used: new Set(), pl: {}, ans: {}, dl: 0, left: 0, paused: false, playing, seq: 0, started: Date.now() };
+    H.pu = {}; if (playing) H.pl[myId] = { n: me.n || 'Host', v: me.v, sc: 0, last: null, on: true, used: '' };
+  }
+  const curKey = () => H.rd + '.' + H.qi;
+  function snap() {
+    const q = H.qs[H.qi], st = { v: VER, code: H.code, ph: H.ph, cfg: H.cfg, rd: H.rd, qi: H.qi, n: QPR, paused: H.paused, seq: ++H.seq };
+    if (q && (H.ph === 'q' || H.ph === 'rev')) { st.q = { t: q.t, o: q.o, c: q.c, d: q.d }; if (H.ph === 'rev') st.q.k = q.k; }
+    st.left = H.ph === 'q' || H.ph === 'tb' ? Math.max(0, H.paused ? H.left : H.dl - Date.now()) : 0;
+    if (H.ph === 'tb') st.tot = TB_SECS * 1000;
+    if (H.tb && (H.ph === 'tb' || H.ph === 'tbrev' || H.ph === 'final')) {
+      st.tb = { t: H.tb.t, ids: H.tb.ids, gd: Object.keys(H.tb.g) };
+      if (H.ph !== 'tb') { st.tb.k = H.tb.k; st.tb.g = H.tb.g; st.tb.w = H.tb.w || []; }
+    }
+    const A = H.ans[curKey()] || {};
+    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}) }));
+    return st;
+  }
+  function submitSeason() {
+    const list = Object.values(H.pl);
+    if (typeof window.TT_SEASON?.submit === 'function' && !String(H.cfg.cat).startsWith('custom:')) for (const p of list) { try { window.TT_SEASON.submit({ name: p.n, avatar: p.v || '', score: p.sc, mode: 'live' }); } catch (e) { console.warn('[TTMP] season', e); } }
+    if (room?._fb && H.cfg.season) fbSeasonAdd(room._fb, H.cfg.season, list, H.tb?.w);
+  }
+  function broadcast() {
+    if (!H) return;
+    if (H.ph === 'final' && !H.subm) { H.subm = 1; submitSeason(); }
+    const s = snap();
+    store.set('host', { at: Date.now(), H: { ...H, used: [...H.used] } });
+    let p = { r: 'h', s };
+    if (JSON.stringify(p).length > 3900) { s.pl = s.pl.slice(0, 8); }
+    presence(p);
+    render(s);
+  }
+  function hostStartRound() {
+    H.rd++; H.qi = 0; H.qs = pickQuestions(H.cfg, H.used); hostAsk();
+  }
+  function hostAsk() {
+    H.ph = 'q'; H.paused = false; H.dl = Date.now() + H.cfg.secs * 1000; H.ans[curKey()] = {};
+    broadcast(); armTick();
+  }
+  function hostReveal() {
+    if (H.ph !== 'q') return;
+    H.ph = 'rev'; clearInterval(tickT);
+    const A = H.ans[curKey()] || {};
+    for (const id in H.pl) H.pl[id].last = A[id] ? { ok: A[id].ok, pt: A[id].pt } : { ok: false, pt: 0 };
+    broadcast();
+    clearTimeout(revealT);
+    revealT = setTimeout(() => { if (H && H.ph === 'rev' && !H.paused) hostAfterReveal(); }, REVEAL_MS);
+  }
+  function hostAfterReveal() {
+    if (H.qi < QPR - 1) { H.qi++; hostAsk(); }
+    else if (H.rd >= H.cfg.rounds) hostTieOrFinal();
+    else { H.ph = 'board'; broadcast(); }
+  }
+  function hostTieOrFinal() {
+    const live = Object.entries(H.pl).filter(([, p]) => p.on), best = Math.max(...live.map(([, p]) => p.sc), 0);
+    const tied = live.filter(([, p]) => p.sc === best).map(([id]) => id);
+    if (tied.length < 2 || best === 0 && !live.length) { H.ph = 'final'; return broadcast(); }
+    const [t, k] = tbBank()[Math.random() * tbBank().length | 0];
+    H.tb = { t, k, ids: tied, g: {} }; H.ph = 'tb'; H.dl = Date.now() + TB_SECS * 1000;
+    broadcast(); armTick();
+  }
+  function hostTbReveal() {
+    if (H.ph !== 'tb') return;
+    clearInterval(tickT);
+    const ds = H.tb.ids.filter(id => H.tb.g[id] != null).map(id => Math.abs(H.tb.g[id] - H.tb.k));
+    const bestD = ds.length ? Math.min(...ds) : null;
+    H.tb.w = H.tb.ids.filter(id => H.tb.g[id] != null && Math.abs(H.tb.g[id] - H.tb.k) === bestD);
+    H.ph = 'tbrev'; broadcast();
+    clearTimeout(revealT); revealT = setTimeout(() => { if (H && H.ph === 'tbrev') { H.ph = 'final'; broadcast(); } }, 7000);
+  }
+  function hostAdvance() { // host "Skip / Next" button
+    if (!H) return;
+    if (H.ph === 'lobby' || H.ph === 'board') hostStartRound();
+    else if (H.ph === 'q') hostReveal();
+    else if (H.ph === 'rev') { clearTimeout(revealT); hostAfterReveal(); }
+    else if (H.ph === 'tb') hostTbReveal();
+    else if (H.ph === 'tbrev') { clearTimeout(revealT); H.ph = 'final'; broadcast(); }
+  }
+  function hostPause() {
+    if (!H || !(H.ph === 'q' || H.ph === 'rev')) return;
+    if (!H.paused) { H.paused = true; H.left = Math.max(0, H.dl - Date.now()); clearTimeout(revealT); }
+    else { H.paused = false; if (H.ph === 'q') H.dl = Date.now() + H.left; else revealT = setTimeout(() => H && H.ph === 'rev' && hostAfterReveal(), 1500); }
+    broadcast();
+  }
+  function hostPowerUp(id, k, f) {
+    const P = H?.pl[id];
+    if (!H || !H.cfg.pu || H.ph !== 'q' || H.paused || k !== curKey() || !P || (P.used || '').includes(f) || H.ans[k]?.[id]) return false;
+    P.used = (P.used || '') + f;
+    const st = (H.pu[k] = H.pu[k] || {})[id] = H.pu[k]?.[id] || {};
+    if (f === 'd') st.d = 1;
+    if (f === 'f') { const q = H.qs[H.qi]; st.ff = shuffle([0, 1, 2, 3].filter(i => i !== q.k)).slice(0, 2); }
+    return true;
+  }
+  function hostRecord(id, k, c) {
+    if (H && H.ph === 'tb' && k === 'tb') {
+      const g = Number(c);
+      if (!H.tb.ids.includes(id) || H.tb.g[id] != null || !Number.isFinite(g)) return false;
+      H.tb.g[id] = g;
+      if (H.tb.ids.filter(i => H.pl[i]?.on).every(i => H.tb.g[i] != null)) setTimeout(hostTbReveal, 600);
+      return true;
+    }
+    if (!H || H.ph !== 'q' || H.paused || k !== curKey() || !H.pl[id]) return false;
+    const A = H.ans[k]; if (A[id] || !(c >= 0 && c < 4)) return false;
+    const q = H.qs[H.qi], frac = Math.max(0, Math.min(1, (H.dl - Date.now()) / (H.cfg.secs * 1000)));
+    const base = { e: 100, m: 200, h: 300 }[q.d] || 200, ok = c === q.k, pt = ok ? Math.round(base * (H.cfg.speed ? 1 + 0.5 * frac : 1)) : 0; // same rule as solo: 100/200/300, + up to 50% for speed only if the host turned it on
+    const dbl = H.cfg.pu && H.pu[k]?.[id]?.d, pts = ok && dbl ? pt * 2 : pt;
+    A[id] = { c, ok, pt: pts }; H.pl[id].sc += pts;
+    const live = Object.entries(H.pl).filter(([, p]) => p.on);
+    if (live.length && live.every(([i]) => A[i])) setTimeout(hostReveal, 600);
+    return true;
+  }
+  function armTick() {
+    clearInterval(tickT);
+    tickT = setInterval(() => {
+      if (!H || (H.ph !== 'q' && H.ph !== 'tb')) return clearInterval(tickT);
+      if (H.paused) return;
+      if (Date.now() >= H.dl) (H.ph === 'tb' ? hostTbReveal : hostReveal)(); else broadcast();
+    }, 1000);
+  }
+  function hostOnPeers(peers) {
+    if (!H) return;
+    let changed = false;
+    const seen = new Set();
+    for (const p of peers) {
+      const pr = p.presence || {};
+      if (pr.r === 'h' && !p.sameTab && pr.s?.code === H.code && pr.s.seq > 0) { /* another host on this code */ }
+      if (pr.r !== 'p' || typeof pr.id !== 'string' || p.sameTab) continue;
+      const id = pr.id.slice(0, 24), n = String(pr.n || 'Player').slice(0, 16).trim() || 'Player';
+      seen.add(id);
+      const v = String(pr.v || '').slice(0, 24);
+      if (!H.pl[id]) { if (Object.keys(H.pl).length >= MAXP) continue; H.pl[id] = { n, v, sc: 0, last: null, on: true, used: '' }; changed = true; sfx('join'); }
+      else if (!H.pl[id].on || H.pl[id].n !== n || H.pl[id].v !== v) { H.pl[id].on = true; H.pl[id].n = n; H.pl[id].v = v; changed = true; }
+      const pu = pr.pu;
+      if (pu && typeof pu.k === 'string') for (const f of ['f', 'd']) if (pu[f] && hostPowerUp(id, pu.k, f)) changed = true;
+      const a = pr.a;
+      if (a && typeof a.k === 'string' && hostRecord(id, a.k, a.k === 'tb' ? Number(a.c) : a.c | 0)) changed = true;
+    }
+    for (const id in H.pl) if (id !== myId && H.pl[id].on && !seen.has(id)) { H.pl[id].on = false; changed = true; }
+    if (changed) broadcast();
+  }
+
+  /* ---- player side ---- */
+  function playerOnPeers(peers) {
+    const hp = peers.filter(p => p.presence?.r === 'h' && p.presence.s?.v === VER).sort((a, b) => (b.presence.s.seq || 0) - (a.presence.s.seq || 0))[0];
+    if (hp) { hostPeerSeen = 0; const s = hp.presence.s; if (!view || s !== view.raw) render(s, Date.now()); }
+    else if (view && view.ph !== 'ended' && view.ph !== 'gone') {
+      hostPeerSeen = hostPeerSeen || Date.now();
+      if (Date.now() - hostPeerSeen > 4000) render({ ...view.raw, ph: 'gone' });
+      else setTimeout(() => mode === 'player' && room && playerOnPeers(room.peers()), 4200);
+    }
+  }
+
+  /* ---------- connect ---------- */
+  async function enterRoom(code) {
+    const ns = await getRoomNs();
+    if (!ns) throw new Error('noroom');
+    if (room) { try { offPeers?.(); await room.leave(); } catch { } }
+    room = await ns.join('tt-' + code.toLowerCase());
+    offPeers = room.onPeers(ch => (mode === 'host' ? hostOnPeers : playerOnPeers)(ch.peers), e => showErr('Lost the connection (' + esc(e.code) + ').'));
+    videoBar();
+    return room;
+  }
+  async function leaveRoom() {
+    clearInterval(tickT); clearTimeout(revealT);
+    await videoStop();
+    try { offPeers?.(); } catch { }
+    try { await room?.leave(); } catch { }
+    room = null; offPeers = null; H = null; view = null; mode = null; me.a = null; lastPhaseKey = '';
+  }
+
+  async function host(cfg, playing) {
+    screen('wait', 'Opening a room…');
+    try {
+      let code;
+      for (let tries = 0; tries < 4; tries++) {
+        code = Array.from({ length: 4 }, () => ALPH[Math.random() * ALPH.length | 0]).join('');
+        await enterRoom(code);
+        await new Promise(r => setTimeout(r, 1200));
+        if (!room.peers().some(p => !p.sameTab && p.presence?.r === 'h')) break;
+      }
+      mode = 'host'; newHost(code, cfg, playing); broadcast();
+    } catch (e) { noRoom(e); }
+  }
+  async function resumeHost(saved) {
+    screen('wait', 'Reopening room ' + esc(saved.H.code) + '…');
+    try {
+      await enterRoom(saved.H.code);
+      mode = 'host'; H = { pu: {}, ...saved.H, used: new Set(saved.H.used), paused: saved.H.ph === 'q' || saved.H.paused };
+      if (H.ph === 'q') H.left = Math.max(5000, H.left || H.dl - saved.at);
+      if (H.ph === 'rev') H.paused = true;
+      broadcast(); if (H.ph === 'q') armTick();
+    } catch (e) { noRoom(e); }
+  }
+  async function join(code, name) {
+    code = code.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    if (code.length !== 4) return showErr('Room codes are 4 letters.');
+    me.n = name; store.set('name', name);
+    screen('wait', 'Looking for room ' + esc(code) + '…');
+    try {
+      mode = 'player'; view = null; hostPeerSeen = 0;
+      await enterRoom(code);
+      presence({ r: 'p', id: myId, n: name, v: me.v, a: null, pu: null });
+      store.set('last', { code, at: Date.now() });
+      setTimeout(() => { if (mode === 'player' && !view) { leaveRoom(); screen('menu'); showErr('No game found with code ' + esc(code) + '. Check the code with your host.'); } }, 9000);
+    } catch (e) { noRoom(e); }
+  }
+  function noRoom() {
+    mode = null;
+    screen('menu');
+    showErr('Live play could not connect. Everyone needs to be signed in to Claude and invited to this page by its owner.');
+  }
+
+  /* ---------- season leaderboard for the website version (Firebase): seasons/GROUP/YYYY-MM/PLAYER ---------- */
+  const slug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+  const month = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+  function fbSeasonAdd(base, group, list, tbw) {
+    const g = slug(group); if (!g) return;
+    const best = Math.max(0, ...list.map(p => p.sc)), ref = base.root.child('seasons/' + g + '/' + month());
+    for (const [id, p] of Object.entries(H.pl)) {
+      const k = slug(p.n) || 'player', win = p.sc === best && best > 0 && (!tbw?.length || tbw.includes(id)) ? 1 : 0;
+      ref.child(k).transaction(c => ({ n: p.n, v: p.v || '', pts: (c?.pts || 0) + p.sc, g: (c?.g || 0) + 1, w: (c?.w || 0) + win })).catch(e => console.warn('[TTMP] season', e));
+    }
+  }
+  async function fbSeasonShow(group) {
+    const el = ui && $('#tt-season', ui), g = slug(group); if (!el || !g || !room?._fb) return;
+    try {
+      const v = (await room._fb.root.child('seasons/' + g + '/' + month()).get()).val() || {};
+      const rows = Object.values(v).sort((a, b) => b.w - a.w || b.pts - a.pts).slice(0, 15);
+      if (!rows.length) return;
+      el.innerHTML = `<div class="card"><h3>${esc(group)} season, ${new Date().toLocaleString(undefined, { month: 'long', year: 'numeric' })}</h3><div class="board">${rows.map((r, i) => `<div class="row"><b>${i + 1}</b><span class="who">${avatarHTML(r.v, r.n, 26)} ${esc(r.n)}</span><b>${r.w} win${r.w === 1 ? '' : 's'} <span class="muted">· ${Number(r.pts).toLocaleString()} pts · ${r.g} game${r.g === 1 ? '' : 's'}</span></b></div>`).join('')}</div></div>`;
+    } catch (e) { console.warn('[TTMP] season read', e); }
+  }
+
+  /* ---------- video chat (website/Firebase version only: WebRTC mesh, Firebase for signalling) ---------- */
+  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  const VID = { on: false, stream: null, sess: null, pcs: new Map(), base: null, offs: [], mic: true, cam: true };
+  const canVideo = () => !!(room && room._fb && navigator.mediaDevices?.getUserMedia && window.RTCPeerConnection);
+  async function videoStart() {
+    if (VID.on || !canVideo()) return;
+    VID.base = room._fb; VID.sess = rid(8); VID.on = true; VID.mic = true; VID.cam = true;
+    try { VID.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 }, facingMode: 'user' } }); }
+    catch (e) {
+      try { VID.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); VID.cam = false; }
+      catch { VID.stream = null; VID.mic = false; VID.cam = false; showErr('No camera or microphone allowed, so you can watch and listen only.'); }
+    }
+    if (!VID.on) { VID.stream?.getTracks().forEach(t => t.stop()); return; }
+    tile('me', me.n || 'You', VID.stream, true);
+    const mineRef = VID.base.child('cams/' + myId);
+    mineRef.onDisconnect().remove();
+    await mineRef.set({ n: String(me.n || (mode === 'host' ? 'Host' : 'Player')).slice(0, 16), s: VID.sess, at: firebase.database.ServerValue.TIMESTAMP });
+    const camsRef = VID.base.child('cams'), sigRef = VID.base.child('sig/' + myId);
+    const onCams = camsRef.on('value', v => {
+      const all = v.val() || {};
+      for (const pid in all) {
+        if (pid === myId) continue;
+        const c = all[pid], cur = VID.pcs.get(pid);
+        if (cur && cur.s !== c.s) { closePeer(pid); }
+        if (!VID.pcs.has(pid)) openPeer(pid, c.s, String(c.n || 'Player').slice(0, 16), myId < pid);
+      }
+      for (const pid of [...VID.pcs.keys()]) if (!all[pid]) closePeer(pid);
+    });
+    const onSig = sigRef.on('child_added', async v => {
+      const m = v.val(); v.ref.remove().catch(() => { });
+      if (!m || m.ts !== VID.sess) return;
+      const P = VID.pcs.get(m.f); if (!P || P.s !== m.fs) return;
+      try {
+        const d = JSON.parse(m.d);
+        if (m.t === 'offer') { await P.pc.setRemoteDescription(d); await P.pc.setLocalDescription(await P.pc.createAnswer()); send(m.f, P, 'answer', P.pc.localDescription); flushIce(P); }
+        else if (m.t === 'answer') { await P.pc.setRemoteDescription(d); flushIce(P); }
+        else if (m.t === 'ice') { if (P.pc.remoteDescription) await P.pc.addIceCandidate(d); else P.q.push(d); }
+      } catch (e) { console.warn('[TTMP] video signal', e); }
+    });
+    VID.offs = [() => camsRef.off('value', onCams), () => sigRef.off('child_added', onSig)];
+    videoBar();
+  }
+  function send(to, P, t, d) { VID.base.child('sig/' + to).push({ f: myId, fs: VID.sess, ts: P.s, t, d: JSON.stringify(d) }).catch(e => console.warn('[TTMP] signal', e)); }
+  function flushIce(P) { const q = P.q.splice(0); q.forEach(c => P.pc.addIceCandidate(c).catch(() => { })); }
+  function openPeer(pid, s, n, initiator) {
+    const pc = new RTCPeerConnection({ iceServers: ICE }), P = { pc, s, n, q: [] };
+    VID.pcs.set(pid, P);
+    VID.stream?.getTracks().forEach(t => pc.addTrack(t, VID.stream));
+    if (!VID.stream || !VID.cam) pc.addTransceiver('video', { direction: 'recvonly' });
+    if (!VID.stream) pc.addTransceiver('audio', { direction: 'recvonly' });
+    pc.onicecandidate = e => e.candidate && send(pid, P, 'ice', e.candidate);
+    pc.ontrack = e => tile(pid, n, e.streams[0] || new MediaStream([e.track]), false);
+    pc.onconnectionstatechange = () => { const t = ui && ui.querySelector(`[data-v="${window.CSS.escape(pid)}"]`); if (t) t.classList.toggle('bad', pc.connectionState === 'failed'); };
+    tile(pid, n, null, false);
+    if (initiator) (async () => { try { await pc.setLocalDescription(await pc.createOffer()); send(pid, P, 'offer', pc.localDescription); } catch (e) { console.warn('[TTMP] offer', e); } })();
+  }
+  function closePeer(pid) { const P = VID.pcs.get(pid); if (!P) return; try { P.pc.close(); } catch { } VID.pcs.delete(pid); ui?.querySelector(`[data-v="${window.CSS.escape(pid)}"]`)?.remove(); }
+  async function videoStop() {
+    if (!VID.on) return;
+    VID.on = false; VID.offs.forEach(o => { try { o(); } catch { } }); VID.offs = [];
+    for (const pid of [...VID.pcs.keys()]) closePeer(pid);
+    VID.stream?.getTracks().forEach(t => t.stop()); VID.stream = null;
+    try { const r = VID.base.child('cams/' + myId); r.onDisconnect().cancel(); await r.remove(); } catch { }
+    const box = ui && $('#tt-vids', ui); if (box) box.innerHTML = '';
+    videoBar();
+  }
+  function tile(id, n, stream, self) {
+    const box = ui && $('#tt-vids', ui); if (!box) return;
+    let t = box.querySelector(`[data-v="${window.CSS.escape(id)}"]`);
+    if (!t) {
+      t = document.createElement('div'); t.className = 'vt'; t.dataset.v = id;
+      const v = document.createElement('video'); v.autoplay = true; v.playsInline = true; v.muted = !!self; if (self) v.style.transform = 'scaleX(-1)';
+      const l = document.createElement('span'); l.textContent = self ? n + ' (you)' : n;
+      t.append(v, l); self ? box.prepend(t) : box.append(t);
+    }
+    if (stream) { const v = t.querySelector('video'); if (v.srcObject !== stream) { v.srcObject = stream; v.play().catch(() => { }); } }
+  }
+  function videoBar() {
+    const vb = ui && $('#tt-vb', ui); if (!vb) return;
+    if (!canVideo() && !VID.on) { vb.innerHTML = ''; return; }
+    vb.innerHTML = VID.on
+      ? `${VID.stream?.getAudioTracks().length ? `<button class="ghost" data-a="vmic">${VID.mic ? 'Mute mic' : 'Unmute mic'}</button>` : ''}${VID.stream?.getVideoTracks().length ? `<button class="ghost" data-a="vcam">${VID.cam ? 'Camera off' : 'Camera on'}</button>` : ''}<button class="ghost" data-a="voff">Leave video</button>`
+      : `<button class="ghost" data-a="von">Video chat</button>`;
+  }
+
+  /* ---------- UI ---------- */
+  const CSS = `
+.ttmp{position:fixed;inset:0;z-index:9999;overflow:auto;background:var(--tt-bg,#141033);color:var(--tt-ink,#fff);font:16px/1.5 var(--tt-font,system-ui,sans-serif);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+.ttmp *{box-sizing:border-box;min-width:0}
+.ttmp .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.ttmp .bar b{font-size:18px}.ttmp .bar button{min-height:40px;padding:6px 12px;font-size:14px}@media(max-width:420px){.ttmp .bar b{display:none}}.ttmp .sp{flex:1}
+.ttmp main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:12px 16px 32px;display:flex;flex-direction:column;gap:16px}
+.ttmp h2{font-size:clamp(26px,6vw,40px);line-height:1.1;margin:8px 0 0}
+.ttmp h3{margin:0;font-size:20px}
+.ttmp p{margin:0}
+.ttmp .muted{opacity:.75}
+.ttmp button,.ttmp input,.ttmp select{font:inherit;font-size:16px;border-radius:14px;min-height:48px}
+.ttmp button{cursor:pointer;border:0;padding:10px 18px;background:var(--tt-accent,#ffcf33);color:#1b1440;font-weight:700;transition:transform .12s}
+.ttmp button:active{transform:scale(.97)}
+.ttmp button.ghost{background:rgba(255,255,255,.12);color:inherit}
+.ttmp button:disabled{opacity:.45;cursor:default}
+.ttmp button:focus-visible,.ttmp input:focus-visible,.ttmp select:focus-visible{outline:3px solid var(--tt-accent,#ffcf33);outline-offset:2px}
+.ttmp input,.ttmp select{width:100%;padding:10px 14px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
+.ttmp select option{color:#000}
+.ttmp label{display:grid;gap:6px;font-weight:600}
+.ttmp .card{background:rgba(255,255,255,.08);border-radius:20px;padding:18px;display:grid;gap:14px}
+.ttmp .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.ttmp .code{font-size:clamp(56px,18vw,110px);font-weight:900;letter-spacing:.12em;line-height:1;color:var(--tt-accent,#ffcf33);text-align:center}
+.ttmp .code-in{text-transform:uppercase;letter-spacing:.3em;font-size:28px;text-align:center;font-weight:800}
+.ttmp .chips{display:flex;flex-wrap:wrap;gap:8px}
+.ttmp .chip{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);animation:ttpop .35s}
+.ttmp .chip.off{opacity:.4}.ttmp .chip.done{background:#2fbf71;color:#08210f}
+.ttmp .q{font-size:clamp(22px,5vw,32px);font-weight:800;line-height:1.2}
+.ttmp .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.ttmp .opt{text-align:left;min-height:64px;padding:14px 18px;font-size:18px;color:#fff;animation:ttup .35s backwards}
+.ttmp .opt:nth-child(1){background:#e84a5f}.ttmp .opt:nth-child(2){background:#2a7de1;animation-delay:.05s}.ttmp .opt:nth-child(3){background:#e8a317;animation-delay:.1s}.ttmp .opt:nth-child(4){background:#22a06b;animation-delay:.15s}
+.ttmp .opt.picked{outline:4px solid #fff;outline-offset:2px}
+.ttmp .opts.locked:not(.rev) .opt:not(.picked){opacity:.45}.ttmp .rev .opt.right{opacity:1}
+.ttmp .opt.right{outline:4px solid #fff;animation:ttpulse .6s 2}.ttmp .opt.wrongp{opacity:.35;text-decoration:line-through}.ttmp .rev .opt:not(.right):not(.wrongp){opacity:.35}
+.ttmp .timer{height:10px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.ttmp .timer i{display:block;height:100%;background:var(--tt-accent,#ffcf33);border-radius:9px}
+.ttmp .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;opacity:.85}
+.ttmp .board{display:grid;gap:8px}
+.ttmp .row{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.08);animation:ttup .4s backwards}
+.ttmp .row.me{background:rgba(255,207,51,.22)}
+.ttmp .row .gain{font-size:13px;color:#7dffb0;margin-left:6px}
+.ttmp .row b{font-variant-numeric:tabular-nums}
+.ttmp .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:200px}
+.ttmp .podium div{flex:1;max-width:160px;text-align:center;border-radius:14px 14px 0 0;padding:10px 6px;background:rgba(255,255,255,.14);animation:ttgrow .8s backwards;transform-origin:bottom;overflow-wrap:anywhere}
+.ttmp .podium .p1{background:var(--tt-accent,#ffcf33);color:#1b1440;height:180px}.ttmp .podium .p2{height:130px;animation-delay:.3s}.ttmp .podium .p3{height:95px;animation-delay:.6s}
+.ttmp #tt-vids{display:flex;gap:8px;overflow-x:auto;padding:0 16px}.ttmp #tt-vids:empty{display:none}.ttmp .vt{position:relative;flex:none;width:136px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#000}.ttmp .vt video{width:100%;height:100%;object-fit:cover}.ttmp .vt span{position:absolute;left:6px;bottom:4px;font-size:13px;background:rgba(0,0,0,.55);padding:0 6px;border-radius:6px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ttmp .vt.bad{outline:2px solid #e84a5f}#tt-vb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 16px}#tt-vb:empty{display:none}.ttmp #tt-vb button{min-height:38px;padding:4px 12px;font-size:14px}@media(max-width:500px){.ttmp .vt{width:104px}}
+.ttmp .av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;vertical-align:middle;flex:none;color:#fff;font-weight:800}.ttmp .av svg{width:100%;height:100%;display:block}
+.ttmp .chip{display:inline-flex;align-items:center;gap:6px}.ttmp .who{display:flex;align-items:center;gap:8px}
+.ttmp .avp{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.ttmp .avp legend{font-weight:600;margin-bottom:6px;padding:0}.ttmp .avp label{display:block;cursor:pointer}.ttmp .avp input{position:absolute;opacity:0;width:1px;height:1px}.ttmp .avp .av{border:3px solid transparent}.ttmp .avp input:checked+.av{border-color:var(--tt-accent,#ffcf33)}.ttmp .avp input:focus-visible+.av{outline:3px solid #fff}
+.ttmp .pu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.ttmp .pu:empty{display:none}
+.ttmp .opt.gone{visibility:hidden}
+.ttmp .whoans{gap:10px}.ttmp .wa{display:grid;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}.ttmp .wa.ok{background:rgba(47,191,113,.25)}
+.ttmp .hostbar{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.ttmp .err{background:#e84a5f;color:#fff;padding:12px 16px;border-radius:14px}
+.ttmp .big{font-size:clamp(20px,5vw,28px);font-weight:800;text-align:center}
+.ttmp .center{text-align:center}
+.ttmp .spin{width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--tt-accent,#ffcf33);animation:ttspin 1s linear infinite;margin:24px auto}
+@keyframes ttspin{to{transform:rotate(360deg)}}
+@keyframes ttup{from{opacity:0;transform:translateY(14px)}}
+@keyframes ttpop{from{opacity:0;transform:scale(.6)}}
+@keyframes ttpulse{50%{transform:scale(1.04)}}
+@keyframes ttgrow{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.ttmp *{animation:none!important;transition:none!important}}`;
+
+  function mount() {
+    if (ui) return;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    ui = document.createElement('div'); ui.className = 'ttmp'; ui.setAttribute('role', 'dialog'); ui.setAttribute('aria-label', 'TriviaTime live game');
+    ui.innerHTML = `<div class="bar"><b>TriviaTime Live</b><span class="sp"></span><span id="tt-who" class="muted"></span><button class="ghost" id="tt-mute" aria-label="Sound on or off"></button><button class="ghost" id="tt-home">Home</button></div><div id="tt-vids"></div><div id="tt-vb"></div><main id="tt-main" aria-live="polite"></main><div id="tt-hb"></div>`;
+    document.body.appendChild(ui);
+    $('#tt-home', ui).onclick = goHome;
+    const mb = $('#tt-mute', ui), sm = () => mb.textContent = store.get('mute') ? 'Sound off' : 'Sound on';
+    sm(); mb.onclick = () => { store.set('mute', !store.get('mute')); sm(); };
+    ui.addEventListener('click', onClick);
+    ui.addEventListener('submit', onSubmit);
+  }
+  async function goHome() {
+    if (mode === 'host' && H && H.ph !== 'lobby' && H.ph !== 'final' && !ui.dataset.sure) {
+      ui.dataset.sure = 1; showErr('Press Home again to end the game for everyone.'); setTimeout(() => delete ui.dataset.sure, 4000); return;
+    }
+    delete ui.dataset.sure;
+    if (mode === 'host' && H) { H.ph = 'ended'; broadcast(); store.del('host'); await new Promise(r => setTimeout(r, 400)); }
+    await leaveRoom();
+    ui.remove(); ui = null; document.querySelectorAll('style').forEach(s => s.textContent === CSS && s.remove());
+    if (typeof TTMP.onClose === 'function') TTMP.onClose();
+  }
+  function showErr(msg) {
+    const m = ui && $('#tt-main', ui); if (!m) return;
+    m.querySelector('.err')?.remove();
+    const d = document.createElement('div'); d.className = 'err'; d.setAttribute('role', 'alert'); d.innerHTML = msg; m.prepend(d);
+    setTimeout(() => d.remove(), 7000);
+  }
+  function hostBar(s) {
+    const hb = $('#tt-hb', ui); if (!hb) return;
+    if (mode !== 'host' || !s || s.ph === 'lobby' || s.ph === 'ended') { hb.innerHTML = ''; return; }
+    const can = s.ph === 'q' || s.ph === 'rev';
+    const next = { q: 'Reveal now', rev: 'Next question', board: 'Start next round', tb: 'Reveal now', tbrev: 'Final results', final: '' }[s.ph] || '';
+    const html = `<div class="hostbar">${can ? `<button class="ghost" data-a="pause">${s.paused ? 'Resume' : 'Pause'}</button>` : ''}${next ? `<button data-a="adv">${next}</button>` : ''}${s.ph === 'final' ? `<button data-a="again">Play again</button>` : ''}</div>`;
+    if (hb.innerHTML !== html) hb.innerHTML = html;
+  }
+
+  function screen(name, arg) {
+    const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = '';
+    if (name === 'wait') { m.innerHTML = `<div class="spin"></div><p class="big">${arg}</p>`; return; }
+    if (name === 'menu') {
+      const saved = store.get('host'), resumable = saved && Date.now() - saved.at < 3 * 3600e3 && saved.H.ph !== 'ended' && saved.H.ph !== 'final';
+      const last = store.get('last');
+      m.innerHTML = `<h2>Play live with friends</h2><p class="muted">One person hosts and gets a 4-letter room code. Everyone else types it in and plays at the same time on their own phone.</p>
+<div class="two">
+<form class="card" data-f="join"><h3>Join a game</h3>
+<label>Room code<input name="code" class="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" required value="${esc(last && Date.now() - last.at < 3 * 3600e3 ? last.code : '')}"></label>
+<label>Your name<input name="name" maxlength="16" required value="${esc(me.n)}" autocomplete="nickname"></label>
+${avatars().length ? `<fieldset class="avp"><legend>Avatar</legend>${avatars().map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}</fieldset>` : ''}
+<button>Join</button></form>
+<form class="card" data-f="host"><h3>Host a game</h3>
+<label>Your name<input name="name" maxlength="16" value="${esc(me.n)}" autocomplete="nickname"></label>
+${avatars().length ? `<fieldset class="avp"><legend>Avatar</legend>${avatars().map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}</fieldset>` : ''}
+<label>Category<select name="cat"><option>Random</option>${customs().length ? `<optgroup label="Custom rounds">${customs().map((r, i) => `<option value="custom:${i}">${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (${r.qs.length} questions)</option>`).join('')}</optgroup><optgroup label="Categories">` : ''}${cats().map(c => `<option>${esc(c)}</option>`).join('')}${customs().length ? '</optgroup>' : ''}</select></label>
+<div class="two" style="gap:10px"><label>Difficulty<select name="diff"><option value="x">Mixed</option><option value="e">Easy</option><option value="m" selected>Medium</option><option value="h">Hard</option></select></label>
+<label>Rounds<select name="rounds">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+<label>Seconds per question<select name="secs">${[10, 15, 20, 30].map(n => `<option${n === 20 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+<label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="play" checked style="width:24px;min-height:24px"> I'm playing too</label>
+<label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="speed"${store.get('speed') ? ' checked' : ''} style="width:24px;min-height:24px"> Speed bonus (faster correct answers score up to 50% more)</label>
+${window.TT_FIREBASE ? `<label>Season name, to track wins all month (optional)<input name="season" maxlength="30" value="${esc(store.get('season') || '')}" placeholder="e.g. Friday night crew"></label>` : ''}
+<label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="pu"${store.get('pu') ? ' checked' : ''} style="width:24px;min-height:24px"> Power-ups (everyone gets one 50/50 and one Double points per game)</label>
+<button>Create room</button>
+${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room ${esc(saved.H.code)}</button>` : ''}</form></div>`;
+      return;
+    }
+  }
+
+  function onSubmit(e) {
+    e.preventDefault();
+    const f = e.target, d = Object.fromEntries(new FormData(f));
+    if (f.dataset.f === 'tb') {
+      const g = Number(d.g);
+      if (!Number.isFinite(g) || !view || view.ph !== 'tb' || (me.a && me.a.k === 'tb')) return;
+      me.a = { k: 'tb', c: g }; sfx('pick');
+      if (mode === 'host') { if (hostRecord(myId, 'tb', g)) broadcast(); } else presence({ a: { k: 'tb', c: g } });
+      render(view.raw, view.recv);
+      return;
+    }
+    if (d.av != null) { me.v = String(d.av); lsPut('tt_avatar', me.v); } else me.v = myAv();
+    if (d.name) lsPut('tt_name', String(d.name).trim().slice(0, 16));
+    if (f.dataset.f === 'join') join(String(d.code), String(d.name).trim().slice(0, 16) || 'Player');
+    if (f.dataset.f === 'host') {
+      me.n = String(d.name || '').trim().slice(0, 16) || 'Host'; store.set('name', me.n);
+      store.set('speed', !!d.speed);
+      store.set('pu', !!d.pu); if (d.season != null) store.set('season', String(d.season).trim().slice(0, 30));
+      const cat = String(d.cat), cr = cat.startsWith('custom:') ? customs()[+cat.slice(7)] : null;
+      host({ cat, catName: cr ? String(cr.name || 'Custom round').slice(0, 30) : cat, diff: String(d.diff), rounds: +d.rounds || 3, secs: +d.secs || 20, speed: !!d.speed, pu: !!d.pu, season: String(d.season || '').trim().slice(0, 30) }, !!d.play);
+    }
+  }
+  function onClick(e) {
+    const b = e.target.closest('button'); if (!b || !ui || !ui.contains(b)) return;
+    // unlock audio on first gesture
+    if (!actx && !store.get('mute') && typeof window.TT_SFX !== 'function') { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { } }
+    const a = b.dataset.a;
+    if (a === 'resume') { const s = store.get('host'); if (s) resumeHost(s); }
+    else if (a === 'start') { if (H && Object.values(H.pl).filter(p => p.on).length) hostStartRound(); else showErr('Wait for at least one player to join.'); }
+    else if (a === 'adv') hostAdvance();
+    else if (a === 'pu') { if (H && H.ph === 'lobby') { H.cfg = { ...H.cfg, pu: !H.cfg.pu }; store.set('pu', H.cfg.pu); broadcast(); } }
+    else if (a === 'pf' || a === 'pd') usePower(a === 'pf' ? 'f' : 'd');
+    else if (a === 'von') videoStart();
+    else if (a === 'voff') videoStop();
+    else if (a === 'vmic') { VID.mic = !VID.mic; VID.stream?.getAudioTracks().forEach(t => t.enabled = VID.mic); videoBar(); }
+    else if (a === 'vcam') { VID.cam = !VID.cam; VID.stream?.getVideoTracks().forEach(t => t.enabled = VID.cam); videoBar(); }
+    else if (a === 'speed') { if (H && H.ph === 'lobby') { H.cfg = { ...H.cfg, speed: !H.cfg.speed }; store.set('speed', H.cfg.speed); broadcast(); } }
+    else if (a === 'pause') hostPause();
+    else if (a === 'again') { if (H) { const cfg = H.cfg; for (const id in H.pl) { H.pl[id].sc = 0; H.pl[id].last = null; } H.rd = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; for (const id in H.pl) H.pl[id].used = ''; H.cfg = cfg; broadcast(); } }
+    else if (a === 'menu') { leaveRoom().then(() => screen('menu')); }
+    else if (b.dataset.c != null) pick(+b.dataset.c);
+  }
+  function pick(c) {
+    if (!view || view.ph !== 'q' || view.paused || me.a) return;
+    const k = view.rd + '.' + view.qi;
+    me.a = { k, c }; sfx('pick');
+    if (mode === 'host') { if (H.playing && hostRecord(myId, k, c)) broadcast(); }
+    else presence({ a: { k, c } });
+    $$('.opt').forEach(o => o.classList.toggle('picked', +o.dataset.c === c));
+    $('.opts', ui)?.classList.add('locked');
+    const st = $('#tt-st', ui); if (st) st.textContent = 'Answer locked in. Waiting for the others…';
+  }
+  const $$ = s => [...ui.querySelectorAll(s)];
+
+  function board(pl, withGain) {
+    return `<div class="board">${pl.map((p, i) => `<div class="row${p.id === myId ? ' me' : ''}" style="animation-delay:${i * .06}s"><b>${i + 1}</b><span class="who">${avatarHTML(p.v, p.n, 30)} ${esc(p.n)}${p.on ? '' : ' <span class="muted">(away)</span>'}${p.id === myId ? ' <span class="muted">(you)</span>' : ''}</span><b>${p.sc.toLocaleString()}${withGain && p.pt ? `<span class="gain">+${p.pt}</span>` : ''}</b></div>`).join('')}</div>`;
+  }
+
+  /* render: the only function that draws a game state (host and players alike) */
+  function render(s, recv) {
+    if (!ui) return;
+    s = { ...s, raw: s, recv: recv || Date.now() }; view = s;
+    const m = $('#tt-main', ui), key = s.ph + s.rd + '.' + s.qi;
+    const newPhase = key !== lastPhaseKey; lastPhaseKey = key;
+    const meP = s.pl?.find(p => p.id === myId);
+    $('#tt-who', ui).textContent = (mode === 'host' ? 'Hosting · ' : '') + 'Room ' + s.code;
+    hostBar(s);
+    if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); }
+    const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
+
+    if (s.ph === 'lobby') {
+      const others = (s.pl || []);
+      m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
+<p class="center">${mode === 'host' ? 'Tell your friends to open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
+<div class="card"><h3>Players (${others.length})</h3><div class="chips">${others.map(p => `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}</span>`).join('') || '<span class="muted">Nobody yet…</span>'}</div></div>
+<p class="center muted">${esc(s.cfg.catName || s.cfg.cat)} · ${String(s.cfg.cat).startsWith('custom:') ? 'Custom' : DIFF[s.cfg.diff]} · ${s.cfg.rounds} round${s.cfg.rounds > 1 ? 's' : ''} of ${s.n} questions · ${s.cfg.secs}s each · Speed bonus ${s.cfg.speed ? 'on' : 'off'} · Power-ups ${s.cfg.pu ? 'on' : 'off'}</p>
+${mode === 'host' ? `<div class="two" style="gap:10px"><button class="ghost" data-a="speed">Turn speed bonus ${s.cfg.speed ? 'off' : 'on'}</button><button class="ghost" data-a="pu">Turn power-ups ${s.cfg.pu ? 'off' : 'on'}</button></div><button data-a="start" style="min-height:60px;font-size:20px">Start game</button>` : ''}`;
+      if (newPhase) sfx('join');
+      return;
+    }
+    if (s.ph === 'q' || s.ph === 'rev') {
+      const rev = s.ph === 'rev', myC = me.a && me.a.k === s.rd + '.' + s.qi ? me.a.c : null;
+      const answered = (s.pl || []).filter(p => p.an).length, total = (s.pl || []).filter(p => p.on).length;
+      if (newPhase || !m.querySelector('.opts')) {
+        m.innerHTML = `${sub}<div class="timer"><i id="tt-bar"></i></div><div class="q">${esc(s.q.t)}</div>
+<div class="opts${rev ? ' rev' : ''}${myC != null ? ' locked' : ''}">${s.q.o.map((o, i) => `<button class="opt" data-c="${i}">${esc(o)}</button>`).join('')}</div>
+<div id="tt-pu" class="pu"></div><p id="tt-st" class="center"></p><div id="tt-x"></div>`;
+      }
+      const playingMe = mode !== 'host' || H?.playing, pw = meP?.pw || {};
+      const puBox = $('#tt-pu', m);
+      if (s.cfg.pu && playingMe && !rev) {
+        const used = meP?.u || '', locked = myC != null || s.paused;
+        const h = `<button class="ghost" data-a="pf"${used.includes('f') || locked ? ' disabled' : ''}>50/50${used.includes('f') ? ' (used)' : ''}</button><button class="ghost" data-a="pd"${used.includes('d') || locked ? ' disabled' : ''}>Double points${pw.d ? ' (on!)' : used.includes('d') ? ' (used)' : ''}</button>`;
+        if (puBox.innerHTML !== h) puBox.innerHTML = h;
+      } else puBox.innerHTML = rev || !pw.d ? '' : '<p class="center">Double points is on for this question</p>';
+      const opts = $('.opts', m);
+      opts.classList.toggle('rev', rev);
+      $$('.opt').forEach(o => { const i = +o.dataset.c; o.classList.toggle('picked', i === myC); o.classList.toggle('right', rev && i === s.q.k); o.classList.toggle('wrongp', rev && i === myC && i !== s.q.k); o.classList.toggle('gone', !rev && !!pw.ff?.includes(i)); o.disabled = (!rev && !!pw.ff?.includes(i)) || rev || myC != null || s.paused || (mode === 'host' && !H?.playing); });
+      const st = $('#tt-st', m), x = $('#tt-x', m);
+      if (rev) {
+        const r = meP && (mode !== 'host' || H?.playing) ? (meP.ok ? `Correct! +${meP.pt}` : myC == null ? 'Too slow!' : 'Not quite.') : '';
+        st.innerHTML = `<span class="big">${esc(r)}</span>`;
+        if (newPhase) sfx(meP?.ok ? 'right' : myC == null && !(mode === 'host' && !H?.playing) ? 'wrong' : meP ? 'wrong' : 'reveal');
+        const by = s.q.o.map((o, i) => ({ o, i, who: s.pl.filter(p => p.c === i && p.an) }));
+        const none = s.pl.filter(p => p.on && !p.an);
+        const last = s.qi >= s.n - 1;
+        x.innerHTML = `<div class="card whoans"><h3>Who answered what</h3>${by.map(r => `<div class="wa${r.i === s.q.k ? ' ok' : ''}"><b>${r.i === s.q.k ? '✓ ' : ''}${esc(r.o)}</b><div class="chips">${r.who.map(p => `<span class="chip">${avatarHTML(p.v, p.n, 22)} ${esc(p.n)}${p.pw?.d ? ' ×2' : ''}</span>`).join('') || '<span class="muted">nobody</span>'}</div></div>`).join('')}${none.length ? `<div class="wa"><b>No answer</b><div class="chips">${none.map(p => `<span class="chip">${avatarHTML(p.v, p.n, 22)} ${esc(p.n)}</span>`).join('')}</div></div>` : ''}</div>
+<p class="center muted" id="tt-next"></p>${board(s.pl, true)}`;
+        nextCountdown(s, last ? (s.rd >= s.cfg.rounds ? 'Final results' : 'Leaderboard') : 'Next question');
+        setBar(0, s);
+      } else {
+        st.textContent = s.paused ? 'Paused by the host' : myC != null ? 'Answer locked in. Waiting for the others…' : mode === 'host' && !H?.playing ? '' : 'Pick an answer!';
+        x.innerHTML = `<div class="chips" style="justify-content:center">${(s.pl || []).filter(p => p.on).map(p => `<span class="chip${p.an ? ' done' : ''}">${avatarHTML(p.v, p.n, 22)} ${esc(p.n)}</span>`).join('')}</div><p class="center muted">${answered} of ${total} answered</p>`;
+        startCountdown(s);
+      }
+      return;
+    }
+    if (s.ph === 'tb' || s.ph === 'tbrev') {
+      const tb = { ids: [], gd: [], g: {}, w: [], ...s.tb }, nm = id => s.pl.find(p => p.id === id)?.n || 'Player', inIt = tb.ids.includes(myId) && (mode !== 'host' || H?.playing);
+      const names = tb.ids.map(nm).map(esc).join(' vs ');
+      if (s.ph === 'tb') {
+        const mine = me.a && me.a.k === 'tb';
+        if (newPhase || !m.querySelector('#tt-tb')) {
+          m.innerHTML = `<h2 class="center">Tie breaker!</h2><p class="center">${names}</p><div class="timer"><i id="tt-bar"></i></div>
+<div class="q">${esc(tb.t)}</div><p class="center muted">Closest number wins. Going over is fine.</p>
+<div id="tt-tb"></div><p id="tt-st" class="center"></p>`;
+          if (newPhase) { sfx('board'); me.a = null; }
+        }
+        const box = $('#tt-tb', m);
+        if (inIt && !(me.a && me.a.k === 'tb') && !box.querySelector('form')) box.innerHTML = `<form class="card" data-f="tb"><label>Your guess<input name="g" type="number" inputmode="decimal" step="any" required autocomplete="off"></label><button>Lock in my guess</button></form>`;
+        if (me.a && me.a.k === 'tb') box.innerHTML = `<p class="big">You guessed ${esc(Number(me.a.c).toLocaleString())}</p>`;
+        $('#tt-st', m).textContent = (inIt ? '' : 'Only the tied players guess. ') + `${tb.gd.length} of ${tb.ids.length} guessed`;
+        startCountdown(s);
+      } else {
+        const rows = tb.ids.map(id => ({ id, g: tb.g?.[id] })).sort((a, b) => (a.g == null) - (b.g == null) || Math.abs(a.g - tb.k) - Math.abs(b.g - tb.k));
+        m.innerHTML = `<h2 class="center">${tb.w.length === 1 ? esc(nm(tb.w[0])) + ' wins the tie breaker!' : tb.w.length ? 'Still tied! Shared win.' : 'Nobody guessed!'}</h2>
+<div class="q center">${esc(tb.t)}</div><div class="code" style="font-size:clamp(44px,14vw,80px)">${esc(Number(tb.k).toLocaleString())}</div>
+<div class="board">${rows.map((r, i) => `<div class="row${r.id === myId ? ' me' : ''}" style="animation-delay:${i * .15}s"><b>${tb.w.includes(r.id) ? '★' : ''}</b><span>${esc(nm(r.id))}</span><b>${r.g == null ? 'no guess' : esc(Number(r.g).toLocaleString()) + ` <span class="muted">(off by ${esc(Math.abs(r.g - tb.k).toLocaleString())})</span>`}</b></div>`).join('')}</div>`;
+        if (newPhase) sfx(tb.w.includes(myId) ? 'win' : 'reveal');
+      }
+      return;
+    }
+    if (s.ph === 'board' || s.ph === 'final') {
+      if (!newPhase && m.querySelector('.board')) { /* refresh names/online only */ }
+      const fin = s.ph === 'final', top = s.pl.slice(0, 3);
+      m.innerHTML = fin
+        ? `<h2 class="center">${top[0] ? esc(top[0].n) + ' wins!' : 'Game over'}</h2>${s.tb?.w?.length === 1 ? '<p class="center muted">Won on the tie breaker</p>' : s.tb?.w?.length > 1 ? '<p class="center muted">Shared win after a tied tie breaker</p>' : ''}
+<div class="podium">${[top[1], top[0], top[2]].map((p, i) => p ? `<div class="p${[2, 1, 3][i]}"><b>${[2, 1, 3][i]}</b><br>${esc(p.n)}<br>${p.sc.toLocaleString()}</div>` : '<div style="visibility:hidden"></div>').join('')}</div>${board(s.pl)}
+<div id="tt-season"></div>${mode === 'host' ? '' : '<p class="center muted">Thanks for playing! The host can start another game in this room.</p>'}`
+        : `<h2>Round ${s.rd} leaderboard</h2><p class="muted">${s.cfg.rounds - s.rd} round${s.cfg.rounds - s.rd === 1 ? '' : 's'} to go.</p>${board(s.pl)}${mode === 'host' ? '' : '<p class="center muted">Waiting for the host to start the next round…</p>'}`;
+      if (newPhase) sfx(fin ? 'win' : 'board');
+      if (fin && s.cfg.season) setTimeout(() => fbSeasonShow(s.cfg.season), 1500);
+      return;
+    }
+    if (s.ph === 'ended' || s.ph === 'gone') {
+      m.innerHTML = `<p class="big">${s.ph === 'ended' ? 'The host ended the game.' : 'The host has left. Waiting for them to come back…'}</p>${s.pl ? board(s.pl) : ''}<button class="ghost" data-a="menu">Back to Play with friends</button>`;
+      if (s.ph === 'ended') { offPeers?.(); room?.leave().catch(() => { }); room = null; mode = null; }
+    }
+  }
+  function usePower(f) {
+    if (!view || view.ph !== 'q' || view.paused || !view.cfg.pu) return;
+    const k = view.rd + '.' + view.qi;
+    if (me.a && me.a.k === k) return;
+    me.pu = me.pu && me.pu.k === k ? { ...me.pu, [f]: 1 } : { k, [f]: 1 };
+    sfx('pick');
+    if (mode === 'host') { if (H.playing && hostPowerUp(myId, k, f)) broadcast(); }
+    else presence({ pu: me.pu });
+  }
+  let nxT = null;
+  function nextCountdown(s, label) {
+    clearInterval(nxT);
+    const end = (s.recv || Date.now()) + REVEAL_MS;
+    const draw = () => { const el = ui && $('#tt-next', ui); if (!el || !view || view.ph !== 'rev') return clearInterval(nxT); const n = Math.ceil((end - Date.now()) / 1000); el.textContent = view.paused ? 'Paused by the host' : n > 0 ? `${label} in ${n}…` : ''; };
+    draw(); nxT = setInterval(draw, 250);
+  }
+  let cdT = null;
+  function startCountdown(s) {
+    const end = (s.recv || Date.now()) + s.left, total = s.tot || s.cfg.secs * 1000;
+    cancelAnimationFrame(cdT);
+    const step = () => {
+      if (!ui || !view || (view.ph !== 'q' && view.ph !== 'tb')) return;
+      const left = view.paused ? view.left : Math.max(0, end - Date.now());
+      setBar(left / total, view);
+      if (!view.paused && left > 0) cdT = requestAnimationFrame(step);
+    };
+    step();
+  }
+  function setBar(f, s) { const b = $('#tt-bar', ui); if (b) { b.style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; b.style.background = f < .25 && s.ph === 'q' ? '#e84a5f' : ''; } }
+
+  window.TTMP = {
+    version: VER,
+    onClose: null,
+    open() { mount(); screen('menu'); getRoomNs(); },
+    get active() { return !!ui; }
+  };
+  if (location.hash === '#mock' || location.hash === '#live') addEventListener('DOMContentLoaded', () => window.TTMP_AUTOOPEN !== false && TTMP.open());
+})();

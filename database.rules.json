@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z]{4}$/)",
+        "host": {
+          ".write": "$code.matches(/^[A-Z]{4}$/)",
+          ".validate": "newData.hasChildren(['s', 'at'])"
+        },
+        "players": {
+          "$pid": {
+            ".write": "$code.matches(/^[A-Z]{4}$/) && $pid.matches(/^[a-z0-9]{6,24}$/)",
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 16"
+          }
+        },
+        "cams": {
+          "$pid": {
+            ".write": "$code.matches(/^[A-Z]{4}$/) && $pid.matches(/^[a-z0-9]{6,24}$/)",
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 16"
+          }
+        },
+        "sig": {
+          "$to": {
+            "$msg": {
+              ".write": "$code.matches(/^[A-Z]{4}$/) && $to.matches(/^[a-z0-9]{6,24}$/)",
+              ".validate": "newData.child('f').isString() && newData.child('t').isString() && newData.child('d').isString() && newData.child('d').val().length < 20000"
+            }
+          }
+        }
+      }
+    },
+    "seasons": {
+      "$group": {
+        "$month": {
+          ".read": "$group.matches(/^[a-z0-9-]{1,30}$/)",
+          "$player": {
+            ".write": "$group.matches(/^[a-z0-9-]{1,30}$/) && $month.matches(/^[0-9]{4}-[0-9]{2}$/)",
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('pts').isNumber() && newData.child('g').isNumber() && newData.child('w').isNumber()"
+          }
+        }
+      }
+    }
+  }
+}
