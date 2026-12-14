@@ -4515,5 +4515,7411 @@ window.TT_Q_EXTRA = {
     "A lightbow"
    ]
   ]
+ },
+ "Harry Potter": {
+  "e": [
+   [
+    "What house is Harry sorted into?",
+    "Gryffindor",
+    "Slytherin",
+    "Hufflepuff",
+    "Ravenclaw"
+   ],
+   [
+    "What is the name of Harry's red-haired best friend?",
+    "Ron Weasley",
+    "Neville Longbottom",
+    "Draco Malfoy",
+    "Seamus Finnigan"
+   ],
+   [
+    "Who is the brightest witch in Harry's year?",
+    "Hermione Granger",
+    "Luna Lovegood",
+    "Ginny Weasley",
+    "Cho Chang"
+   ],
+   [
+    "What shape is Harry's scar?",
+    "A lightning bolt",
+    "A star",
+    "A crescent moon",
+    "A cross"
+   ],
+   [
+    "Who is headmaster of Hogwarts for most of the series?",
+    "Albus Dumbledore",
+    "Severus Snape",
+    "Minerva McGonagall",
+    "Cornelius Fudge"
+   ],
+   [
+    "What sport do wizards play on broomsticks?",
+    "Quidditch",
+    "Gobstones",
+    "Wizard chess",
+    "Exploding Snap"
+   ],
+   [
+    "Which Hogwarts class teaches students to look after magical animals?",
+    "Care of Magical Creatures",
+    "Herbology",
+    "Divination",
+    "Charms"
+   ],
+   [
+    "Which dark wizard killed Harry's parents?",
+    "Lord Voldemort",
+    "Grindelwald",
+    "Lucius Malfoy",
+    "Bellatrix Lestrange"
+   ],
+   [
+    "Which platform does the Hogwarts Express leave from?",
+    "9¾",
+    "7½",
+    "10¼",
+    "11"
+   ],
+   [
+    "What does Harry wear to become invisible?",
+    "An Invisibility Cloak",
+    "The Sorting Hat",
+    "A Time-Turner",
+    "A Pensieve"
+   ],
+   [
+    "Who is the half-giant gamekeeper?",
+    "Hagrid",
+    "Filch",
+    "Dobby",
+    "Lupin"
+   ],
+   [
+    "What is a non-magic person called?",
+    "Muggle",
+    "Squib",
+    "Auror",
+    "No-Maj"
+   ],
+   [
+    "Which house-elf is freed with a sock?",
+    "Dobby",
+    "Kreacher",
+    "Winky",
+    "Hokey"
+   ],
+   [
+    "What is the name of Ron's pet rat?",
+    "Scabbers",
+    "Crookshanks",
+    "Trevor",
+    "Fang"
+   ],
+   [
+    "What is the name of Hermione's cat?",
+    "Crookshanks",
+    "Mrs. Norris",
+    "Scabbers",
+    "Hedwig"
+   ],
+   [
+    "Which family does Harry live with on Privet Drive?",
+    "The Dursleys",
+    "The Weasleys",
+    "The Potters",
+    "The Malfoys"
+   ],
+   [
+    "What is the name of Harry's spoiled cousin?",
+    "Dudley",
+    "Draco",
+    "Vernon",
+    "Piers"
+   ],
+   [
+    "Which house is Draco Malfoy in?",
+    "Slytherin",
+    "Gryffindor",
+    "Ravenclaw",
+    "Hufflepuff"
+   ],
+   [
+    "What position does Harry play in Quidditch?",
+    "Seeker",
+    "Keeper",
+    "Beater",
+    "Chaser"
+   ],
+   [
+    "What is the tiny golden ball in Quidditch called?",
+    "The Golden Snitch",
+    "The Quaffle",
+    "The Bludger",
+    "The Golden Egg"
+   ],
+   [
+    "What is the name of the wizard bank?",
+    "Gringotts",
+    "Ollivanders",
+    "Honeydukes",
+    "Flourish and Blotts"
+   ],
+   [
+    "What creatures run Gringotts?",
+    "Goblins",
+    "House-elves",
+    "Centaurs",
+    "Giants"
+   ],
+   [
+    "Which hidden London street do wizards shop on?",
+    "Diagon Alley",
+    "Knockturn Alley",
+    "Hogsmeade",
+    "Godric's Hollow"
+   ],
+   [
+    "What does the Sorting Hat do?",
+    "Sorts students into houses",
+    "Grants wishes",
+    "Grades exams",
+    "Makes you invisible"
+   ],
+   [
+    "Which spell makes things float?",
+    "Wingardium Leviosa",
+    "Expelliarmus",
+    "Lumos",
+    "Alohomora"
+   ],
+   [
+    "Which spell lights up the tip of a wand?",
+    "Lumos",
+    "Nox",
+    "Accio",
+    "Reducto"
+   ],
+   [
+    "Which spell knocks the wand out of an opponent's hand?",
+    "Expelliarmus",
+    "Stupefy",
+    "Crucio",
+    "Obliviate"
+   ],
+   [
+    "What is the wizard village near Hogwarts called?",
+    "Hogsmeade",
+    "Diagon Alley",
+    "Little Whinging",
+    "Godric's Hollow"
+   ],
+   [
+    "What is Ron's little sister's name?",
+    "Ginny",
+    "Luna",
+    "Fleur",
+    "Lavender"
+   ],
+   [
+    "Which Weasley brothers are twins?",
+    "Fred and George",
+    "Bill and Charlie",
+    "Percy and Ron",
+    "Charlie and Percy"
+   ],
+   [
+    "What are the hooded guards of Azkaban called?",
+    "Dementors",
+    "Inferi",
+    "Boggarts",
+    "Thestrals"
+   ],
+   [
+    "What is the wizard prison called?",
+    "Azkaban",
+    "Nurmengard",
+    "Gringotts",
+    "The Ministry"
+   ],
+   [
+    "What color is the Hogwarts Express?",
+    "Red",
+    "Blue",
+    "Green",
+    "Black"
+   ],
+   [
+    "How do first-years cross to Hogwarts castle?",
+    "By boat across the lake",
+    "By broomstick",
+    "By carriage",
+    "By Floo powder"
+   ],
+   [
+    "Which teacher can turn into a cat?",
+    "Professor McGonagall",
+    "Professor Sprout",
+    "Professor Trelawney",
+    "Madam Hooch"
+   ],
+   [
+    "What is the main wizarding newspaper called?",
+    "The Daily Prophet",
+    "The Quibbler",
+    "Witch Weekly",
+    "The Wizarding Times"
+   ],
+   [
+    "Which sweet comes with a collectible wizard card?",
+    "Chocolate Frogs",
+    "Bertie Bott's Beans",
+    "Fizzing Whizbees",
+    "Pumpkin Pasties"
+   ],
+   [
+    "Which candy comes in every flavor, even earwax?",
+    "Bertie Bott's Every Flavour Beans",
+    "Chocolate Frogs",
+    "Drooble's Gum",
+    "Acid Pops"
+   ],
+   [
+    "How many books are in the main Harry Potter series?",
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   [
+    "How many Harry Potter films were made from the books?",
+    "8",
+    "7",
+    "6",
+    "9"
+   ],
+   [
+    "Who plays Harry in the films?",
+    "Daniel Radcliffe",
+    "Rupert Grint",
+    "Tom Felton",
+    "Eddie Redmayne"
+   ],
+   [
+    "Who plays Hermione in the films?",
+    "Emma Watson",
+    "Emma Stone",
+    "Bonnie Wright",
+    "Evanna Lynch"
+   ],
+   [
+    "Who plays Ron in the films?",
+    "Rupert Grint",
+    "Daniel Radcliffe",
+    "Matthew Lewis",
+    "Tom Felton"
+   ],
+   [
+    "What does the spell 'Accio' do?",
+    "Summons an object",
+    "Unlocks doors",
+    "Stuns someone",
+    "Makes light"
+   ],
+   [
+    "Which spell unlocks doors?",
+    "Alohomora",
+    "Accio",
+    "Lumos",
+    "Reparo"
+   ],
+   [
+    "What is the Weasleys' house called?",
+    "The Burrow",
+    "Shell Cottage",
+    "Grimmauld Place",
+    "The Leaky Cauldron"
+   ],
+   [
+    "What is the wizard pub in London called?",
+    "The Leaky Cauldron",
+    "The Three Broomsticks",
+    "The Hog's Head",
+    "The Burrow"
+   ],
+   [
+    "What kind of animal is Hedwig?",
+    "A snowy owl",
+    "A barn owl",
+    "A raven",
+    "A hawk"
+   ],
+   [
+    "Which creature is half eagle, half horse?",
+    "Hippogriff",
+    "Thestral",
+    "Centaur",
+    "Griffin"
+   ],
+   [
+    "What is the name of Hagrid's three-headed dog?",
+    "Fluffy",
+    "Fang",
+    "Norbert",
+    "Buckbeak"
+   ]
+  ],
+  "m": [
+   [
+    "What position does Ron play in Quidditch?",
+    "Keeper",
+    "Seeker",
+    "Beater",
+    "Chaser"
+   ],
+   [
+    "What is Harry's middle name?",
+    "James",
+    "Albus",
+    "Sirius",
+    "Arthur"
+   ],
+   [
+    "What is Hermione's middle name?",
+    "Jean",
+    "Jane",
+    "Ann",
+    "Rose"
+   ],
+   [
+    "Who is Harry's godfather?",
+    "Sirius Black",
+    "Remus Lupin",
+    "Peter Pettigrew",
+    "Arthur Weasley"
+   ],
+   [
+    "Which teacher is secretly a werewolf?",
+    "Remus Lupin",
+    "Severus Snape",
+    "Gilderoy Lockhart",
+    "Alastor Moody"
+   ],
+   [
+    "What animal can Sirius Black turn into?",
+    "A big black dog",
+    "A stag",
+    "A rat",
+    "A wolf"
+   ],
+   [
+    "What form does Harry's Patronus take?",
+    "A stag",
+    "A doe",
+    "An otter",
+    "A phoenix"
+   ],
+   [
+    "What form does Hermione's Patronus take?",
+    "An otter",
+    "A cat",
+    "An owl",
+    "A hare"
+   ],
+   [
+    "What is the name of Dumbledore's phoenix?",
+    "Fawkes",
+    "Buckbeak",
+    "Norbert",
+    "Hedwig"
+   ],
+   [
+    "What is the name of the Hippogriff Hagrid looks after?",
+    "Buckbeak",
+    "Fawkes",
+    "Norbert",
+    "Aragog"
+   ],
+   [
+    "What is the name of Hagrid's baby dragon?",
+    "Norbert",
+    "Fluffy",
+    "Fang",
+    "Aragog"
+   ],
+   [
+    "What is the name of Hagrid's giant spider friend?",
+    "Aragog",
+    "Mosag",
+    "Shelob",
+    "Nagini"
+   ],
+   [
+    "What is the name of Voldemort's snake?",
+    "Nagini",
+    "The Basilisk",
+    "Aragog",
+    "Kaa"
+   ],
+   [
+    "Which monster lives in the Chamber of Secrets?",
+    "A basilisk",
+    "A dragon",
+    "A troll",
+    "An acromantula"
+   ],
+   [
+    "What is Voldemort's real name?",
+    "Tom Marvolo Riddle",
+    "Tom Gaunt",
+    "Salazar Slytherin",
+    "Gellert Grindelwald"
+   ],
+   [
+    "Which magical object gives eternal life in book one?",
+    "The Philosopher's Stone",
+    "The Elder Wand",
+    "The Goblet of Fire",
+    "The Resurrection Stone"
+   ],
+   [
+    "Which Hogwarts founder's first name was Godric?",
+    "Gryffindor",
+    "Hufflepuff",
+    "Ravenclaw",
+    "Slytherin"
+   ],
+   [
+    "Which ghost haunts a girls' bathroom?",
+    "Moaning Myrtle",
+    "Nearly Headless Nick",
+    "The Grey Lady",
+    "Peeves"
+   ],
+   [
+    "What is Gryffindor's house ghost called?",
+    "Nearly Headless Nick",
+    "The Bloody Baron",
+    "The Fat Friar",
+    "The Grey Lady"
+   ],
+   [
+    "Who teaches Potions for most of the series?",
+    "Severus Snape",
+    "Horace Slughorn",
+    "Quirinus Quirrell",
+    "Filius Flitwick"
+   ],
+   [
+    "What is the name of Filch's cat?",
+    "Mrs. Norris",
+    "Crookshanks",
+    "Mrs. Figg",
+    "Tibbles"
+   ],
+   [
+    "Which contest takes place in Goblet of Fire?",
+    "The Triwizard Tournament",
+    "The Quidditch World Cup",
+    "The House Cup",
+    "The Dueling Club"
+   ],
+   [
+    "Which object chooses the Triwizard champions?",
+    "The Goblet of Fire",
+    "The Sorting Hat",
+    "The Mirror of Erised",
+    "The Pensieve"
+   ],
+   [
+    "Which mirror shows your deepest desire?",
+    "The Mirror of Erised",
+    "The Pensieve",
+    "The Vanishing Cabinet",
+    "The Foe-Glass"
+   ],
+   [
+    "What are objects holding pieces of Voldemort's soul called?",
+    "Horcruxes",
+    "Hallows",
+    "Portkeys",
+    "Inferi"
+   ],
+   [
+    "What are the three Deathly Hallows?",
+    "Elder Wand, Resurrection Stone, Invisibility Cloak",
+    "Sword, Cup, Locket",
+    "Wand, Ring, Diary",
+    "Stone, Diadem, Cup"
+   ],
+   [
+    "Which spell is the Killing Curse?",
+    "Avada Kedavra",
+    "Crucio",
+    "Imperio",
+    "Sectumsempra"
+   ],
+   [
+    "Which spell erases memories?",
+    "Obliviate",
+    "Legilimens",
+    "Expecto Patronum",
+    "Petrificus Totalus"
+   ],
+   [
+    "Which spell conjures a Patronus?",
+    "Expecto Patronum",
+    "Expelliarmus",
+    "Riddikulus",
+    "Protego"
+   ],
+   [
+    "Which spell defeats a Boggart?",
+    "Riddikulus",
+    "Lumos",
+    "Reducto",
+    "Diffindo"
+   ],
+   [
+    "Who is Minister for Magic in the early books?",
+    "Cornelius Fudge",
+    "Rufus Scrimgeour",
+    "Kingsley Shacklebolt",
+    "Pius Thicknesse"
+   ],
+   [
+    "Which pink-loving teacher takes over Hogwarts in book 5?",
+    "Dolores Umbridge",
+    "Sybill Trelawney",
+    "Pomona Sprout",
+    "Rita Skeeter"
+   ],
+   [
+    "What is the name of the gossip journalist?",
+    "Rita Skeeter",
+    "Luna Lovegood",
+    "Dolores Umbridge",
+    "Romilda Vane"
+   ],
+   [
+    "Which magazine does Luna's father run?",
+    "The Quibbler",
+    "The Daily Prophet",
+    "Witch Weekly",
+    "Which Broomstick"
+   ],
+   [
+    "Which secret student group does Harry teach in book 5?",
+    "Dumbledore's Army",
+    "The Order of the Phoenix",
+    "The Marauders",
+    "The Slug Club"
+   ],
+   [
+    "Which secret society did Dumbledore found to fight Voldemort?",
+    "The Order of the Phoenix",
+    "Dumbledore's Army",
+    "The Death Eaters",
+    "The Aurors"
+   ],
+   [
+    "What are Voldemort's followers called?",
+    "Death Eaters",
+    "Dementors",
+    "Snatchers",
+    "Inferi"
+   ],
+   [
+    "Who is the Half-Blood Prince?",
+    "Severus Snape",
+    "Tom Riddle",
+    "Harry Potter",
+    "Horace Slughorn"
+   ],
+   [
+    "Which character has a magical eye?",
+    "Mad-Eye Moody",
+    "Professor Quirrell",
+    "Professor Slughorn",
+    "Professor Binns"
+   ],
+   [
+    "Who kills Dumbledore?",
+    "Severus Snape",
+    "Draco Malfoy",
+    "Bellatrix Lestrange",
+    "Lord Voldemort"
+   ],
+   [
+    "Who kills Sirius Black?",
+    "Bellatrix Lestrange",
+    "Lucius Malfoy",
+    "Peter Pettigrew",
+    "Lord Voldemort"
+   ],
+   [
+    "Who betrayed Harry's parents to Voldemort?",
+    "Peter Pettigrew",
+    "Sirius Black",
+    "Severus Snape",
+    "Remus Lupin"
+   ],
+   [
+    "What is the 'liquid luck' potion called?",
+    "Felix Felicis",
+    "Polyjuice Potion",
+    "Amortentia",
+    "Veritaserum"
+   ],
+   [
+    "Which potion lets you look like someone else?",
+    "Polyjuice Potion",
+    "Felix Felicis",
+    "Veritaserum",
+    "Amortentia"
+   ],
+   [
+    "Which potion forces you to tell the truth?",
+    "Veritaserum",
+    "Amortentia",
+    "Polyjuice Potion",
+    "Felix Felicis"
+   ],
+   [
+    "Where is the Order of the Phoenix's headquarters?",
+    "12 Grimmauld Place",
+    "4 Privet Drive",
+    "The Burrow",
+    "Spinner's End"
+   ],
+   [
+    "What is the Dursleys' address?",
+    "4 Privet Drive",
+    "12 Grimmauld Place",
+    "7 Privet Drive",
+    "4 Magnolia Crescent"
+   ],
+   [
+    "Who does Harry marry?",
+    "Ginny Weasley",
+    "Cho Chang",
+    "Luna Lovegood",
+    "Hermione Granger"
+   ],
+   [
+    "Who does Hermione marry?",
+    "Ron Weasley",
+    "Harry Potter",
+    "Viktor Krum",
+    "Neville Longbottom"
+   ],
+   [
+    "Which Quidditch star takes Hermione to the Yule Ball?",
+    "Viktor Krum",
+    "Cedric Diggory",
+    "Oliver Wood",
+    "Cormac McLaggen"
+   ]
+  ],
+  "h": [
+   [
+    "What is the core of Harry's wand?",
+    "Phoenix feather",
+    "Dragon heartstring",
+    "Unicorn hair",
+    "Thestral hair"
+   ],
+   [
+    "What wood is Harry's wand made of?",
+    "Holly",
+    "Yew",
+    "Elder",
+    "Oak"
+   ],
+   [
+    "Whose wand has a twin core to Harry's?",
+    "Voldemort's",
+    "Dumbledore's",
+    "Snape's",
+    "Sirius's"
+   ],
+   [
+    "What form does Snape's Patronus take?",
+    "A doe",
+    "A stag",
+    "A wolf",
+    "A raven"
+   ],
+   [
+    "What was Lupin's Marauder nickname?",
+    "Moony",
+    "Padfoot",
+    "Wormtail",
+    "Prongs"
+   ],
+   [
+    "What was James Potter's Marauder nickname?",
+    "Prongs",
+    "Padfoot",
+    "Moony",
+    "Wormtail"
+   ],
+   [
+    "What was Sirius Black's Marauder nickname?",
+    "Padfoot",
+    "Prongs",
+    "Moony",
+    "Wormtail"
+   ],
+   [
+    "What was Peter Pettigrew's Marauder nickname?",
+    "Wormtail",
+    "Moony",
+    "Padfoot",
+    "Prongs"
+   ],
+   [
+    "What is Harry and Ginny's first son called?",
+    "James Sirius",
+    "Albus Severus",
+    "Lily Luna",
+    "Teddy Remus"
+   ],
+   [
+    "Which house is Albus Severus Potter sorted into?",
+    "Slytherin",
+    "Gryffindor",
+    "Ravenclaw",
+    "Hufflepuff"
+   ],
+   [
+    "What is Ron and Hermione's daughter called?",
+    "Rose",
+    "Lily",
+    "Victoire",
+    "Molly"
+   ],
+   [
+    "What was the name of Dumbledore's sister?",
+    "Ariana",
+    "Aberforth",
+    "Kendra",
+    "Bathilda"
+   ],
+   [
+    "What is the name of Dumbledore's brother?",
+    "Aberforth",
+    "Ariana",
+    "Gellert",
+    "Elphias"
+   ],
+   [
+    "Which pub does Aberforth run?",
+    "The Hog's Head",
+    "The Three Broomsticks",
+    "The Leaky Cauldron",
+    "Madam Puddifoot's"
+   ],
+   [
+    "Which house is Luna Lovegood in?",
+    "Ravenclaw",
+    "Hufflepuff",
+    "Gryffindor",
+    "Slytherin"
+   ],
+   [
+    "Which creatures can only be seen by people who have seen death?",
+    "Thestrals",
+    "Dementors",
+    "Hippogriffs",
+    "Nifflers"
+   ],
+   [
+    "Which creature loves anything shiny?",
+    "Niffler",
+    "Bowtruckle",
+    "Doxy",
+    "Pixie"
+   ],
+   [
+    "Which Horcrux does Harry destroy with a basilisk fang in book 2?",
+    "Tom Riddle's diary",
+    "Hufflepuff's cup",
+    "Slytherin's locket",
+    "Ravenclaw's diadem"
+   ],
+   [
+    "Who destroys Slytherin's locket?",
+    "Ron",
+    "Harry",
+    "Hermione",
+    "Neville"
+   ],
+   [
+    "Who destroys Hufflepuff's cup?",
+    "Hermione",
+    "Ron",
+    "Harry",
+    "Neville"
+   ],
+   [
+    "Who kills Nagini?",
+    "Neville Longbottom",
+    "Harry Potter",
+    "Ron Weasley",
+    "Molly Weasley"
+   ],
+   [
+    "Who kills Bellatrix Lestrange?",
+    "Molly Weasley",
+    "Neville Longbottom",
+    "Ginny Weasley",
+    "Hermione Granger"
+   ],
+   [
+    "How many Horcruxes did Voldemort make on purpose?",
+    "6",
+    "7",
+    "5",
+    "3"
+   ],
+   [
+    "What is the Weasley twins' joke shop called?",
+    "Weasleys' Wizard Wheezes",
+    "Zonko's",
+    "Gambol and Japes",
+    "Honeydukes"
+   ],
+   [
+    "Which Hogsmeade shop sells sweets?",
+    "Honeydukes",
+    "Zonko's",
+    "Scrivenshaft's",
+    "Dervish and Banges"
+   ],
+   [
+    "What is the first Gryffindor password in book 1?",
+    "Caput Draconis",
+    "Balderdash",
+    "Fortuna Major",
+    "Mimbulus mimbletonia"
+   ],
+   [
+    "Which Quidditch team does Ron support?",
+    "Chudley Cannons",
+    "Holyhead Harpies",
+    "Puddlemere United",
+    "Wimbourne Wasps"
+   ],
+   [
+    "Which team does Ginny play for after Hogwarts?",
+    "Holyhead Harpies",
+    "Chudley Cannons",
+    "Puddlemere United",
+    "Tutshill Tornados"
+   ],
+   [
+    "Who is the Triwizard champion from Beauxbatons?",
+    "Fleur Delacour",
+    "Gabrielle Delacour",
+    "Madame Maxime",
+    "Cho Chang"
+   ],
+   [
+    "Which Hogwarts champion dies in the Triwizard maze?",
+    "Cedric Diggory",
+    "Viktor Krum",
+    "Fleur Delacour",
+    "Oliver Wood"
+   ],
+   [
+    "Who does Fleur Delacour marry?",
+    "Bill Weasley",
+    "Charlie Weasley",
+    "Percy Weasley",
+    "Viktor Krum"
+   ],
+   [
+    "Which Weasley works with dragons in Romania?",
+    "Charlie",
+    "Bill",
+    "Percy",
+    "George"
+   ],
+   [
+    "Which Weasley twin dies in the Battle of Hogwarts?",
+    "Fred",
+    "George",
+    "Percy",
+    "Bill"
+   ],
+   [
+    "What is Neville's toad called?",
+    "Trevor",
+    "Scabbers",
+    "Fang",
+    "Errol"
+   ],
+   [
+    "What is the Weasleys' old family owl called?",
+    "Errol",
+    "Pigwidgeon",
+    "Hermes",
+    "Hedwig"
+   ],
+   [
+    "What is Ron's tiny owl called?",
+    "Pigwidgeon",
+    "Errol",
+    "Hermes",
+    "Fawkes"
+   ],
+   [
+    "Which dragon does Harry face in the first task?",
+    "Hungarian Horntail",
+    "Chinese Fireball",
+    "Swedish Short-Snout",
+    "Welsh Green"
+   ],
+   [
+    "What plant does Harry eat to breathe underwater?",
+    "Gillyweed",
+    "Mandrake leaf",
+    "Bubotuber",
+    "Puffapod"
+   ],
+   [
+    "Which plant's cry can be deadly?",
+    "Mandrake",
+    "Devil's Snare",
+    "Whomping Willow",
+    "Venomous Tentacula"
+   ],
+   [
+    "Which tree do Harry and Ron crash the flying car into?",
+    "The Whomping Willow",
+    "The Forbidden Forest oak",
+    "A Hogsmeade elm",
+    "The Burrow's apple tree"
+   ],
+   [
+    "What model is the Weasleys' flying car?",
+    "Ford Anglia",
+    "Mini Cooper",
+    "Volkswagen Beetle",
+    "Morris Minor"
+   ],
+   [
+    "What is Harry's first broomstick?",
+    "Nimbus 2000",
+    "Firebolt",
+    "Cleansweep Seven",
+    "Nimbus 2001"
+   ],
+   [
+    "Who gives Harry a Firebolt?",
+    "Sirius Black",
+    "Dumbledore",
+    "Remus Lupin",
+    "The Weasleys"
+   ],
+   [
+    "What lets Hermione attend extra classes in book 3?",
+    "A Time-Turner",
+    "A Remembrall",
+    "A Pensieve",
+    "A Sneakoscope"
+   ],
+   [
+    "Which magical map shows everyone in Hogwarts?",
+    "The Marauder's Map",
+    "The Daily Map",
+    "The Hogwarts Atlas",
+    "The Pensieve Map"
+   ],
+   [
+    "What phrase opens the Marauder's Map?",
+    "I solemnly swear that I am up to no good",
+    "Mischief managed",
+    "Open sesame",
+    "Alohomora"
+   ],
+   [
+    "Which hidden room appears only when you need it?",
+    "The Room of Requirement",
+    "The Chamber of Secrets",
+    "The Restricted Section",
+    "The Astronomy Tower"
+   ],
+   [
+    "What is Hagrid's first name?",
+    "Rubeus",
+    "Robert",
+    "Rufus",
+    "Reginald"
+   ],
+   [
+    "What is the Black family's house-elf called?",
+    "Kreacher",
+    "Dobby",
+    "Winky",
+    "Hokey"
+   ],
+   [
+    "In which village were Harry's parents killed?",
+    "Godric's Hollow",
+    "Hogsmeade",
+    "Little Hangleton",
+    "Ottery St Catchpole"
+   ]
+  ]
+ },
+ "Friends": {
+  "e": [
+   [
+    "How many main friends are there?",
+    "6",
+    "5",
+    "7",
+    "4"
+   ],
+   [
+    "Which friend is a chef?",
+    "Monica",
+    "Rachel",
+    "Phoebe",
+    "Joey"
+   ],
+   [
+    "Which friend is an actor?",
+    "Joey",
+    "Chandler",
+    "Ross",
+    "Gunther"
+   ],
+   [
+    "Which friend is a paleontologist?",
+    "Ross",
+    "Chandler",
+    "Joey",
+    "Mike"
+   ],
+   [
+    "Which friend sings 'Smelly Cat'?",
+    "Phoebe",
+    "Rachel",
+    "Monica",
+    "Ursula"
+   ],
+   [
+    "Who is Ross's sister?",
+    "Monica",
+    "Rachel",
+    "Phoebe",
+    "Ursula"
+   ],
+   [
+    "Which friend starts out as a waitress at Central Perk?",
+    "Rachel",
+    "Monica",
+    "Phoebe",
+    "Janice"
+   ],
+   [
+    "Which city is Friends set in?",
+    "New York City",
+    "Chicago",
+    "Los Angeles",
+    "Boston"
+   ],
+   [
+    "What is Joey's famous pickup line?",
+    "How you doin'?",
+    "Oh. My. God.",
+    "We were on a break!",
+    "Could I BE any more...?"
+   ],
+   [
+    "Whose catchphrase is 'Oh. My. God.'?",
+    "Janice",
+    "Rachel",
+    "Monica",
+    "Emily"
+   ],
+   [
+    "Who insists 'We were on a break!'?",
+    "Ross",
+    "Chandler",
+    "Joey",
+    "Rachel"
+   ],
+   [
+    "What pet does Ross have in season 1?",
+    "A monkey",
+    "A dog",
+    "A cat",
+    "A duck"
+   ],
+   [
+    "What is Ross's monkey called?",
+    "Marcel",
+    "George",
+    "Bobo",
+    "Mr. Heckles"
+   ],
+   [
+    "Who does Chandler marry?",
+    "Monica",
+    "Rachel",
+    "Janice",
+    "Kathy"
+   ],
+   [
+    "Who does Phoebe marry?",
+    "Mike",
+    "David",
+    "Gary",
+    "Joey"
+   ],
+   [
+    "Which friend has an identical twin?",
+    "Phoebe",
+    "Monica",
+    "Rachel",
+    "Chandler"
+   ],
+   [
+    "What is Phoebe's twin sister's name?",
+    "Ursula",
+    "Ursa",
+    "Uma",
+    "Lisa"
+   ],
+   [
+    "Who plays Rachel?",
+    "Jennifer Aniston",
+    "Courteney Cox",
+    "Lisa Kudrow",
+    "Julia Roberts"
+   ],
+   [
+    "Who plays Monica?",
+    "Courteney Cox",
+    "Jennifer Aniston",
+    "Lisa Kudrow",
+    "Helen Hunt"
+   ],
+   [
+    "Who plays Phoebe?",
+    "Lisa Kudrow",
+    "Courteney Cox",
+    "Jennifer Aniston",
+    "Christina Applegate"
+   ],
+   [
+    "Who plays Chandler?",
+    "Matthew Perry",
+    "Matt LeBlanc",
+    "David Schwimmer",
+    "Paul Rudd"
+   ],
+   [
+    "Who plays Joey?",
+    "Matt LeBlanc",
+    "Matthew Perry",
+    "David Schwimmer",
+    "Hank Azaria"
+   ],
+   [
+    "Who plays Ross?",
+    "David Schwimmer",
+    "Matthew Perry",
+    "Matt LeBlanc",
+    "Tom Selleck"
+   ],
+   [
+    "What does Joey famously refuse to share?",
+    "Food",
+    "His bed",
+    "His car",
+    "His TV"
+   ],
+   [
+    "Which Central Perk worker is secretly in love with Rachel?",
+    "Gunther",
+    "Mike",
+    "Ugly Naked Guy",
+    "Mr. Treeger"
+   ],
+   [
+    "What color is the famous Central Perk couch?",
+    "Orange",
+    "Green",
+    "Blue",
+    "Brown"
+   ],
+   [
+    "What is Ross and Rachel's daughter called?",
+    "Emma",
+    "Ben",
+    "Erica",
+    "Judy"
+   ],
+   [
+    "What is Ross's son with Carol called?",
+    "Ben",
+    "Jack",
+    "Emma",
+    "Frank"
+   ],
+   [
+    "Which friend gives birth to triplets?",
+    "Phoebe",
+    "Monica",
+    "Rachel",
+    "Carol"
+   ],
+   [
+    "Which industry does Rachel build a career in?",
+    "Fashion",
+    "Teaching",
+    "Cooking",
+    "Nursing"
+   ],
+   [
+    "Who owns a pet chick and duck with Chandler?",
+    "Joey",
+    "Ross",
+    "Phoebe",
+    "Monica"
+   ],
+   [
+    "How does Chandler handle awkward moments?",
+    "Sarcastic jokes",
+    "Singing",
+    "Dancing",
+    "Crying"
+   ],
+   [
+    "At which holiday does Monica put a turkey on her head?",
+    "Thanksgiving",
+    "Christmas",
+    "Halloween",
+    "Easter"
+   ],
+   [
+    "Which friend works as a masseuse?",
+    "Phoebe",
+    "Rachel",
+    "Monica",
+    "Janice"
+   ],
+   [
+    "Who does Rachel leave at the altar in the first episode?",
+    "Barry",
+    "Paolo",
+    "Joshua",
+    "Mark"
+   ],
+   [
+    "Who is Chandler's on-and-off girlfriend with the nasal laugh?",
+    "Janice",
+    "Kathy",
+    "Julie",
+    "Emily"
+   ],
+   [
+    "Which soap opera does Joey star in?",
+    "Days of Our Lives",
+    "General Hospital",
+    "The Young and the Restless",
+    "All My Children"
+   ],
+   [
+    "Which friend almost moves to Paris in the finale?",
+    "Rachel",
+    "Monica",
+    "Phoebe",
+    "Joey"
+   ],
+   [
+    "Which couple adopts twins?",
+    "Monica and Chandler",
+    "Ross and Rachel",
+    "Phoebe and Mike",
+    "Joey and Rachel"
+   ],
+   [
+    "Who shouts 'PIVOT!' while moving a couch?",
+    "Ross",
+    "Chandler",
+    "Joey",
+    "Monica"
+   ],
+   [
+    "What is the name of Joey's stuffed penguin?",
+    "Hugsy",
+    "Waddles",
+    "Pengy",
+    "Mr. Flippers"
+   ],
+   [
+    "What does Joey wear in 'The One Where Nobody's Ready'?",
+    "All of Chandler's clothes",
+    "Monica's dress",
+    "A cowboy outfit",
+    "A tuxedo"
+   ],
+   [
+    "Which friend is the neat freak?",
+    "Monica",
+    "Rachel",
+    "Phoebe",
+    "Chandler"
+   ],
+   [
+    "What sport do the friends play in 'The One with the Football'?",
+    "Football",
+    "Baseball",
+    "Basketball",
+    "Hockey"
+   ],
+   [
+    "What is Rachel's last name?",
+    "Green",
+    "Geller",
+    "Buffay",
+    "Bing"
+   ],
+   [
+    "What is Ross and Monica's last name?",
+    "Geller",
+    "Green",
+    "Bing",
+    "Buffay"
+   ],
+   [
+    "Where do the friends dance in the opening credits?",
+    "In a fountain",
+    "In a pool",
+    "In the rain",
+    "On a rooftop"
+   ],
+   [
+    "What was Rachel's famous 90s haircut called?",
+    "The Rachel",
+    "The Jennifer",
+    "The Bob",
+    "The Monica"
+   ],
+   [
+    "What is the Friends theme song called?",
+    "I'll Be There for You",
+    "Here for You",
+    "Always Be Friends",
+    "Thank You for Being a Friend"
+   ],
+   [
+    "Which friend hates Thanksgiving?",
+    "Chandler",
+    "Joey",
+    "Ross",
+    "Phoebe"
+   ]
+  ],
+  "m": [
+   [
+    "What is the name of Ross's first wife?",
+    "Carol",
+    "Emily",
+    "Rachel",
+    "Julie"
+   ],
+   [
+    "What are Monica and Chandler's twins called?",
+    "Jack and Erica",
+    "Ben and Emma",
+    "Frank and Alice",
+    "Chip and Dale"
+   ],
+   [
+    "What is Chandler's last name?",
+    "Bing",
+    "Geller",
+    "Green",
+    "Tribbiani"
+   ],
+   [
+    "What is Joey's last name?",
+    "Tribbiani",
+    "Bing",
+    "Buffay",
+    "Geller"
+   ],
+   [
+    "What is Phoebe's last name?",
+    "Buffay",
+    "Bing",
+    "Green",
+    "Hannigan"
+   ],
+   [
+    "Which band sings the Friends theme?",
+    "The Rembrandts",
+    "Hootie & the Blowfish",
+    "Matchbox Twenty",
+    "Gin Blossoms"
+   ],
+   [
+    "What is the name of Monica's older eye-doctor boyfriend?",
+    "Richard",
+    "Pete",
+    "Paul",
+    "Barry"
+   ],
+   [
+    "Who plays Richard?",
+    "Tom Selleck",
+    "Bruce Willis",
+    "Paul Rudd",
+    "Alec Baldwin"
+   ],
+   [
+    "Who plays Phoebe's husband Mike?",
+    "Paul Rudd",
+    "Hank Azaria",
+    "David Arquette",
+    "Jon Favreau"
+   ],
+   [
+    "Which action star plays Paul, the dad of Ross's girlfriend?",
+    "Bruce Willis",
+    "Tom Selleck",
+    "Brad Pitt",
+    "Arnold Schwarzenegger"
+   ],
+   [
+    "Which star, then married to Jennifer Aniston, guest-stars as Will?",
+    "Brad Pitt",
+    "George Clooney",
+    "Ben Stiller",
+    "Johnny Depp"
+   ],
+   [
+    "Who plays Rachel's sister Jill?",
+    "Reese Witherspoon",
+    "Christina Applegate",
+    "Kirsten Dunst",
+    "Winona Ryder"
+   ],
+   [
+    "Who plays Rachel's sister Amy?",
+    "Christina Applegate",
+    "Reese Witherspoon",
+    "Lisa Kudrow",
+    "Helen Hunt"
+   ],
+   [
+    "What is the name of Ross's second wife?",
+    "Emily",
+    "Carol",
+    "Rachel",
+    "Julie"
+   ],
+   [
+    "Whose name does Ross say at his wedding to Emily?",
+    "Rachel",
+    "Emily",
+    "Carol",
+    "Monica"
+   ],
+   [
+    "In which city do Ross and Emily get married?",
+    "London",
+    "Paris",
+    "New York",
+    "Las Vegas"
+   ],
+   [
+    "Where do Ross and Rachel get drunkenly married?",
+    "Las Vegas",
+    "Atlantic City",
+    "London",
+    "Barbados"
+   ],
+   [
+    "Who does Joey fall for in the later seasons?",
+    "Rachel",
+    "Monica",
+    "Phoebe",
+    "Erica"
+   ],
+   [
+    "What fake name does Phoebe use?",
+    "Regina Phalange",
+    "Ken Adams",
+    "Rachel Phalange",
+    "Ursula Buffay"
+   ],
+   [
+    "What fake name does Joey use?",
+    "Ken Adams",
+    "Regina Phalange",
+    "Mark Johnson",
+    "Chip Matthews"
+   ],
+   [
+    "Who is Joey's character on Days of Our Lives?",
+    "Dr. Drake Ramoray",
+    "Dr. Ross Geller",
+    "Dr. Mark Green",
+    "Dr. Ken Adams"
+   ],
+   [
+    "Which career does Chandler switch to late in the show?",
+    "Advertising",
+    "Teaching",
+    "Cooking",
+    "Acting"
+   ],
+   [
+    "What is Chandler's job for most of the series?",
+    "Statistical analysis and data reconfiguration",
+    "Accounting",
+    "Insurance sales",
+    "IT support"
+   ],
+   [
+    "Who is the grumpy downstairs neighbor in the early seasons?",
+    "Mr. Heckles",
+    "Mr. Treeger",
+    "Gunther",
+    "Mr. Geller"
+   ],
+   [
+    "Who is the building superintendent?",
+    "Mr. Treeger",
+    "Mr. Heckles",
+    "Gunther",
+    "Eddie"
+   ],
+   [
+    "What is the name of Chandler's creepy roommate in season 2?",
+    "Eddie",
+    "Gunther",
+    "Mike",
+    "Paolo"
+   ],
+   [
+    "Which Italian man does Rachel date in season 1?",
+    "Paolo",
+    "Barry",
+    "Joshua",
+    "Tag"
+   ],
+   [
+    "Which young assistant does Rachel date?",
+    "Tag",
+    "Joshua",
+    "Paolo",
+    "Gavin"
+   ],
+   [
+    "What does Rachel accidentally put in her Thanksgiving trifle?",
+    "Beef sautéed with peas and onions",
+    "Chocolate and chili",
+    "Fish",
+    "Mayonnaise"
+   ],
+   [
+    "Who dresses as the Holiday Armadillo?",
+    "Ross",
+    "Chandler",
+    "Joey",
+    "Ben"
+   ],
+   [
+    "What does Joey name his recliner?",
+    "Rosita",
+    "Rosie",
+    "Ruby",
+    "Rita"
+   ],
+   [
+    "What is the name of Joey's big white ceramic dog?",
+    "Pat",
+    "Spot",
+    "Rex",
+    "Hugsy"
+   ],
+   [
+    "Which game do Joey and Chandler play with a ball around the apartment?",
+    "Fireball",
+    "Cups",
+    "Bamboozled",
+    "Monopoly"
+   ],
+   [
+    "What do Monica and Rachel lose in the trivia quiz with the guys?",
+    "Their apartment",
+    "Their jobs",
+    "Their money",
+    "Their car"
+   ],
+   [
+    "What does Rachel guess Chandler's job is?",
+    "Transponster",
+    "Data guy",
+    "Accountant",
+    "Statistician"
+   ],
+   [
+    "What is Chandler's middle name?",
+    "Muriel",
+    "Maurice",
+    "Michael",
+    "Martin"
+   ],
+   [
+    "Which of Monica's boyfriends becomes an Ultimate Fighter?",
+    "Pete Becker",
+    "Richard Burke",
+    "Paul",
+    "Fun Bobby"
+   ],
+   [
+    "Who does Phoebe say is Rachel's 'lobster'?",
+    "Ross",
+    "Joey",
+    "Chandler",
+    "Gunther"
+   ],
+   [
+    "Whose favorite baby name does Rachel use for Emma?",
+    "Monica's",
+    "Phoebe's",
+    "Ross's mom's",
+    "Rachel's grandma's"
+   ],
+   [
+    "What is the name of Carol's partner?",
+    "Susan",
+    "Julie",
+    "Emily",
+    "Kathy"
+   ],
+   [
+    "Whose babies does Phoebe carry as a surrogate?",
+    "Her brother Frank's",
+    "Monica's",
+    "Ross's",
+    "Her mother's"
+   ],
+   [
+    "Which friend is one of Phoebe's triplets named after?",
+    "Chandler",
+    "Joey",
+    "Ross",
+    "Monica"
+   ],
+   [
+    "How many sisters does Joey have?",
+    "7",
+    "3",
+    "5",
+    "2"
+   ],
+   [
+    "Which country is Emily from?",
+    "England",
+    "Scotland",
+    "Ireland",
+    "Australia"
+   ],
+   [
+    "What is the name of Joey's agent?",
+    "Estelle",
+    "Janice",
+    "Gladys",
+    "Phyllis"
+   ],
+   [
+    "What trophy do Ross and Monica fight over in football?",
+    "The Geller Cup",
+    "The Bing Bowl",
+    "The Turkey Trophy",
+    "The Thanksgiving Cup"
+   ],
+   [
+    "What animal does Phoebe believe her mother came back as?",
+    "A cat",
+    "A dog",
+    "A bird",
+    "A fish"
+   ],
+   [
+    "What is Rachel's dad's job?",
+    "Doctor",
+    "Lawyer",
+    "Dentist",
+    "Banker"
+   ],
+   [
+    "What is the extra gravy-soaked slice in Ross's sandwich called?",
+    "The Moist Maker",
+    "The Gravy Boat",
+    "The Thanksgiving Layer",
+    "The Ross Special"
+   ],
+   [
+    "Whose recipe turns out to be Phoebe's grandma's 'secret' cookie recipe?",
+    "Nestlé Toll House",
+    "Mrs. Fields",
+    "Betty Crocker",
+    "Pillsbury"
+   ]
+  ],
+  "h": [
+   [
+    "What is Monica's apartment number in most of the series?",
+    "20",
+    "5",
+    "19",
+    "14"
+   ],
+   [
+    "What was Monica's apartment number in the earliest episodes?",
+    "5",
+    "20",
+    "19",
+    "14"
+   ],
+   [
+    "What is Chandler's father's drag stage name?",
+    "Helena Handbasket",
+    "Viva Las Gaygas",
+    "Charles Bing",
+    "Fabulous Frank"
+   ],
+   [
+    "Who plays Chandler's father?",
+    "Kathleen Turner",
+    "Morgan Fairchild",
+    "Christine Baranski",
+    "Glenn Close"
+   ],
+   [
+    "Who plays Chandler's mother?",
+    "Morgan Fairchild",
+    "Kathleen Turner",
+    "Marlo Thomas",
+    "Teri Garr"
+   ],
+   [
+    "Who plays Phoebe's birth mother?",
+    "Teri Garr",
+    "Marlo Thomas",
+    "Kathleen Turner",
+    "Christina Pickles"
+   ],
+   [
+    "Who plays Rachel's mother?",
+    "Marlo Thomas",
+    "Teri Garr",
+    "Christina Pickles",
+    "Morgan Fairchild"
+   ],
+   [
+    "Who plays Ross and Monica's parents?",
+    "Elliott Gould and Christina Pickles",
+    "Ron Leibman and Marlo Thomas",
+    "Tom Selleck and Teri Garr",
+    "Ed Asner and Betty White"
+   ],
+   [
+    "What is Ross and Monica's dad's name?",
+    "Jack",
+    "Leonard",
+    "Frank",
+    "Charles"
+   ],
+   [
+    "What is Ross and Monica's mom's name?",
+    "Judy",
+    "Sandra",
+    "Nora",
+    "Lily"
+   ],
+   [
+    "Which actress is on Ross's 'freebie list' when he meets her?",
+    "Isabella Rossellini",
+    "Uma Thurman",
+    "Winona Ryder",
+    "Elizabeth Hurley"
+   ],
+   [
+    "What does Ross claim 'unagi' means?",
+    "A state of total awareness",
+    "Freshwater eel",
+    "A karate stance",
+    "Inner peace"
+   ],
+   [
+    "What is the name of Phoebe's brother's wife?",
+    "Alice",
+    "Leslie",
+    "Ursula",
+    "Amy"
+   ],
+   [
+    "Which department store does Rachel work at?",
+    "Bloomingdale's",
+    "Macy's",
+    "Saks",
+    "Barneys"
+   ],
+   [
+    "Which fashion brand hires Rachel in later seasons?",
+    "Ralph Lauren",
+    "Calvin Klein",
+    "Gucci",
+    "Tommy Hilfiger"
+   ],
+   [
+    "Which company offers Rachel a job in Paris?",
+    "Louis Vuitton",
+    "Chanel",
+    "Dior",
+    "Gucci"
+   ],
+   [
+    "What instrument does Ross play at Phoebe's wedding?",
+    "Bagpipes",
+    "Keyboard",
+    "Violin",
+    "Trumpet"
+   ],
+   [
+    "Where do Monica and Chandler first hook up?",
+    "London",
+    "Las Vegas",
+    "Barbados",
+    "Paris"
+   ],
+   [
+    "Where does the season 9 finale take place?",
+    "Barbados",
+    "Bermuda",
+    "Jamaica",
+    "Bahamas"
+   ],
+   [
+    "Which paleontologist do both Joey and Ross date?",
+    "Charlie",
+    "Elizabeth",
+    "Mona",
+    "Julie"
+   ],
+   [
+    "Who plays Charlie?",
+    "Aisha Tyler",
+    "Gabrielle Union",
+    "Halle Berry",
+    "Tyra Banks"
+   ],
+   [
+    "Who plays Monica's boyfriend Pete Becker?",
+    "Jon Favreau",
+    "Paul Rudd",
+    "Hank Azaria",
+    "Greg Kinnear"
+   ],
+   [
+    "Who plays David, Phoebe's scientist boyfriend?",
+    "Hank Azaria",
+    "Jon Favreau",
+    "Paul Rudd",
+    "David Arquette"
+   ],
+   [
+    "Where does David the scientist move for work?",
+    "Minsk",
+    "Moscow",
+    "Prague",
+    "Berlin"
+   ],
+   [
+    "How is Dr. Drake Ramoray first killed off?",
+    "He falls down an elevator shaft",
+    "A car crash",
+    "He is shot",
+    "A heart attack"
+   ],
+   [
+    "How do almost all Friends episode titles begin?",
+    "The One...",
+    "Friends:",
+    "Episode...",
+    "Where..."
+   ],
+   [
+    "How much did each main cast member earn per episode in the last seasons?",
+    "$1 million",
+    "$500,000",
+    "$250,000",
+    "$2 million"
+   ],
+   [
+    "In what year did Friends premiere?",
+    "1994",
+    "1992",
+    "1996",
+    "1998"
+   ],
+   [
+    "In what year did the Friends finale air?",
+    "2004",
+    "2002",
+    "2005",
+    "2006"
+   ],
+   [
+    "What was the 2021 reunion special called?",
+    "Friends: The Reunion",
+    "The One Where They Got Back Together",
+    "Friends Forever",
+    "Central Perk Reunion"
+   ],
+   [
+    "What is Barry's job?",
+    "Orthodontist",
+    "Dentist",
+    "Doctor",
+    "Lawyer"
+   ],
+   [
+    "Who took Rachel to the prom?",
+    "Chip Matthews",
+    "Roy",
+    "Mark Johnson",
+    "Barry Farber"
+   ],
+   [
+    "What is Barry's last name?",
+    "Farber",
+    "Finkel",
+    "Fisher",
+    "Feldman"
+   ],
+   [
+    "Which city is the spin-off show 'Joey' set in?",
+    "Los Angeles",
+    "Chicago",
+    "New York",
+    "Las Vegas"
+   ],
+   [
+    "How many times has Ross been divorced by the end?",
+    "3",
+    "2",
+    "4",
+    "1"
+   ],
+   [
+    "What does Rachel name her hairless cat?",
+    "Mrs. Whiskerson",
+    "Mr. Fluffy",
+    "Baldy",
+    "Mrs. Cuddles"
+   ],
+   [
+    "Who rents Ugly Naked Guy's apartment?",
+    "Ross",
+    "Joey",
+    "Chandler",
+    "Phoebe"
+   ],
+   [
+    "What gift does Joey give Chandler that he secretly hates?",
+    "A gold bracelet",
+    "A tie",
+    "A watch",
+    "A cowboy hat"
+   ],
+   [
+    "What Pottery Barn piece does Rachel pretend is from a flea market?",
+    "An apothecary table",
+    "A coffee table",
+    "A lamp",
+    "A bookshelf"
+   ],
+   [
+    "What is Phoebe's father's name?",
+    "Frank",
+    "Jack",
+    "Leonard",
+    "Charles"
+   ],
+   [
+    "What does Chandler's report WENUS stand for?",
+    "Weekly Estimated Net Usage Statistics",
+    "Weekly Earnings and Net Usage Summary",
+    "Work Efficiency Numbers Update Sheet",
+    "Weekly Executive News Update Summary"
+   ],
+   [
+    "At which restaurant does Monica get her first head-chef job?",
+    "Alessandro's",
+    "Javu",
+    "Moondance Diner",
+    "Central Perk"
+   ],
+   [
+    "Where does Monica work in a blonde wig and roller skates?",
+    "Moondance Diner",
+    "Alessandro's",
+    "Javu",
+    "Central Perk"
+   ],
+   [
+    "What is the name of Chandler's butt-slapping boss?",
+    "Doug",
+    "Mr. Zelner",
+    "Steve",
+    "Ralph"
+   ],
+   [
+    "Whose brain is transplanted into Dr. Drake Ramoray?",
+    "Jessica Lockhart's",
+    "Cecilia's",
+    "Amanda's",
+    "Rachel's"
+   ],
+   [
+    "Who plays Cecilia Monroe, the actress who plays Jessica Lockhart?",
+    "Susan Sarandon",
+    "Meryl Streep",
+    "Kathleen Turner",
+    "Julia Roberts"
+   ],
+   [
+    "Which star plays Chandler's old classmate Susie Moss?",
+    "Julia Roberts",
+    "Susan Sarandon",
+    "Winona Ryder",
+    "Sharon Stone"
+   ],
+   [
+    "Which star plays Rachel's sorority sister Melissa?",
+    "Winona Ryder",
+    "Julia Roberts",
+    "Reese Witherspoon",
+    "Brooke Shields"
+   ],
+   [
+    "What does Monica hide in her locked closet?",
+    "A huge mess",
+    "Old diaries",
+    "Presents",
+    "Her wedding dress"
+   ],
+   [
+    "How many episodes of Friends are there?",
+    "236",
+    "200",
+    "250",
+    "220"
+   ]
+  ]
+ },
+ "Disney": {
+  "e": [
+   [
+    "What kind of animal is Mickey?",
+    "A mouse",
+    "A rabbit",
+    "A duck",
+    "A dog"
+   ],
+   [
+    "What is the name of Mickey's girlfriend?",
+    "Minnie",
+    "Daisy",
+    "Clarabelle",
+    "Belle"
+   ],
+   [
+    "What kind of animal is Donald?",
+    "A duck",
+    "A goose",
+    "A chicken",
+    "A swan"
+   ],
+   [
+    "What is the name of Mickey's dog?",
+    "Pluto",
+    "Goofy",
+    "Max",
+    "Bolt"
+   ],
+   [
+    "In Frozen, who is Elsa's sister?",
+    "Anna",
+    "Rapunzel",
+    "Moana",
+    "Merida"
+   ],
+   [
+    "What is the snowman's name in Frozen?",
+    "Olaf",
+    "Sven",
+    "Kristoff",
+    "Hans"
+   ],
+   [
+    "Which song does Elsa sing while building her ice palace?",
+    "Let It Go",
+    "Into the Unknown",
+    "Do You Want to Build a Snowman?",
+    "For the First Time in Forever"
+   ],
+   [
+    "Which princess has very long magic hair?",
+    "Rapunzel",
+    "Cinderella",
+    "Aurora",
+    "Belle"
+   ],
+   [
+    "Which princess leaves behind a glass slipper?",
+    "Cinderella",
+    "Snow White",
+    "Belle",
+    "Ariel"
+   ],
+   [
+    "How many dwarfs does Snow White meet?",
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   [
+    "Which princess falls in love with a Beast?",
+    "Belle",
+    "Aurora",
+    "Jasmine",
+    "Mulan"
+   ],
+   [
+    "What is the Little Mermaid's name?",
+    "Ariel",
+    "Ursula",
+    "Melody",
+    "Marina"
+   ],
+   [
+    "What is the name of Simba's warthog friend?",
+    "Pumbaa",
+    "Timon",
+    "Zazu",
+    "Rafiki"
+   ],
+   [
+    "What does 'Hakuna Matata' mean?",
+    "No worries",
+    "Good luck",
+    "Welcome home",
+    "Let's go"
+   ],
+   [
+    "Which wooden puppet wants to be a real boy?",
+    "Pinocchio",
+    "Geppetto",
+    "Jiminy",
+    "Howdy"
+   ],
+   [
+    "What kind of animal is Dumbo?",
+    "An elephant",
+    "A mouse",
+    "A horse",
+    "A hippo"
+   ],
+   [
+    "What makes Dumbo special?",
+    "He can fly with his ears",
+    "He can talk",
+    "He can breathe underwater",
+    "He can turn invisible"
+   ],
+   [
+    "Who is Buzz Lightyear's best friend?",
+    "Woody",
+    "Rex",
+    "Hamm",
+    "Slinky"
+   ],
+   [
+    "What is Buzz Lightyear's catchphrase?",
+    "To infinity and beyond!",
+    "You've got a friend in me",
+    "Reach for the sky!",
+    "I am Groot"
+   ],
+   [
+    "Which Pixar film follows a clownfish dad searching for his son?",
+    "Finding Nemo",
+    "Finding Dory",
+    "Luca",
+    "Shark Tale"
+   ],
+   [
+    "What is the forgetful blue fish in Finding Nemo called?",
+    "Dory",
+    "Nemo",
+    "Marlin",
+    "Gill"
+   ],
+   [
+    "Who are the two monster best friends in Monsters, Inc.?",
+    "Mike and Sulley",
+    "Randall and Mike",
+    "Sulley and Boo",
+    "Mike and Roz"
+   ],
+   [
+    "What do the monsters collect in Monsters, Inc.?",
+    "Children's screams",
+    "Toys",
+    "Dreams",
+    "Candy"
+   ],
+   [
+    "Which ocean-voyaging girl teams up with Maui?",
+    "Moana",
+    "Merida",
+    "Raya",
+    "Mirabel"
+   ],
+   [
+    "What is the princess's name in Aladdin?",
+    "Jasmine",
+    "Belle",
+    "Ariel",
+    "Mulan"
+   ],
+   [
+    "Who grants Aladdin three wishes?",
+    "The Genie",
+    "Jafar",
+    "Abu",
+    "Iago"
+   ],
+   [
+    "What is Aladdin's monkey called?",
+    "Abu",
+    "Iago",
+    "Rajah",
+    "Rafiki"
+   ],
+   [
+    "Which princess disguises herself as a man to fight in the army?",
+    "Mulan",
+    "Pocahontas",
+    "Merida",
+    "Tiana"
+   ],
+   [
+    "What is the name of Mulan's little dragon?",
+    "Mushu",
+    "Cri-Kee",
+    "Khan",
+    "Shang"
+   ],
+   [
+    "Which Disney film is about a huge family of spotted puppies?",
+    "101 Dalmatians",
+    "Lady and the Tramp",
+    "The Fox and the Hound",
+    "Bolt"
+   ],
+   [
+    "Who is the villain in 101 Dalmatians?",
+    "Cruella de Vil",
+    "Maleficent",
+    "Ursula",
+    "The Evil Queen"
+   ],
+   [
+    "Which Disney villain is a sea witch?",
+    "Ursula",
+    "Maleficent",
+    "Yzma",
+    "Mother Gothel"
+   ],
+   [
+    "Which fairy is Peter Pan's companion?",
+    "Tinker Bell",
+    "Fauna",
+    "Silvermist",
+    "Flora"
+   ],
+   [
+    "Which pirate is Peter Pan's enemy?",
+    "Captain Hook",
+    "Mr. Smee",
+    "Long John Silver",
+    "Blackbeard"
+   ],
+   [
+    "Which Disney resort is in Florida?",
+    "Walt Disney World",
+    "Disneyland",
+    "Disneyland Paris",
+    "Tokyo DisneySea"
+   ],
+   [
+    "Who founded Disney with his brother Roy?",
+    "Walt Disney",
+    "Ub Iwerks",
+    "Bob Iger",
+    "Michael Eisner"
+   ],
+   [
+    "What color are Mickey's shorts?",
+    "Red",
+    "Blue",
+    "Yellow",
+    "Green"
+   ],
+   [
+    "What does Winnie the Pooh love to eat?",
+    "Honey",
+    "Carrots",
+    "Acorns",
+    "Cookies"
+   ],
+   [
+    "What kind of animal is Tigger?",
+    "A tiger",
+    "A lion",
+    "A cat",
+    "A leopard"
+   ],
+   [
+    "What kind of animal is Eeyore?",
+    "A donkey",
+    "A horse",
+    "A goat",
+    "A mule"
+   ],
+   [
+    "What is the name of the toy dinosaur in Toy Story?",
+    "Rex",
+    "Dino",
+    "Spike",
+    "Rocky"
+   ],
+   [
+    "What is the race car hero's name in Cars?",
+    "Lightning McQueen",
+    "Doc Hudson",
+    "Mater",
+    "Chick Hicks"
+   ],
+   [
+    "What kind of vehicle is Mater?",
+    "A tow truck",
+    "A fire truck",
+    "A race car",
+    "A tractor"
+   ],
+   [
+    "In Up, what lifts Carl's house into the sky?",
+    "Balloons",
+    "A rocket",
+    "A tornado",
+    "A giant bird"
+   ],
+   [
+    "What does Remy the rat dream of being?",
+    "A chef",
+    "A singer",
+    "A painter",
+    "A detective"
+   ],
+   [
+    "What does Sulley look like?",
+    "Big, blue and furry with purple spots",
+    "Small, green and one-eyed",
+    "Purple with tentacles",
+    "Orange with stripes"
+   ],
+   [
+    "What is the magical family in Encanto called?",
+    "The Madrigals",
+    "The Riveras",
+    "The Parrs",
+    "The Robinsons"
+   ],
+   [
+    "Who do the family in Encanto not talk about?",
+    "Bruno",
+    "Mirabel",
+    "Abuela",
+    "Luisa"
+   ],
+   [
+    "What is the superhero family's last name in The Incredibles?",
+    "Parr",
+    "Madrigal",
+    "Rivera",
+    "Robinson"
+   ],
+   [
+    "What does Miguel want to become in Coco?",
+    "A musician",
+    "A doctor",
+    "A chef",
+    "A painter"
+   ]
+  ],
+  "m": [
+   [
+    "What was the first released Mickey cartoon with synchronized sound?",
+    "Steamboat Willie",
+    "Plane Crazy",
+    "The Skeleton Dance",
+    "Fantasia"
+   ],
+   [
+    "In what year did Disneyland open?",
+    "1955",
+    "1950",
+    "1960",
+    "1971"
+   ],
+   [
+    "In which city is the original Disneyland?",
+    "Anaheim",
+    "Orlando",
+    "Los Angeles",
+    "San Diego"
+   ],
+   [
+    "What is the name of the talking clock in Beauty and the Beast?",
+    "Cogsworth",
+    "Lumiere",
+    "Chip",
+    "Maurice"
+   ],
+   [
+    "Who is the villain in Sleeping Beauty?",
+    "Maleficent",
+    "Ursula",
+    "Cruella",
+    "Lady Tremaine"
+   ],
+   [
+    "What is Sleeping Beauty's name?",
+    "Aurora",
+    "Belle",
+    "Ariel",
+    "Giselle"
+   ],
+   [
+    "What is the name of Belle's father?",
+    "Maurice",
+    "Gaston",
+    "LeFou",
+    "Cogsworth"
+   ],
+   [
+    "Who is the arrogant hunter in Beauty and the Beast?",
+    "Gaston",
+    "LeFou",
+    "Maurice",
+    "Philippe"
+   ],
+   [
+    "What is the talking candlestick's name?",
+    "Lumiere",
+    "Cogsworth",
+    "Chip",
+    "Babette"
+   ],
+   [
+    "What is the teapot's name in Beauty and the Beast?",
+    "Mrs. Potts",
+    "Mrs. Teacup",
+    "Madame Wardrobe",
+    "Babette"
+   ],
+   [
+    "What is Ariel's crab friend called?",
+    "Sebastian",
+    "Flounder",
+    "Scuttle",
+    "Max"
+   ],
+   [
+    "What is Ariel's father's name?",
+    "King Triton",
+    "King Neptune",
+    "King Poseidon",
+    "King Eric"
+   ],
+   [
+    "What is the Disney movie about Rapunzel called?",
+    "Tangled",
+    "Rapunzel",
+    "Locked Away",
+    "The Tower"
+   ],
+   [
+    "Who is Rapunzel's thief love interest?",
+    "Flynn Rider",
+    "Prince Phillip",
+    "Kristoff",
+    "Naveen"
+   ],
+   [
+    "Who pretends to be Rapunzel's mother?",
+    "Mother Gothel",
+    "Lady Tremaine",
+    "The Evil Queen",
+    "Maleficent"
+   ],
+   [
+    "What is the reindeer's name in Frozen?",
+    "Sven",
+    "Kristoff",
+    "Hans",
+    "Marshmallow"
+   ],
+   [
+    "Which prince turns out to be the villain in Frozen?",
+    "Hans",
+    "Kristoff",
+    "Eric",
+    "Naveen"
+   ],
+   [
+    "What is the name of Moana's demigod companion?",
+    "Maui",
+    "Tamatoa",
+    "Te Ka",
+    "Pua"
+   ],
+   [
+    "Who sings 'You're Welcome' as Maui?",
+    "Dwayne Johnson",
+    "Lin-Manuel Miranda",
+    "Jason Momoa",
+    "Vin Diesel"
+   ],
+   [
+    "Who wrote songs for both Moana and Encanto?",
+    "Lin-Manuel Miranda",
+    "Alan Menken",
+    "Elton John",
+    "Randy Newman"
+   ],
+   [
+    "Who wrote 'You've Got a Friend in Me'?",
+    "Randy Newman",
+    "Alan Menken",
+    "Phil Collins",
+    "Elton John"
+   ],
+   [
+    "Who wrote The Lion King's songs with Tim Rice?",
+    "Elton John",
+    "Phil Collins",
+    "Alan Menken",
+    "Randy Newman"
+   ],
+   [
+    "Who wrote and sang the songs in Tarzan (1999)?",
+    "Phil Collins",
+    "Elton John",
+    "Sting",
+    "Randy Newman"
+   ],
+   [
+    "Which film features the song 'Under the Sea'?",
+    "The Little Mermaid",
+    "Moana",
+    "Finding Nemo",
+    "Lilo & Stitch"
+   ],
+   [
+    "Which film features 'Be Our Guest'?",
+    "Beauty and the Beast",
+    "Cinderella",
+    "Aladdin",
+    "Ratatouille"
+   ],
+   [
+    "Which film features 'A Whole New World'?",
+    "Aladdin",
+    "Tangled",
+    "Pocahontas",
+    "Mulan"
+   ],
+   [
+    "Which film features 'Circle of Life'?",
+    "The Lion King",
+    "The Jungle Book",
+    "Tarzan",
+    "Bambi"
+   ],
+   [
+    "Which film features 'The Bare Necessities'?",
+    "The Jungle Book",
+    "The Lion King",
+    "Robin Hood",
+    "Tarzan"
+   ],
+   [
+    "What kind of animal is Baloo?",
+    "A bear",
+    "A panther",
+    "A tiger",
+    "An orangutan"
+   ],
+   [
+    "What kind of animal is Bagheera?",
+    "A black panther",
+    "A tiger",
+    "A bear",
+    "A wolf"
+   ],
+   [
+    "Who is the tiger villain in The Jungle Book?",
+    "Shere Khan",
+    "Kaa",
+    "King Louie",
+    "Scar"
+   ],
+   [
+    "What is Stitch's experiment number?",
+    "626",
+    "101",
+    "221",
+    "007"
+   ],
+   [
+    "Where does Lilo live?",
+    "Hawaii",
+    "Fiji",
+    "Tahiti",
+    "Samoa"
+   ],
+   [
+    "What kind of animal is Bambi?",
+    "A deer",
+    "A rabbit",
+    "A fox",
+    "A squirrel"
+   ],
+   [
+    "What is the name of Bambi's rabbit friend?",
+    "Thumper",
+    "Flower",
+    "Bugs",
+    "Hopper"
+   ],
+   [
+    "What is the name of the skunk in Bambi?",
+    "Flower",
+    "Thumper",
+    "Pepe",
+    "Stinky"
+   ],
+   [
+    "Which princess from New Orleans gets turned into a frog?",
+    "Tiana",
+    "Jasmine",
+    "Mulan",
+    "Pocahontas"
+   ],
+   [
+    "Which Scottish princess wants to choose her own fate?",
+    "Merida",
+    "Elinor",
+    "Anna",
+    "Aurora"
+   ],
+   [
+    "In Brave, what does Merida's mother turn into?",
+    "A bear",
+    "A deer",
+    "A horse",
+    "A crow"
+   ],
+   [
+    "In Inside Out, which emotion is blue?",
+    "Sadness",
+    "Fear",
+    "Disgust",
+    "Joy"
+   ],
+   [
+    "Who is Riley's imaginary friend in Inside Out?",
+    "Bing Bong",
+    "Bonnie",
+    "Forky",
+    "Sid"
+   ],
+   [
+    "What is the name of the robot WALL-E falls for?",
+    "EVE",
+    "AUTO",
+    "M-O",
+    "EVA"
+   ],
+   [
+    "In Zootopia, what animal is Judy Hopps?",
+    "A rabbit",
+    "A fox",
+    "A sheep",
+    "A sloth"
+   ],
+   [
+    "In Zootopia, what animal is Nick Wilde?",
+    "A fox",
+    "A wolf",
+    "A rabbit",
+    "A raccoon"
+   ],
+   [
+    "What are the DMV workers in Zootopia?",
+    "Sloths",
+    "Turtles",
+    "Snails",
+    "Koalas"
+   ],
+   [
+    "Who is Woody's cowgirl friend introduced in Toy Story 2?",
+    "Jessie",
+    "Bo Peep",
+    "Barbie",
+    "Lotso"
+   ],
+   [
+    "What is the name of Andy's toy-wrecking neighbor?",
+    "Sid",
+    "Al",
+    "Lotso",
+    "Stinky Pete"
+   ],
+   [
+    "What is the name of the strawberry-scented pink bear in Toy Story 3?",
+    "Lotso",
+    "Big Baby",
+    "Ken",
+    "Chunk"
+   ],
+   [
+    "In which city is Ratatouille set?",
+    "Paris",
+    "Rome",
+    "Lyon",
+    "Marseille"
+   ],
+   [
+    "Which chef's motto is 'Anyone can cook!'?",
+    "Gusteau",
+    "Skinner",
+    "Remy",
+    "Linguini"
+   ]
+  ],
+  "h": [
+   [
+    "Which Walt Disney character came before Mickey?",
+    "Oswald the Lucky Rabbit",
+    "Felix the Cat",
+    "Julius the Cat",
+    "Mortimer Mouse"
+   ],
+   [
+    "What name did Walt originally want for Mickey?",
+    "Mortimer",
+    "Marvin",
+    "Milton",
+    "Morris"
+   ],
+   [
+    "Who first voiced Mickey Mouse?",
+    "Walt Disney",
+    "Ub Iwerks",
+    "Clarence Nash",
+    "Pinto Colvig"
+   ],
+   [
+    "Who co-created Mickey Mouse with Walt?",
+    "Ub Iwerks",
+    "Roy Disney",
+    "Floyd Gottfredson",
+    "Carl Barks"
+   ],
+   [
+    "In what year did Walt Disney World open?",
+    "1971",
+    "1955",
+    "1966",
+    "1982"
+   ],
+   [
+    "Which park opened first at Walt Disney World?",
+    "Magic Kingdom",
+    "Epcot",
+    "Hollywood Studios",
+    "Animal Kingdom"
+   ],
+   [
+    "What does EPCOT stand for?",
+    "Experimental Prototype Community of Tomorrow",
+    "Every Person Comes Out Tired",
+    "Earth Park Culture of Tomorrow",
+    "Exhibit Park of Culture and Technology"
+   ],
+   [
+    "Which German castle inspired Sleeping Beauty Castle?",
+    "Neuschwanstein",
+    "Hohenzollern",
+    "Heidelberg",
+    "Eltz"
+   ],
+   [
+    "In what year did Disney buy Pixar?",
+    "2006",
+    "2001",
+    "2009",
+    "2012"
+   ],
+   [
+    "In what year did Disney buy Marvel?",
+    "2009",
+    "2006",
+    "2012",
+    "2015"
+   ],
+   [
+    "In what year did Disney buy Lucasfilm?",
+    "2012",
+    "2009",
+    "2015",
+    "2010"
+   ],
+   [
+    "What is the name of the hopping lamp in Pixar's logo?",
+    "Luxo Jr.",
+    "Lumi",
+    "Pixie",
+    "Lampy"
+   ],
+   [
+    "Which delivery truck is hidden in many Pixar films?",
+    "The Pizza Planet truck",
+    "The Dinoco truck",
+    "Mack",
+    "Gusteau's van"
+   ],
+   [
+    "What does the code A113 in Pixar films refer to?",
+    "A CalArts classroom",
+    "A Pixar office",
+    "Walt's birthday",
+    "A movie theater"
+   ],
+   [
+    "Who sponsors Lightning McQueen?",
+    "Rust-eze",
+    "Dinoco",
+    "Lightyear",
+    "Hostile Takeover Bank"
+   ],
+   [
+    "What is the name of the town in Cars?",
+    "Radiator Springs",
+    "Carburetor County",
+    "Piston Peak",
+    "Ornament Valley"
+   ],
+   [
+    "What is the name of Buzz Lightyear's evil emperor enemy?",
+    "Zurg",
+    "Zorg",
+    "Zartan",
+    "Zod"
+   ],
+   [
+    "What is the name of Sid's dog in Toy Story?",
+    "Scud",
+    "Buster",
+    "Rex",
+    "Fang"
+   ],
+   [
+    "What is the name of Andy's dog?",
+    "Buster",
+    "Scud",
+    "Slinky",
+    "Bullseye"
+   ],
+   [
+    "What is the name of Woody's horse?",
+    "Bullseye",
+    "Buster",
+    "Trixie",
+    "Maximus"
+   ],
+   [
+    "What is the palace horse called in Tangled?",
+    "Maximus",
+    "Bullseye",
+    "Philippe",
+    "Achilles"
+   ],
+   [
+    "What is Rapunzel's chameleon called?",
+    "Pascal",
+    "Pepe",
+    "Leon",
+    "Gecko"
+   ],
+   [
+    "What is Belle's horse called?",
+    "Philippe",
+    "Maximus",
+    "Samson",
+    "Khan"
+   ],
+   [
+    "What is Mulan's horse called?",
+    "Khan",
+    "Philippe",
+    "Maximus",
+    "Samson"
+   ],
+   [
+    "What is the winged horse's name in Hercules?",
+    "Pegasus",
+    "Philoctetes",
+    "Hermes",
+    "Zephyr"
+   ],
+   [
+    "Who trains Hercules?",
+    "Phil",
+    "Hermes",
+    "Pain",
+    "Panic"
+   ],
+   [
+    "Who is the villain in Hercules?",
+    "Hades",
+    "Zeus",
+    "Ares",
+    "Cronus"
+   ],
+   [
+    "What is Jafar's parrot called?",
+    "Iago",
+    "Abu",
+    "Rajah",
+    "Zazu"
+   ],
+   [
+    "What is Jasmine's pet tiger called?",
+    "Rajah",
+    "Abu",
+    "Iago",
+    "Shere Khan"
+   ],
+   [
+    "What is the name of Pocahontas's raccoon?",
+    "Meeko",
+    "Flit",
+    "Percy",
+    "Rocket"
+   ],
+   [
+    "Which English captain does Pocahontas fall for?",
+    "John Smith",
+    "John Rolfe",
+    "Ratcliffe",
+    "Thomas"
+   ],
+   [
+    "Who is the villain in The Princess and the Frog?",
+    "Dr. Facilier",
+    "Jafar",
+    "Hades",
+    "Ratcliffe"
+   ],
+   [
+    "What instrument does Louis the alligator play?",
+    "Trumpet",
+    "Saxophone",
+    "Piano",
+    "Banjo"
+   ],
+   [
+    "Who is the villain in Coco?",
+    "Ernesto de la Cruz",
+    "Héctor",
+    "Abuelita",
+    "Chicharrón"
+   ],
+   [
+    "What is the name of Miguel's dog in Coco?",
+    "Dante",
+    "Pepita",
+    "Chicharrón",
+    "Marco"
+   ],
+   [
+    "Which Mexican holiday is Coco built around?",
+    "Día de los Muertos",
+    "Cinco de Mayo",
+    "Las Posadas",
+    "Independence Day"
+   ],
+   [
+    "What is Mirabel's magical gift in Encanto?",
+    "She doesn't get one",
+    "Super strength",
+    "Shapeshifting",
+    "Talking to animals"
+   ],
+   [
+    "Which Madrigal sister has super strength?",
+    "Luisa",
+    "Isabela",
+    "Dolores",
+    "Pepa"
+   ],
+   [
+    "Which Madrigal can hear everything?",
+    "Dolores",
+    "Luisa",
+    "Isabela",
+    "Camilo"
+   ],
+   [
+    "What is the fire spirit's name in Frozen II?",
+    "Bruni",
+    "Gale",
+    "Nokk",
+    "Sven"
+   ],
+   [
+    "Who voices Elsa?",
+    "Idina Menzel",
+    "Kristen Bell",
+    "Kristin Chenoweth",
+    "Lea Michele"
+   ],
+   [
+    "Who voices Anna in Frozen?",
+    "Kristen Bell",
+    "Idina Menzel",
+    "Mandy Moore",
+    "Anna Kendrick"
+   ],
+   [
+    "Who voices Rapunzel in Tangled?",
+    "Mandy Moore",
+    "Kristen Bell",
+    "Hilary Duff",
+    "Idina Menzel"
+   ],
+   [
+    "Who voices the Genie in Aladdin (1992)?",
+    "Robin Williams",
+    "Will Smith",
+    "Eddie Murphy",
+    "Jim Carrey"
+   ],
+   [
+    "Who voices Dory?",
+    "Ellen DeGeneres",
+    "Amy Poehler",
+    "Tina Fey",
+    "Mindy Kaling"
+   ],
+   [
+    "Who voices Woody?",
+    "Tom Hanks",
+    "Tim Allen",
+    "Billy Crystal",
+    "John Goodman"
+   ],
+   [
+    "Who voices Mike Wazowski?",
+    "Billy Crystal",
+    "John Goodman",
+    "Tom Hanks",
+    "Tim Allen"
+   ],
+   [
+    "Who voices Mufasa in The Lion King (1994)?",
+    "James Earl Jones",
+    "Jeremy Irons",
+    "Morgan Freeman",
+    "Danny Glover"
+   ],
+   [
+    "Who voices Scar in The Lion King (1994)?",
+    "Jeremy Irons",
+    "James Earl Jones",
+    "Tim Curry",
+    "Alan Rickman"
+   ],
+   [
+    "Which enchanted object counts down the Beast's curse?",
+    "A rose",
+    "A mirror",
+    "A clock",
+    "A candle"
+   ]
+  ]
+ },
+ "Marvel": {
+  "e": [
+   [
+    "What is Spider-Man's real name in the original comics?",
+    "Peter Parker",
+    "Bruce Banner",
+    "Tony Stark",
+    "Steve Rogers"
+   ],
+   [
+    "What is Iron Man's real name?",
+    "Tony Stark",
+    "Steve Rogers",
+    "Bruce Wayne",
+    "Stephen Strange"
+   ],
+   [
+    "Who was the first Captain America?",
+    "Steve Rogers",
+    "Bucky Barnes",
+    "Sam Wilson",
+    "Tony Stark"
+   ],
+   [
+    "What is the Hulk's real name?",
+    "Bruce Banner",
+    "Bruce Wayne",
+    "Peter Parker",
+    "Clint Barton"
+   ],
+   [
+    "Which Avenger is the god of thunder?",
+    "Thor",
+    "Loki",
+    "Odin",
+    "Heimdall"
+   ],
+   [
+    "What is the name of Thor's hammer?",
+    "Mjolnir",
+    "Stormbreaker",
+    "Gungnir",
+    "Excalibur"
+   ],
+   [
+    "Who is Thor's mischievous brother?",
+    "Loki",
+    "Odin",
+    "Heimdall",
+    "Balder"
+   ],
+   [
+    "What metal is Captain America's shield made of?",
+    "Vibranium",
+    "Adamantium",
+    "Titanium",
+    "Uru"
+   ],
+   [
+    "Who plays Iron Man?",
+    "Robert Downey Jr.",
+    "Chris Evans",
+    "Chris Hemsworth",
+    "Mark Ruffalo"
+   ],
+   [
+    "Who plays Captain America in the Avengers films?",
+    "Chris Evans",
+    "Chris Pratt",
+    "Chris Hemsworth",
+    "Sebastian Stan"
+   ],
+   [
+    "Who plays Thor?",
+    "Chris Hemsworth",
+    "Chris Evans",
+    "Chris Pratt",
+    "Tom Hiddleston"
+   ],
+   [
+    "Who plays Black Widow?",
+    "Scarlett Johansson",
+    "Elizabeth Olsen",
+    "Brie Larson",
+    "Zoe Saldaña"
+   ],
+   [
+    "What is Black Widow's real name?",
+    "Natasha Romanoff",
+    "Wanda Maximoff",
+    "Carol Danvers",
+    "Yelena Belova"
+   ],
+   [
+    "Which tree-like Guardian only says 'I am Groot'?",
+    "Groot",
+    "Rocket",
+    "Drax",
+    "Mantis"
+   ],
+   [
+    "What kind of animal is Rocket?",
+    "A raccoon",
+    "A fox",
+    "A rat",
+    "A dog"
+   ],
+   [
+    "Who leads the Guardians of the Galaxy?",
+    "Star-Lord",
+    "Gamora",
+    "Drax",
+    "Yondu"
+   ],
+   [
+    "Who plays Star-Lord?",
+    "Chris Pratt",
+    "Chris Evans",
+    "Chris Pine",
+    "Chris Hemsworth"
+   ],
+   [
+    "Which purple villain hunts the Infinity Stones?",
+    "Thanos",
+    "Ultron",
+    "Loki",
+    "Red Skull"
+   ],
+   [
+    "How many Infinity Stones are there?",
+    "6",
+    "5",
+    "7",
+    "4"
+   ],
+   [
+    "What does Thanos do with his snap?",
+    "Wipes out half of all life",
+    "Destroys Earth",
+    "Freezes time",
+    "Steals everyone's powers"
+   ],
+   [
+    "Which hero has metal claws?",
+    "Wolverine",
+    "Black Panther",
+    "Deadpool",
+    "Cyclops"
+   ],
+   [
+    "Which country does Black Panther rule?",
+    "Wakanda",
+    "Sokovia",
+    "Latveria",
+    "Genosha"
+   ],
+   [
+    "Who plays Black Panther (2018)?",
+    "Chadwick Boseman",
+    "Michael B. Jordan",
+    "Anthony Mackie",
+    "Don Cheadle"
+   ],
+   [
+    "Which shrinking hero does Paul Rudd play?",
+    "Ant-Man",
+    "The Wasp",
+    "Spider-Man",
+    "Hawkeye"
+   ],
+   [
+    "Which Avenger fights with a bow and arrow?",
+    "Hawkeye",
+    "Green Arrow",
+    "Falcon",
+    "War Machine"
+   ],
+   [
+    "Which Avenger is the Sorcerer Supreme?",
+    "Doctor Strange",
+    "Vision",
+    "Loki",
+    "Wong"
+   ],
+   [
+    "Who plays Doctor Strange?",
+    "Benedict Cumberbatch",
+    "Tom Hiddleston",
+    "Paul Bettany",
+    "Mads Mikkelsen"
+   ],
+   [
+    "What is the name of Peter Parker's aunt?",
+    "May",
+    "Martha",
+    "Peggy",
+    "Mary"
+   ],
+   [
+    "What makes the Hulk appear?",
+    "Bruce Banner getting angry",
+    "A full moon",
+    "A magic word",
+    "Drinking a potion"
+   ],
+   [
+    "Which hero says 'I can do this all day'?",
+    "Captain America",
+    "Iron Man",
+    "Thor",
+    "Hawkeye"
+   ],
+   [
+    "Who is the eye-patch-wearing leader of S.H.I.E.L.D.?",
+    "Nick Fury",
+    "Phil Coulson",
+    "Maria Hill",
+    "Alexander Pierce"
+   ],
+   [
+    "Who plays Nick Fury?",
+    "Samuel L. Jackson",
+    "Don Cheadle",
+    "Laurence Fishburne",
+    "Idris Elba"
+   ],
+   [
+    "Which wisecracking mercenary talks to the audience?",
+    "Deadpool",
+    "Wolverine",
+    "Punisher",
+    "Rocket"
+   ],
+   [
+    "Who plays Deadpool?",
+    "Ryan Reynolds",
+    "Hugh Jackman",
+    "Chris Pratt",
+    "Ryan Gosling"
+   ],
+   [
+    "Who plays Wolverine?",
+    "Hugh Jackman",
+    "Ryan Reynolds",
+    "Russell Crowe",
+    "Liev Schreiber"
+   ],
+   [
+    "Which Marvel legend co-created many heroes and cameos in the films?",
+    "Stan Lee",
+    "Jack Kirby",
+    "Steve Ditko",
+    "Kevin Feige"
+   ],
+   [
+    "Which team includes Mister Fantastic and the Human Torch?",
+    "Fantastic Four",
+    "X-Men",
+    "Avengers",
+    "Defenders"
+   ],
+   [
+    "Who founded the X-Men?",
+    "Professor X",
+    "Magneto",
+    "Cyclops",
+    "Storm"
+   ],
+   [
+    "Which X-Men villain controls metal?",
+    "Magneto",
+    "Mystique",
+    "Sabretooth",
+    "Juggernaut"
+   ],
+   [
+    "Which mutant can change her appearance at will?",
+    "Mystique",
+    "Rogue",
+    "Storm",
+    "Jean Grey"
+   ],
+   [
+    "Which mutant controls the weather?",
+    "Storm",
+    "Rogue",
+    "Jubilee",
+    "Psylocke"
+   ],
+   [
+    "What is Tony Stark's first AI assistant called?",
+    "J.A.R.V.I.S.",
+    "F.R.I.D.A.Y.",
+    "Ultron",
+    "Karen"
+   ],
+   [
+    "Which killer robot villain did Tony Stark create?",
+    "Ultron",
+    "Vision",
+    "Thanos",
+    "Mysterio"
+   ],
+   [
+    "Which city is Spider-Man usually based in?",
+    "New York City",
+    "Chicago",
+    "Los Angeles",
+    "Boston"
+   ],
+   [
+    "Who plays Spider-Man in the MCU?",
+    "Tom Holland",
+    "Andrew Garfield",
+    "Tobey Maguire",
+    "Timothée Chalamet"
+   ],
+   [
+    "Who has played the Hulk in the MCU since 2012?",
+    "Mark Ruffalo",
+    "Edward Norton",
+    "Eric Bana",
+    "Jeremy Renner"
+   ],
+   [
+    "Who plays Loki?",
+    "Tom Hiddleston",
+    "Benedict Cumberbatch",
+    "Tom Hardy",
+    "Sebastian Stan"
+   ],
+   [
+    "Which hero is called 'The First Avenger'?",
+    "Captain America",
+    "Iron Man",
+    "Thor",
+    "Hulk"
+   ],
+   [
+    "Which green-skinned Guardian is Peter Quill's love interest?",
+    "Gamora",
+    "Nebula",
+    "Mantis",
+    "Shuri"
+   ],
+   [
+    "Who is Black Panther's genius younger sister?",
+    "Shuri",
+    "Nakia",
+    "Okoye",
+    "Ramonda"
+   ]
+  ],
+  "m": [
+   [
+    "What was the first MCU film?",
+    "Iron Man",
+    "The Incredible Hulk",
+    "Captain America: The First Avenger",
+    "Thor"
+   ],
+   [
+    "In what year was the first Iron Man film released?",
+    "2008",
+    "2006",
+    "2010",
+    "2012"
+   ],
+   [
+    "What is the MCU's highest-grossing film?",
+    "Avengers: Endgame",
+    "Avengers: Infinity War",
+    "Spider-Man: No Way Home",
+    "Black Panther"
+   ],
+   [
+    "What does Tony Stark say as he snaps his fingers in Endgame?",
+    "I am Iron Man",
+    "Avengers, assemble",
+    "I love you 3000",
+    "We won"
+   ],
+   [
+    "What does Morgan Stark say to her dad?",
+    "I love you 3000",
+    "To infinity and beyond",
+    "I am Iron Man",
+    "Love you to the moon"
+   ],
+   [
+    "Which Infinity Stone is in Loki's scepter?",
+    "Mind Stone",
+    "Space Stone",
+    "Power Stone",
+    "Reality Stone"
+   ],
+   [
+    "Which Infinity Stone is inside the Tesseract?",
+    "Space Stone",
+    "Mind Stone",
+    "Time Stone",
+    "Soul Stone"
+   ],
+   [
+    "Which Infinity Stone is in Doctor Strange's Eye of Agamotto?",
+    "Time Stone",
+    "Reality Stone",
+    "Mind Stone",
+    "Soul Stone"
+   ],
+   [
+    "Which Infinity Stone is hidden on Vormir?",
+    "Soul Stone",
+    "Power Stone",
+    "Time Stone",
+    "Space Stone"
+   ],
+   [
+    "What color is the Time Stone?",
+    "Green",
+    "Blue",
+    "Purple",
+    "Orange"
+   ],
+   [
+    "Who sacrifices herself on Vormir in Endgame?",
+    "Black Widow",
+    "Gamora",
+    "Scarlet Witch",
+    "Nebula"
+   ],
+   [
+    "Who is Wanda Maximoff's twin brother?",
+    "Pietro",
+    "Vision",
+    "Billy",
+    "Tommy"
+   ],
+   [
+    "What is Wanda Maximoff's hero name?",
+    "Scarlet Witch",
+    "Enchantress",
+    "Phoenix",
+    "Black Cat"
+   ],
+   [
+    "Which Disney+ show traps Wanda in a sitcom world?",
+    "WandaVision",
+    "Loki",
+    "Hawkeye",
+    "Moon Knight"
+   ],
+   [
+    "Who plays Scarlet Witch?",
+    "Elizabeth Olsen",
+    "Scarlett Johansson",
+    "Brie Larson",
+    "Florence Pugh"
+   ],
+   [
+    "Who plays Captain Marvel?",
+    "Brie Larson",
+    "Elizabeth Olsen",
+    "Zoe Saldaña",
+    "Tessa Thompson"
+   ],
+   [
+    "What is Captain Marvel's real name in the MCU?",
+    "Carol Danvers",
+    "Natasha Romanoff",
+    "Jessica Jones",
+    "Monica Rambeau"
+   ],
+   [
+    "What is Bucky Barnes's brainwashed alter ego?",
+    "The Winter Soldier",
+    "The Falcon",
+    "U.S. Agent",
+    "Crossbones"
+   ],
+   [
+    "Who plays Bucky Barnes?",
+    "Sebastian Stan",
+    "Chris Evans",
+    "Anthony Mackie",
+    "Frank Grillo"
+   ],
+   [
+    "Which hero flies using mechanical wings?",
+    "Falcon",
+    "War Machine",
+    "Ant-Man",
+    "Vision"
+   ],
+   [
+    "Who plays Falcon?",
+    "Anthony Mackie",
+    "Don Cheadle",
+    "Sebastian Stan",
+    "Chadwick Boseman"
+   ],
+   [
+    "Who plays War Machine from Iron Man 2 onward?",
+    "Don Cheadle",
+    "Terrence Howard",
+    "Anthony Mackie",
+    "Idris Elba"
+   ],
+   [
+    "Who is the main villain of Spider-Man: Homecoming?",
+    "Vulture",
+    "Mysterio",
+    "Green Goblin",
+    "Doctor Octopus"
+   ],
+   [
+    "Who plays the Vulture?",
+    "Michael Keaton",
+    "Jake Gyllenhaal",
+    "Willem Dafoe",
+    "Jamie Foxx"
+   ],
+   [
+    "Who plays Mysterio?",
+    "Jake Gyllenhaal",
+    "Michael Keaton",
+    "Willem Dafoe",
+    "Alfred Molina"
+   ],
+   [
+    "Who plays the Green Goblin?",
+    "Willem Dafoe",
+    "Alfred Molina",
+    "Jamie Foxx",
+    "Michael Keaton"
+   ],
+   [
+    "Which film brings back Tobey Maguire and Andrew Garfield as Spider-Man?",
+    "Spider-Man: No Way Home",
+    "Spider-Man: Far From Home",
+    "Spider-Man: Homecoming",
+    "Across the Spider-Verse"
+   ],
+   [
+    "Which animated film brought Miles Morales to the big screen?",
+    "Spider-Man: Into the Spider-Verse",
+    "Spider-Man: Homecoming",
+    "Big Hero 6",
+    "Spider-Man: Far From Home"
+   ],
+   [
+    "What metal coats Wolverine's skeleton?",
+    "Adamantium",
+    "Vibranium",
+    "Titanium",
+    "Uru"
+   ],
+   [
+    "What name does Wolverine usually go by?",
+    "Logan",
+    "Victor",
+    "Scott",
+    "Wade"
+   ],
+   [
+    "What is Deadpool's real name?",
+    "Wade Wilson",
+    "Logan",
+    "Peter Quill",
+    "Frank Castle"
+   ],
+   [
+    "What is Professor X's real name?",
+    "Charles Xavier",
+    "Erik Lehnsherr",
+    "Hank McCoy",
+    "Scott Summers"
+   ],
+   [
+    "What is Magneto's real name?",
+    "Erik Lehnsherr",
+    "Charles Xavier",
+    "Victor Creed",
+    "Cain Marko"
+   ],
+   [
+    "Who is Thor's father?",
+    "Odin",
+    "Heimdall",
+    "Surtur",
+    "Laufey"
+   ],
+   [
+    "What is Thor's home realm?",
+    "Asgard",
+    "Midgard",
+    "Jotunheim",
+    "Vanaheim"
+   ],
+   [
+    "What do Asgardians call Earth?",
+    "Midgard",
+    "Asgard",
+    "Terra",
+    "Vanaheim"
+   ],
+   [
+    "Who is the goddess of death in Thor: Ragnarok?",
+    "Hela",
+    "Valkyrie",
+    "Sif",
+    "Frigga"
+   ],
+   [
+    "Who plays Hela?",
+    "Cate Blanchett",
+    "Tessa Thompson",
+    "Tilda Swinton",
+    "Natalie Portman"
+   ],
+   [
+    "Which axe does Thor get in Infinity War?",
+    "Stormbreaker",
+    "Mjolnir",
+    "Jarnbjorn",
+    "Hofund"
+   ],
+   [
+    "Who directed Thor: Ragnarok?",
+    "Taika Waititi",
+    "James Gunn",
+    "Jon Favreau",
+    "Joss Whedon"
+   ],
+   [
+    "Who directed Guardians of the Galaxy?",
+    "James Gunn",
+    "Taika Waititi",
+    "Joss Whedon",
+    "The Russo brothers"
+   ],
+   [
+    "Who directed Avengers: Endgame?",
+    "The Russo brothers",
+    "Joss Whedon",
+    "James Gunn",
+    "Jon Favreau"
+   ],
+   [
+    "Who directed the first Iron Man film?",
+    "Jon Favreau",
+    "Joss Whedon",
+    "Shane Black",
+    "Kenneth Branagh"
+   ],
+   [
+    "Who is Tony Stark's longtime love?",
+    "Pepper Potts",
+    "Maria Hill",
+    "Christine Palmer",
+    "Jane Foster"
+   ],
+   [
+    "Who plays Pepper Potts?",
+    "Gwyneth Paltrow",
+    "Scarlett Johansson",
+    "Natalie Portman",
+    "Rachel McAdams"
+   ],
+   [
+    "Who is Thor's scientist love interest?",
+    "Jane Foster",
+    "Pepper Potts",
+    "Darcy Lewis",
+    "Christine Palmer"
+   ],
+   [
+    "Who is Peter Parker's best friend in the MCU films?",
+    "Ned",
+    "Harry",
+    "Flash",
+    "Miles"
+   ],
+   [
+    "Which villain is Black Panther's cousin?",
+    "Killmonger",
+    "Klaue",
+    "M'Baku",
+    "Namor"
+   ],
+   [
+    "Who plays Hawkeye?",
+    "Jeremy Renner",
+    "Jeremy Irons",
+    "Jon Bernthal",
+    "Josh Brolin"
+   ],
+   [
+    "Who plays Thanos?",
+    "Josh Brolin",
+    "Dave Bautista",
+    "James Spader",
+    "Jeremy Renner"
+   ]
+  ],
+  "h": [
+   [
+    "Who plays Rhodey in the first Iron Man film?",
+    "Terrence Howard",
+    "Don Cheadle",
+    "Jamie Foxx",
+    "Taye Diggs"
+   ],
+   [
+    "What was Marvel's original company name in 1939?",
+    "Timely Comics",
+    "Atlas Comics",
+    "Detective Comics",
+    "Fawcett Comics"
+   ],
+   [
+    "In what year did Spider-Man first appear in comics?",
+    "1962",
+    "1955",
+    "1970",
+    "1939"
+   ],
+   [
+    "Which comic introduced Spider-Man?",
+    "Amazing Fantasy #15",
+    "Amazing Spider-Man #1",
+    "Tales of Suspense #39",
+    "Strange Tales #110"
+   ],
+   [
+    "Which artist co-created Spider-Man with Stan Lee?",
+    "Steve Ditko",
+    "Jack Kirby",
+    "John Romita",
+    "Todd McFarlane"
+   ],
+   [
+    "Which artist co-created Captain America with Joe Simon?",
+    "Jack Kirby",
+    "Steve Ditko",
+    "Bill Everett",
+    "Stan Lee"
+   ],
+   [
+    "In what year did Captain America first appear in comics?",
+    "1941",
+    "1961",
+    "1939",
+    "1945"
+   ],
+   [
+    "Who is revealed as the real villain in Iron Man 3?",
+    "Aldrich Killian",
+    "Trevor Slattery",
+    "Justin Hammer",
+    "Obadiah Stane"
+   ],
+   [
+    "Who is the villain in the first Iron Man film?",
+    "Obadiah Stane",
+    "Ivan Vanko",
+    "Justin Hammer",
+    "Aldrich Killian"
+   ],
+   [
+    "What is Whiplash's real name in Iron Man 2?",
+    "Ivan Vanko",
+    "Justin Hammer",
+    "Obadiah Stane",
+    "Anton Vanko"
+   ],
+   [
+    "Which actor plays Whiplash?",
+    "Mickey Rourke",
+    "Sam Rockwell",
+    "Jeff Bridges",
+    "Guy Pearce"
+   ],
+   [
+    "What metal is Mjolnir made of?",
+    "Uru",
+    "Vibranium",
+    "Adamantium",
+    "Asgardian steel"
+   ],
+   [
+    "Which dwarf forges Stormbreaker in Infinity War?",
+    "Eitri",
+    "Brokkr",
+    "Sindri",
+    "Dvalin"
+   ],
+   [
+    "Who plays Eitri?",
+    "Peter Dinklage",
+    "Warwick Davis",
+    "Tony Cox",
+    "Verne Troyer"
+   ],
+   [
+    "On which planet does Thor fight the Hulk in Ragnarok?",
+    "Sakaar",
+    "Xandar",
+    "Titan",
+    "Knowhere"
+   ],
+   [
+    "Who rules Sakaar?",
+    "The Grandmaster",
+    "The Collector",
+    "Ego",
+    "Korg"
+   ],
+   [
+    "Who plays the Grandmaster?",
+    "Jeff Goldblum",
+    "Benicio del Toro",
+    "Kurt Russell",
+    "Taika Waititi"
+   ],
+   [
+    "Who plays Peter Quill's father, Ego?",
+    "Kurt Russell",
+    "Jeff Goldblum",
+    "Sylvester Stallone",
+    "Michael Rooker"
+   ],
+   [
+    "What is Star-Lord's first cassette tape called?",
+    "Awesome Mix Vol. 1",
+    "Star-Lord's Hits",
+    "Quill's Jams",
+    "Cosmic Mix"
+   ],
+   [
+    "Which planet is Thanos from?",
+    "Titan",
+    "Xandar",
+    "Sakaar",
+    "Vormir"
+   ],
+   [
+    "Which of Thanos's daughters is part cyborg?",
+    "Nebula",
+    "Gamora",
+    "Proxima Midnight",
+    "Mantis"
+   ],
+   [
+    "Who plays Nebula?",
+    "Karen Gillan",
+    "Zoe Saldaña",
+    "Pom Klementieff",
+    "Elizabeth Debicki"
+   ],
+   [
+    "Who plays Mantis?",
+    "Pom Klementieff",
+    "Karen Gillan",
+    "Zoe Saldaña",
+    "Gemma Chan"
+   ],
+   [
+    "What are Thanos's elite henchmen called?",
+    "The Black Order",
+    "The Kree",
+    "The Chitauri",
+    "The Ravagers"
+   ],
+   [
+    "Which alien army invades New York in The Avengers (2012)?",
+    "The Chitauri",
+    "The Skrulls",
+    "The Kree",
+    "The Dark Elves"
+   ],
+   [
+    "Which shapeshifting aliens appear in Captain Marvel?",
+    "Skrulls",
+    "Kree",
+    "Chitauri",
+    "Badoon"
+   ],
+   [
+    "Which alien empire does Carol Danvers first fight for?",
+    "The Kree",
+    "The Skrulls",
+    "The Chitauri",
+    "The Xandarians"
+   ],
+   [
+    "What was Stan Lee's birth name?",
+    "Stanley Lieber",
+    "Stanley Liebowitz",
+    "Stanley Leeman",
+    "Stan Kirby"
+   ],
+   [
+    "In what year did Stan Lee die?",
+    "2018",
+    "2016",
+    "2019",
+    "2020"
+   ],
+   [
+    "Which secret organization infiltrated S.H.I.E.L.D.?",
+    "Hydra",
+    "A.I.M.",
+    "The Hand",
+    "The Ten Rings"
+   ],
+   [
+    "Which red-faced villain leads Hydra in The First Avenger?",
+    "Red Skull",
+    "Baron Zemo",
+    "Crossbones",
+    "Arnim Zola"
+   ],
+   [
+    "Who plays Red Skull in Captain America: The First Avenger?",
+    "Hugo Weaving",
+    "Ross Marquand",
+    "Toby Jones",
+    "Stanley Tucci"
+   ],
+   [
+    "Which scientist gives Steve Rogers the super-soldier serum?",
+    "Dr. Abraham Erskine",
+    "Howard Stark",
+    "Arnim Zola",
+    "Hank Pym"
+   ],
+   [
+    "Who is Tony Stark's father?",
+    "Howard Stark",
+    "Obadiah Stane",
+    "Hank Pym",
+    "Edwin Jarvis"
+   ],
+   [
+    "Who is Steve Rogers's WWII love?",
+    "Peggy Carter",
+    "Sharon Carter",
+    "Natasha Romanoff",
+    "Maria Hill"
+   ],
+   [
+    "Who is the original Ant-Man in the MCU?",
+    "Hank Pym",
+    "Scott Lang",
+    "Darren Cross",
+    "Bill Foster"
+   ],
+   [
+    "Who plays Hank Pym?",
+    "Michael Douglas",
+    "Michael Keaton",
+    "Michael Peña",
+    "Kurt Russell"
+   ],
+   [
+    "Which villain does Jonathan Majors play in Ant-Man and the Wasp: Quantumania?",
+    "Kang the Conqueror",
+    "Yellowjacket",
+    "MODOK",
+    "Ghost"
+   ],
+   [
+    "What gives each Black Panther his powers?",
+    "The heart-shaped herb",
+    "Vibranium armor alone",
+    "A magic ring",
+    "The Tesseract"
+   ],
+   [
+    "Which mountain tribe leader is played by Winston Duke?",
+    "M'Baku",
+    "Killmonger",
+    "W'Kabi",
+    "Zuri"
+   ],
+   [
+    "What is the underwater kingdom in Black Panther: Wakanda Forever?",
+    "Talokan",
+    "Atlantis",
+    "Lemuria",
+    "Hydros"
+   ],
+   [
+    "Which blind lawyer fights crime as Daredevil?",
+    "Matt Murdock",
+    "Frank Castle",
+    "Luke Cage",
+    "Danny Rand"
+   ],
+   [
+    "Who plays Daredevil in the Netflix series?",
+    "Charlie Cox",
+    "Jon Bernthal",
+    "Mike Colter",
+    "Finn Jones"
+   ],
+   [
+    "What is Doctor Strange's first name?",
+    "Stephen",
+    "Steven",
+    "Simon",
+    "Samuel"
+   ],
+   [
+    "What is the address of Doctor Strange's New York Sanctum?",
+    "177A Bleecker Street",
+    "221B Baker Street",
+    "10880 Malibu Point",
+    "4 Privet Drive"
+   ],
+   [
+    "What is Tony Stark's Malibu address?",
+    "10880 Malibu Point",
+    "177A Bleecker Street",
+    "1 Stark Plaza",
+    "90 Ocean Drive"
+   ],
+   [
+    "How many films make up the MCU's Infinity Saga?",
+    "23",
+    "20",
+    "22",
+    "25"
+   ],
+   [
+    "Who plays Kate Bishop in Hawkeye (2021)?",
+    "Hailee Steinfeld",
+    "Florence Pugh",
+    "Iman Vellani",
+    "Xochitl Gomez"
+   ],
+   [
+    "Which hero from Jersey City is Ms. Marvel?",
+    "Kamala Khan",
+    "Carol Danvers",
+    "Monica Rambeau",
+    "Riri Williams"
+   ],
+   [
+    "What does Peter Parker name his suit's AI in Homecoming?",
+    "Karen",
+    "J.A.R.V.I.S.",
+    "F.R.I.D.A.Y.",
+    "E.D.I.T.H."
+   ]
+  ]
+ },
+ "90s Nostalgia": {
+  "e": [
+   [
+    "Which handheld digital pet was a 90s craze?",
+    "Tamagotchi",
+    "Furby",
+    "Game Boy",
+    "Pogs"
+   ],
+   [
+    "Which talking furry toy was huge in 1998?",
+    "Furby",
+    "Tickle Me Elmo",
+    "Teddy Ruxpin",
+    "Beanie Babies"
+   ],
+   [
+    "Which small stuffed animals with heart-shaped tags were collected in the 90s?",
+    "Beanie Babies",
+    "Care Bears",
+    "Cabbage Patch Kids",
+    "Polly Pocket"
+   ],
+   [
+    "Which Nintendo handheld came bundled with Tetris?",
+    "Game Boy",
+    "Game Gear",
+    "Nintendo DS",
+    "Virtual Boy"
+   ],
+   [
+    "Which boy band sang 'I Want It That Way'?",
+    "Backstreet Boys",
+    "*NSYNC",
+    "98 Degrees",
+    "Boyz II Men"
+   ],
+   [
+    "Which boy band was Justin Timberlake in?",
+    "*NSYNC",
+    "Backstreet Boys",
+    "New Kids on the Block",
+    "Hanson"
+   ],
+   [
+    "Which girl group sang 'Wannabe'?",
+    "Spice Girls",
+    "TLC",
+    "Destiny's Child",
+    "All Saints"
+   ],
+   [
+    "Which Spice Girl was 'Posh Spice'?",
+    "Victoria Beckham",
+    "Geri Halliwell",
+    "Emma Bunton",
+    "Mel B"
+   ],
+   [
+    "Who sang '...Baby One More Time'?",
+    "Britney Spears",
+    "Christina Aguilera",
+    "Jessica Simpson",
+    "Mandy Moore"
+   ],
+   [
+    "Which grunge band sang 'Smells Like Teen Spirit'?",
+    "Nirvana",
+    "Pearl Jam",
+    "Soundgarden",
+    "Alice in Chains"
+   ],
+   [
+    "Which 1997 movie made Leonardo DiCaprio a megastar?",
+    "Titanic",
+    "Romeo + Juliet",
+    "The Beach",
+    "Catch Me If You Can"
+   ],
+   [
+    "Which Will Smith sitcom is set in a mansion in Bel-Air?",
+    "The Fresh Prince of Bel-Air",
+    "Family Matters",
+    "Martin",
+    "Sister, Sister"
+   ],
+   [
+    "Which nerdy neighbor said 'Did I do that?'",
+    "Steve Urkel",
+    "Screech",
+    "Carlton",
+    "Kel"
+   ],
+   [
+    "Which teen heroes yelled 'It's Morphin' Time!'?",
+    "Power Rangers",
+    "Teenage Mutant Ninja Turtles",
+    "Captain Planet",
+    "X-Men"
+   ],
+   [
+    "Which game told kids 'Gotta catch 'em all'?",
+    "Pokémon",
+    "Digimon",
+    "Monster Rancher",
+    "Yu-Gi-Oh!"
+   ],
+   [
+    "Which Nickelodeon cartoon follows babies like Tommy Pickles?",
+    "Rugrats",
+    "Hey Arnold!",
+    "Doug",
+    "The Wild Thornberrys"
+   ],
+   [
+    "Which cartoon kid had a football-shaped head?",
+    "Arnold",
+    "Doug",
+    "Tommy",
+    "Dexter"
+   ],
+   [
+    "Which company mailed out millions of free internet CDs?",
+    "AOL",
+    "Netflix",
+    "Google",
+    "Yahoo!"
+   ],
+   [
+    "What did AOL say when you had new email?",
+    "You've got mail!",
+    "New message!",
+    "Mail time!",
+    "Check your inbox!"
+   ],
+   [
+    "What noisy sound did you hear when getting online in the 90s?",
+    "A dial-up modem",
+    "A doorbell",
+    "A ringtone",
+    "A fax machine"
+   ],
+   [
+    "Which portable music player played cassettes?",
+    "Walkman",
+    "iPod",
+    "Discman",
+    "Zune"
+   ],
+   [
+    "Which portable player played CDs?",
+    "Discman",
+    "Walkman",
+    "iPod",
+    "Zune"
+   ],
+   [
+    "What were the small cardboard discs kids collected and flipped?",
+    "Pogs",
+    "Beanie Babies",
+    "Slap bracelets",
+    "Tamagotchis"
+   ],
+   [
+    "Which bracelet snapped around your wrist when you slapped it?",
+    "Slap bracelet",
+    "Friendship bracelet",
+    "Jelly bracelet",
+    "Charm bracelet"
+   ],
+   [
+    "Which kids' show starred a purple dinosaur?",
+    "Barney & Friends",
+    "Dinosaur Train",
+    "The Land Before Time",
+    "Dino-Riders"
+   ],
+   [
+    "Which Ninja Turtle wears blue?",
+    "Leonardo",
+    "Raphael",
+    "Donatello",
+    "Michelangelo"
+   ],
+   [
+    "Which Ninja Turtle wears red?",
+    "Raphael",
+    "Leonardo",
+    "Donatello",
+    "Michelangelo"
+   ],
+   [
+    "What is the Ninja Turtles' favorite food?",
+    "Pizza",
+    "Tacos",
+    "Burgers",
+    "Hot dogs"
+   ],
+   [
+    "Which game console did Sony launch in the 90s?",
+    "PlayStation",
+    "Xbox",
+    "Dreamcast",
+    "GameCube"
+   ],
+   [
+    "Which console launched with Super Mario 64?",
+    "Nintendo 64",
+    "Super Nintendo",
+    "GameCube",
+    "Wii"
+   ],
+   [
+    "Which blue Sega mascot rivaled Mario?",
+    "Sonic",
+    "Crash",
+    "Spyro",
+    "Knuckles"
+   ],
+   [
+    "Which PlayStation mascot was a bandicoot?",
+    "Crash",
+    "Spyro",
+    "Sonic",
+    "Rayman"
+   ],
+   [
+    "In which 1996 movie does Will Smith punch an alien and say 'Welcome to Earth'?",
+    "Independence Day",
+    "Men in Black",
+    "Armageddon",
+    "Wild Wild West"
+   ],
+   [
+    "In Men in Black, which device wipes people's memories?",
+    "The neuralyzer",
+    "The noisy cricket",
+    "The translator",
+    "The scanner"
+   ],
+   [
+    "Which 90s show followed a teenage witch and her talking cat?",
+    "Sabrina the Teenage Witch",
+    "Charmed",
+    "Buffy the Vampire Slayer",
+    "Clarissa Explains It All"
+   ],
+   [
+    "Who slayed vampires in a hit 90s TV show?",
+    "Buffy",
+    "Sabrina",
+    "Xena",
+    "Willow"
+   ],
+   [
+    "Which warrior princess had her own 90s show?",
+    "Xena",
+    "Buffy",
+    "Wonder Woman",
+    "Sheena"
+   ],
+   [
+    "Which game show had kids racing through a jungle temple?",
+    "Legends of the Hidden Temple",
+    "Double Dare",
+    "GUTS",
+    "Figure It Out"
+   ],
+   [
+    "Which Nickelodeon game show covered kids in green slime?",
+    "Double Dare",
+    "Wheel of Fortune",
+    "Jeopardy!",
+    "Family Feud"
+   ],
+   [
+    "Which sneakers lit up when you stomped?",
+    "L.A. Lights",
+    "Air Jordans",
+    "Heelys",
+    "Crocs"
+   ],
+   [
+    "Which Michael Jordan movie teamed him up with the Looney Tunes?",
+    "Space Jam",
+    "Hoop Dreams",
+    "Like Mike",
+    "Eddie"
+   ],
+   [
+    "Which Spice Girl was 'Baby Spice'?",
+    "Emma Bunton",
+    "Mel C",
+    "Geri Halliwell",
+    "Victoria Beckham"
+   ],
+   [
+    "Who sang 'Genie in a Bottle'?",
+    "Christina Aguilera",
+    "Britney Spears",
+    "Mandy Moore",
+    "Jessica Simpson"
+   ],
+   [
+    "Which band of brothers sang 'MMMBop'?",
+    "Hanson",
+    "*NSYNC",
+    "Backstreet Boys",
+    "Savage Garden"
+   ],
+   [
+    "Who sang 'Gangsta's Paradise'?",
+    "Coolio",
+    "Tupac",
+    "Snoop Dogg",
+    "Ice Cube"
+   ],
+   [
+    "Which 1996 dance song swept the world?",
+    "Macarena",
+    "Cha-Cha Slide",
+    "Mambo No. 5",
+    "Achy Breaky Heart"
+   ],
+   [
+    "Who sang 'Achy Breaky Heart'?",
+    "Billy Ray Cyrus",
+    "Garth Brooks",
+    "Tim McGraw",
+    "Kenny Chesney"
+   ],
+   [
+    "Which teacher drives the Magic School Bus?",
+    "Ms. Frizzle",
+    "Miss Honey",
+    "Mrs. Puff",
+    "Miss Grundy"
+   ],
+   [
+    "Which 'Science Guy' had his own 90s show?",
+    "Bill Nye",
+    "Mr. Wizard",
+    "Beakman",
+    "Steve Spangler"
+   ],
+   [
+    "Which music style made flannel shirts famous in the 90s?",
+    "Grunge",
+    "Disco",
+    "Punk",
+    "Country"
+   ]
+  ],
+  "m": [
+   [
+    "Which web browser ruled the mid-90s?",
+    "Netscape Navigator",
+    "Internet Explorer",
+    "Firefox",
+    "Chrome"
+   ],
+   [
+    "In what year was Google founded?",
+    "1998",
+    "1995",
+    "2000",
+    "1996"
+   ],
+   [
+    "In what year was Amazon founded?",
+    "1994",
+    "1997",
+    "1999",
+    "1992"
+   ],
+   [
+    "Which online auction site started in 1995?",
+    "eBay",
+    "Amazon",
+    "Craigslist",
+    "Etsy"
+   ],
+   [
+    "What was the name of the first cloned mammal, a sheep, in 1996?",
+    "Dolly",
+    "Molly",
+    "Polly",
+    "Daisy"
+   ],
+   [
+    "In what year did Nelson Mandela become South Africa's president?",
+    "1994",
+    "1990",
+    "1996",
+    "1999"
+   ],
+   [
+    "Which computer bug was feared for January 1, 2000?",
+    "The Y2K bug",
+    "The Millennium virus",
+    "The ILOVEYOU virus",
+    "Code Red"
+   ],
+   [
+    "Which company made the Tamagotchi?",
+    "Bandai",
+    "Mattel",
+    "Hasbro",
+    "Tiger Electronics"
+   ],
+   [
+    "Which company made the Furby?",
+    "Tiger Electronics",
+    "Bandai",
+    "Mattel",
+    "LEGO"
+   ],
+   [
+    "Which toy caused store stampedes in 1996?",
+    "Tickle Me Elmo",
+    "Furby",
+    "Beanie Babies",
+    "Buzz Lightyear"
+   ],
+   [
+    "Which purple Beanie Baby bear honored Princess Diana?",
+    "Princess",
+    "Peace",
+    "Garcia",
+    "Valentino"
+   ],
+   [
+    "Which show was set at Bayside High?",
+    "Saved by the Bell",
+    "Boy Meets World",
+    "Beverly Hills, 90210",
+    "California Dreams"
+   ],
+   [
+    "Who was the principal on Saved by the Bell?",
+    "Mr. Belding",
+    "Mr. Feeny",
+    "Mr. Belvedere",
+    "Mr. Rooney"
+   ],
+   [
+    "Which show had Mr. Feeny as the teacher next door?",
+    "Boy Meets World",
+    "Saved by the Bell",
+    "Full House",
+    "Step by Step"
+   ],
+   [
+    "Which Full House character did the Olsen twins play?",
+    "Michelle Tanner",
+    "Stephanie Tanner",
+    "DJ Tanner",
+    "Kimmy Gibbler"
+   ],
+   [
+    "Which zip code is in the title of a 90s teen drama?",
+    "90210",
+    "90211",
+    "10001",
+    "60606"
+   ],
+   [
+    "Who released the album 'Jagged Little Pill'?",
+    "Alanis Morissette",
+    "Sheryl Crow",
+    "Jewel",
+    "Fiona Apple"
+   ],
+   [
+    "Which band sang 'Wonderwall'?",
+    "Oasis",
+    "Blur",
+    "Radiohead",
+    "The Verve"
+   ],
+   [
+    "Which band sang 'Creep'?",
+    "Radiohead",
+    "Oasis",
+    "Nirvana",
+    "Weezer"
+   ],
+   [
+    "Which rapper was known as 'Biggie'?",
+    "The Notorious B.I.G.",
+    "Tupac Shakur",
+    "Nas",
+    "Jay-Z"
+   ],
+   [
+    "Which former Fugees singer released 'The Miseducation' album?",
+    "Lauryn Hill",
+    "Missy Elliott",
+    "Erykah Badu",
+    "Mary J. Blige"
+   ],
+   [
+    "Which girl group sang 'No Scrubs'?",
+    "TLC",
+    "Destiny's Child",
+    "En Vogue",
+    "Salt-N-Pepa"
+   ],
+   [
+    "Which girl group sang 'Waterfalls'?",
+    "TLC",
+    "Spice Girls",
+    "SWV",
+    "Destiny's Child"
+   ],
+   [
+    "Who had a giant 1992 hit with 'I Will Always Love You'?",
+    "Whitney Houston",
+    "Mariah Carey",
+    "Celine Dion",
+    "Toni Braxton"
+   ],
+   [
+    "Who sang 'My Heart Will Go On'?",
+    "Celine Dion",
+    "Whitney Houston",
+    "Mariah Carey",
+    "Shania Twain"
+   ],
+   [
+    "Which 1994 Mariah Carey song became a Christmas classic?",
+    "All I Want for Christmas Is You",
+    "Last Christmas",
+    "Santa Baby",
+    "Jingle Bell Rock"
+   ],
+   [
+    "Which band was Gwen Stefani the singer of?",
+    "No Doubt",
+    "Garbage",
+    "The Cranberries",
+    "Hole"
+   ],
+   [
+    "Which Irish band sang 'Zombie'?",
+    "The Cranberries",
+    "U2",
+    "The Corrs",
+    "Westlife"
+   ],
+   [
+    "Which movie has the line 'Show me the money!'?",
+    "Jerry Maguire",
+    "Wall Street",
+    "Any Given Sunday",
+    "Moneyball"
+   ],
+   [
+    "Who directed Pulp Fiction?",
+    "Quentin Tarantino",
+    "Martin Scorsese",
+    "Steven Soderbergh",
+    "Guy Ritchie"
+   ],
+   [
+    "Which 1999 horror film was made to look like found footage?",
+    "The Blair Witch Project",
+    "Scream",
+    "The Sixth Sense",
+    "Paranormal Activity"
+   ],
+   [
+    "Which movie has the line 'I see dead people'?",
+    "The Sixth Sense",
+    "The Others",
+    "Ghost",
+    "Poltergeist"
+   ],
+   [
+    "Which 1996 horror movie introduced Ghostface?",
+    "Scream",
+    "I Know What You Did Last Summer",
+    "Urban Legend",
+    "Halloween H20"
+   ],
+   [
+    "Which 1995 movie follows rich teen Cher Horowitz?",
+    "Clueless",
+    "Mean Girls",
+    "10 Things I Hate About You",
+    "She's All That"
+   ],
+   [
+    "What is Cher's famous comeback in Clueless?",
+    "As if!",
+    "Whatever!",
+    "Talk to the hand!",
+    "Not!"
+   ],
+   [
+    "Which Cartoon Network show starred three super-powered sisters?",
+    "The Powerpuff Girls",
+    "Totally Spies!",
+    "Kim Possible",
+    "W.I.T.C.H."
+   ],
+   [
+    "What is the name of Dexter's sister in Dexter's Laboratory?",
+    "Dee Dee",
+    "Didi",
+    "Blossom",
+    "Mandark"
+   ],
+   [
+    "Which network aired 'All That' and 'Kenan & Kel'?",
+    "Nickelodeon",
+    "Disney Channel",
+    "Cartoon Network",
+    "Fox Kids"
+   ],
+   [
+    "Which drink did Kel love?",
+    "Orange soda",
+    "Root beer",
+    "Grape juice",
+    "Lemonade"
+   ],
+   [
+    "Which N64 game had Mario and friends racing go-karts?",
+    "Mario Kart 64",
+    "Crash Team Racing",
+    "Diddy Kong Racing",
+    "F-Zero X"
+   ],
+   [
+    "Which 1997 N64 shooter was famous for split-screen battles?",
+    "GoldenEye 007",
+    "Perfect Dark",
+    "Halo",
+    "Doom"
+   ],
+   [
+    "Which band was Eddie Vedder the singer of?",
+    "Pearl Jam",
+    "Nirvana",
+    "Soundgarden",
+    "Stone Temple Pilots"
+   ],
+   [
+    "Who was Nirvana's lead singer?",
+    "Kurt Cobain",
+    "Dave Grohl",
+    "Eddie Vedder",
+    "Chris Cornell"
+   ],
+   [
+    "Which band did Dave Grohl start after Nirvana?",
+    "Foo Fighters",
+    "Queens of the Stone Age",
+    "Pearl Jam",
+    "Green Day"
+   ],
+   [
+    "Which 1994 Green Day album was a smash hit?",
+    "Dookie",
+    "American Idiot",
+    "Nimrod",
+    "Insomniac"
+   ],
+   [
+    "Who were the two FBI agents in The X-Files?",
+    "Mulder and Scully",
+    "Starsky and Hutch",
+    "Crockett and Tubbs",
+    "Cagney and Lacey"
+   ],
+   [
+    "Which hit medical drama starring George Clooney was set in Chicago?",
+    "ER",
+    "Chicago Hope",
+    "Grey's Anatomy",
+    "Scrubs"
+   ],
+   [
+    "Which witch was the villain in Mighty Morphin Power Rangers?",
+    "Rita Repulsa",
+    "Zordon",
+    "Alpha 5",
+    "Kimberly"
+   ],
+   [
+    "Which giant floating head guided the Power Rangers?",
+    "Zordon",
+    "Alpha 5",
+    "Rita Repulsa",
+    "Goldar"
+   ],
+   [
+    "Which British band sang 'Bitter Sweet Symphony'?",
+    "The Verve",
+    "Oasis",
+    "Blur",
+    "Pulp"
+   ]
+  ],
+  "h": [
+   [
+    "Which Rolling Stones song was used to launch Windows 95?",
+    "Start Me Up",
+    "Paint It Black",
+    "Satisfaction",
+    "Brown Sugar"
+   ],
+   [
+    "Which company made the Discman?",
+    "Sony",
+    "Panasonic",
+    "Philips",
+    "Toshiba"
+   ],
+   [
+    "Which search engine had a butler mascot?",
+    "Ask Jeeves",
+    "AltaVista",
+    "Lycos",
+    "Excite"
+   ],
+   [
+    "Which search engine had a black Labrador mascot?",
+    "Lycos",
+    "Ask Jeeves",
+    "AltaVista",
+    "HotBot"
+   ],
+   [
+    "Which instant messenger made an 'uh-oh' sound?",
+    "ICQ",
+    "AIM",
+    "MSN Messenger",
+    "Yahoo! Messenger"
+   ],
+   [
+    "What was AOL's instant messenger called?",
+    "AIM",
+    "ICQ",
+    "MSN",
+    "IRC"
+   ],
+   [
+    "Which was Sega's last home console, released in 1998?",
+    "Dreamcast",
+    "Saturn",
+    "Genesis",
+    "Game Gear"
+   ],
+   [
+    "What was Nintendo's red 3D headset flop from 1995?",
+    "Virtual Boy",
+    "Power Glove",
+    "Game Boy Color",
+    "R.O.B."
+   ],
+   [
+    "In what year was the Game Boy Color released?",
+    "1998",
+    "1996",
+    "2000",
+    "1994"
+   ],
+   [
+    "Which Pokémon games came out first in the US in 1998?",
+    "Red and Blue",
+    "Gold and Silver",
+    "Ruby and Sapphire",
+    "Yellow and Green"
+   ],
+   [
+    "How many Pokémon were in the original games?",
+    "151",
+    "150",
+    "100",
+    "251"
+   ],
+   [
+    "Which Pokémon is number 1 in the Pokédex?",
+    "Bulbasaur",
+    "Pikachu",
+    "Charmander",
+    "Mew"
+   ],
+   [
+    "Which princess died in a 1997 car crash in Paris?",
+    "Princess Diana",
+    "Princess Grace",
+    "Princess Anne",
+    "Princess Margaret"
+   ],
+   [
+    "Which bright comet lit up the sky in 1997?",
+    "Hale-Bopp",
+    "Halley's Comet",
+    "Shoemaker-Levy 9",
+    "Comet Encke"
+   ],
+   [
+    "Which space telescope launched in 1990?",
+    "Hubble",
+    "James Webb",
+    "Spitzer",
+    "Kepler"
+   ],
+   [
+    "Who was US president for most of the 90s?",
+    "Bill Clinton",
+    "George H. W. Bush",
+    "George W. Bush",
+    "Ronald Reagan"
+   ],
+   [
+    "Which channel aired 'Pop-Up Video'?",
+    "VH1",
+    "MTV",
+    "BET",
+    "CMT"
+   ],
+   [
+    "Which MTV cartoon starred two dimwitted teens on a couch?",
+    "Beavis and Butt-Head",
+    "Daria",
+    "Ren & Stimpy",
+    "Celebrity Deathmatch"
+   ],
+   [
+    "Which MTV show did 'Daria' spin off from?",
+    "Beavis and Butt-Head",
+    "The Real World",
+    "Liquid Television",
+    "Aeon Flux"
+   ],
+   [
+    "Which MTV reality show began in 1992?",
+    "The Real World",
+    "Road Rules",
+    "Jersey Shore",
+    "The Osbournes"
+   ],
+   [
+    "Which 1990 Vanilla Ice hit sampled Queen and David Bowie?",
+    "Ice Ice Baby",
+    "U Can't Touch This",
+    "Rico Suave",
+    "Gonna Make You Sweat"
+   ],
+   [
+    "Which rapper made baggy 'hammer pants' famous?",
+    "MC Hammer",
+    "Vanilla Ice",
+    "Will Smith",
+    "Coolio"
+   ],
+   [
+    "Which Spanish duo recorded the 'Macarena'?",
+    "Los del Río",
+    "Gipsy Kings",
+    "Los Lobos",
+    "Bacilos"
+   ],
+   [
+    "Which Swedish group sang 'The Sign'?",
+    "Ace of Base",
+    "Roxette",
+    "ABBA",
+    "The Cardigans"
+   ],
+   [
+    "Which Swedish band sang 'Lovefool'?",
+    "The Cardigans",
+    "Ace of Base",
+    "Roxette",
+    "Robyn"
+   ],
+   [
+    "Which 1999 Lou Bega hit lists a string of women's names?",
+    "Mambo No. 5",
+    "Macarena",
+    "Livin' la Vida Loca",
+    "Smooth"
+   ],
+   [
+    "Who sang 'Livin' la Vida Loca'?",
+    "Ricky Martin",
+    "Enrique Iglesias",
+    "Marc Anthony",
+    "Lou Bega"
+   ],
+   [
+    "Which Santana hit with Rob Thomas topped the 1999 charts?",
+    "Smooth",
+    "Maria Maria",
+    "Black Magic Woman",
+    "Oye Como Va"
+   ],
+   [
+    "Which band sang 'Semi-Charmed Life'?",
+    "Third Eye Blind",
+    "Matchbox Twenty",
+    "Counting Crows",
+    "Goo Goo Dolls"
+   ],
+   [
+    "Which band sang 'Iris'?",
+    "Goo Goo Dolls",
+    "Third Eye Blind",
+    "Matchbox Twenty",
+    "Lifehouse"
+   ],
+   [
+    "Which band sang 'Tubthumping'?",
+    "Chumbawamba",
+    "Blur",
+    "Oasis",
+    "EMF"
+   ],
+   [
+    "Which actor starred in both The Mask and Ace Ventura in 1994?",
+    "Jim Carrey",
+    "Robin Williams",
+    "Adam Sandler",
+    "Mike Myers"
+   ],
+   [
+    "Which Mike Myers spy debuted in 1997?",
+    "Austin Powers",
+    "Johnny English",
+    "Maxwell Smart",
+    "Inspector Clouseau"
+   ],
+   [
+    "Who is Austin Powers's bald arch-villain?",
+    "Dr. Evil",
+    "Mini-Me",
+    "Number Two",
+    "Goldmember"
+   ],
+   [
+    "Which 1999 teen movie updates The Taming of the Shrew?",
+    "10 Things I Hate About You",
+    "She's All That",
+    "Clueless",
+    "Cruel Intentions"
+   ],
+   [
+    "Which 90s sitcom starred Tim 'The Tool Man' Taylor?",
+    "Home Improvement",
+    "Tool Time",
+    "Full House",
+    "Coach"
+   ],
+   [
+    "Who played Tim Taylor?",
+    "Tim Allen",
+    "Bob Saget",
+    "Ray Romano",
+    "Kevin James"
+   ],
+   [
+    "Who was the first host of America's Funniest Home Videos?",
+    "Bob Saget",
+    "Tom Bergeron",
+    "Alfonso Ribeiro",
+    "Dave Coulier"
+   ],
+   [
+    "Which clear cola from Pepsi became a famous 90s flop?",
+    "Crystal Pepsi",
+    "Pepsi Blue",
+    "Pepsi One",
+    "Pepsi Twist"
+   ],
+   [
+    "Which 90s board game came with a spooky VHS tape?",
+    "Nightmare",
+    "Mall Madness",
+    "Dream Phone",
+    "Crossbows and Catapults"
+   ],
+   [
+    "Which electronic board game was set in a talking shopping mall?",
+    "Mall Madness",
+    "Dream Phone",
+    "Girl Talk",
+    "Electronic Detective"
+   ],
+   [
+    "Which browser did Microsoft bundle with Windows to beat Netscape?",
+    "Internet Explorer",
+    "Safari",
+    "Opera",
+    "Mosaic"
+   ],
+   [
+    "Which IBM computer beat chess champion Garry Kasparov in 1997?",
+    "Deep Blue",
+    "Watson",
+    "HAL",
+    "Big Blue"
+   ],
+   [
+    "Which web portal asked 'Do You Yahoo!?'",
+    "Yahoo!",
+    "Excite",
+    "AOL",
+    "MSN"
+   ],
+   [
+    "In what year did DVDs launch in the US?",
+    "1997",
+    "1993",
+    "2000",
+    "1995"
+   ],
+   [
+    "What did 'Be Kind, Rewind' stickers go on?",
+    "VHS tapes",
+    "Cassettes",
+    "DVDs",
+    "Film reels"
+   ],
+   [
+    "Which video rental chain had a blue-and-yellow ticket logo?",
+    "Blockbuster",
+    "Hollywood Video",
+    "Netflix",
+    "Movie Gallery"
+   ],
+   [
+    "Which tiny dolls lived inside a pocket-sized compact?",
+    "Polly Pocket",
+    "Mighty Max",
+    "Littlest Pet Shop",
+    "Trolls"
+   ],
+   [
+    "Which Full House character always said 'How rude!'?",
+    "Stephanie",
+    "Michelle",
+    "DJ",
+    "Kimmy"
+   ],
+   [
+    "Which toy line had wild neon hair standing straight up?",
+    "Troll dolls",
+    "Cabbage Patch Kids",
+    "Furbies",
+    "Bratz"
+   ]
+  ]
+ },
+ "Holidays": {
+  "e": [
+   [
+    "On what date is Christmas Day?",
+    "December 25",
+    "December 24",
+    "January 1",
+    "December 31"
+   ],
+   [
+    "Which holiday involves trick-or-treating?",
+    "Halloween",
+    "Thanksgiving",
+    "Easter",
+    "Christmas"
+   ],
+   [
+    "On what date is Halloween?",
+    "October 31",
+    "November 1",
+    "October 30",
+    "September 30"
+   ],
+   [
+    "On what date is Valentine's Day?",
+    "February 14",
+    "February 15",
+    "March 14",
+    "January 14"
+   ],
+   [
+    "What do people traditionally carve into jack-o'-lanterns?",
+    "Pumpkins",
+    "Watermelons",
+    "Pineapples",
+    "Coconuts"
+   ],
+   [
+    "Which bird is the centerpiece of an American Thanksgiving dinner?",
+    "Turkey",
+    "Chicken",
+    "Goose",
+    "Duck"
+   ],
+   [
+    "Which night ends with a countdown to midnight?",
+    "New Year's Eve",
+    "Christmas Eve",
+    "Halloween",
+    "Groundhog Day"
+   ],
+   [
+    "What is December 24 called?",
+    "Christmas Eve",
+    "Boxing Day",
+    "New Year's Eve",
+    "Black Friday"
+   ],
+   [
+    "Who leaves presents under the Christmas tree?",
+    "Santa Claus",
+    "The Easter Bunny",
+    "The Tooth Fairy",
+    "Cupid"
+   ],
+   [
+    "Who brings Easter eggs?",
+    "The Easter Bunny",
+    "Santa Claus",
+    "The Tooth Fairy",
+    "Jack Frost"
+   ],
+   [
+    "What does Santa famously say?",
+    "Ho ho ho!",
+    "Ha ha ha!",
+    "Hee hee hee!",
+    "Yo ho ho!"
+   ],
+   [
+    "Where does Santa live?",
+    "The North Pole",
+    "The South Pole",
+    "Antarctica",
+    "Iceland"
+   ],
+   [
+    "What pulls Santa's sleigh?",
+    "Reindeer",
+    "Horses",
+    "Elves",
+    "Huskies"
+   ],
+   [
+    "Which reindeer has a shiny red nose?",
+    "Rudolph",
+    "Dasher",
+    "Comet",
+    "Blitzen"
+   ],
+   [
+    "Who makes the toys in Santa's workshop?",
+    "Elves",
+    "Gnomes",
+    "Fairies",
+    "Dwarfs"
+   ],
+   [
+    "What do you hang by the fireplace for Santa to fill?",
+    "Stockings",
+    "Wreaths",
+    "Ornaments",
+    "Mittens"
+   ],
+   [
+    "Which plant do people kiss under at Christmas?",
+    "Mistletoe",
+    "Holly",
+    "Ivy",
+    "Poinsettia"
+   ],
+   [
+    "Which holiday is symbolized by hearts?",
+    "Valentine's Day",
+    "St. Patrick's Day",
+    "Easter",
+    "Halloween"
+   ],
+   [
+    "Which winged baby shoots arrows of love?",
+    "Cupid",
+    "Santa",
+    "Jack Frost",
+    "The Tooth Fairy"
+   ],
+   [
+    "Which color goes with St. Patrick's Day?",
+    "Green",
+    "Red",
+    "Orange",
+    "Blue"
+   ],
+   [
+    "Which plant is a symbol of St. Patrick's Day?",
+    "Shamrock",
+    "Rose",
+    "Daisy",
+    "Tulip"
+   ],
+   [
+    "Which little fellow guards a pot of gold?",
+    "A leprechaun",
+    "A gnome",
+    "An elf",
+    "A troll"
+   ],
+   [
+    "What do kids hunt for on Easter?",
+    "Eggs",
+    "Pumpkins",
+    "Presents",
+    "Coins"
+   ],
+   [
+    "What do people shout at midnight on December 31?",
+    "Happy New Year!",
+    "Merry Christmas!",
+    "Trick or treat!",
+    "Surprise!"
+   ],
+   [
+    "Which country celebrates the Fourth of July?",
+    "United States",
+    "Canada",
+    "United Kingdom",
+    "Mexico"
+   ],
+   [
+    "What do Americans celebrate on July 4?",
+    "Independence Day",
+    "Memorial Day",
+    "Labor Day",
+    "Thanksgiving"
+   ],
+   [
+    "What lights up the sky on the Fourth of July?",
+    "Fireworks",
+    "Lanterns",
+    "Candles",
+    "The northern lights"
+   ],
+   [
+    "In which month is US Thanksgiving?",
+    "November",
+    "October",
+    "December",
+    "September"
+   ],
+   [
+    "In which month is Canadian Thanksgiving?",
+    "October",
+    "November",
+    "September",
+    "December"
+   ],
+   [
+    "Which holiday is celebrated by lighting a menorah?",
+    "Hanukkah",
+    "Diwali",
+    "Kwanzaa",
+    "Christmas"
+   ],
+   [
+    "How many nights does Hanukkah last?",
+    "8",
+    "7",
+    "10",
+    "12"
+   ],
+   [
+    "Which Hindu holiday is the Festival of Lights?",
+    "Diwali",
+    "Holi",
+    "Navratri",
+    "Eid"
+   ],
+   [
+    "Which spring festival involves throwing colored powder?",
+    "Holi",
+    "Diwali",
+    "Carnival",
+    "Songkran"
+   ],
+   [
+    "Which holiday honors moms?",
+    "Mother's Day",
+    "Father's Day",
+    "Grandparents Day",
+    "Valentine's Day"
+   ],
+   [
+    "On which day might you get pinched for not wearing green?",
+    "St. Patrick's Day",
+    "Earth Day",
+    "Arbor Day",
+    "Easter"
+   ],
+   [
+    "What usually goes on top of a Christmas tree?",
+    "A star or an angel",
+    "A bell",
+    "A candy cane",
+    "A stocking"
+   ],
+   [
+    "Which red-and-white striped candy is shaped like a hook?",
+    "Candy cane",
+    "Lollipop",
+    "Gingerbread",
+    "Licorice"
+   ],
+   [
+    "What kind of house do people build out of cookies at Christmas?",
+    "A gingerbread house",
+    "A shortbread house",
+    "A sugar castle",
+    "A cookie cabin"
+   ],
+   [
+    "Which Christmas song is about a snowman who comes to life?",
+    "Frosty the Snowman",
+    "Jingle Bells",
+    "Silent Night",
+    "Let It Snow"
+   ],
+   [
+    "Which Dr. Seuss character stole Christmas?",
+    "The Grinch",
+    "Scrooge",
+    "Krampus",
+    "The Cat in the Hat"
+   ],
+   [
+    "What color is the Grinch?",
+    "Green",
+    "Red",
+    "Blue",
+    "Purple"
+   ],
+   [
+    "Who is visited by three ghosts in A Christmas Carol?",
+    "Ebenezer Scrooge",
+    "Bob Cratchit",
+    "Tiny Tim",
+    "Jacob Marley"
+   ],
+   [
+    "What is Scrooge's famous grumble?",
+    "Bah, humbug!",
+    "Ho ho ho!",
+    "God bless us, every one!",
+    "Fiddlesticks!"
+   ],
+   [
+    "On which holiday does a groundhog predict the weather?",
+    "Groundhog Day",
+    "Arbor Day",
+    "Earth Day",
+    "Leap Day"
+   ],
+   [
+    "What is the most famous weather-forecasting groundhog called?",
+    "Punxsutawney Phil",
+    "Chuck",
+    "Gus",
+    "Woody"
+   ],
+   [
+    "What does it mean if the groundhog sees its shadow?",
+    "Six more weeks of winter",
+    "An early spring",
+    "A hot summer",
+    "Snow tomorrow"
+   ],
+   [
+    "What is February 29 called?",
+    "Leap Day",
+    "Groundhog Day",
+    "Presidents' Day",
+    "Valentine's Day"
+   ],
+   [
+    "Which holiday is about planting trees?",
+    "Arbor Day",
+    "Earth Day",
+    "Labor Day",
+    "Memorial Day"
+   ],
+   [
+    "What do people make resolutions for?",
+    "The New Year",
+    "Their birthday",
+    "Halloween",
+    "Easter"
+   ],
+   [
+    "What do Halloween ghosts famously say?",
+    "Boo!",
+    "Moo!",
+    "Shoo!",
+    "Woo!"
+   ]
+  ],
+  "m": [
+   [
+    "How many reindeer pull Santa's sleigh, counting Rudolph?",
+    "9",
+    "8",
+    "7",
+    "12"
+   ],
+   [
+    "Which of these reindeer was not in the original 'Night Before Christmas' poem?",
+    "Rudolph",
+    "Dasher",
+    "Prancer",
+    "Vixen"
+   ],
+   [
+    "What is the first gift in 'The Twelve Days of Christmas'?",
+    "A partridge in a pear tree",
+    "Two turtle doves",
+    "Five golden rings",
+    "Three French hens"
+   ],
+   [
+    "How many golden rings are in 'The Twelve Days of Christmas'?",
+    "5",
+    "4",
+    "6",
+    "12"
+   ],
+   [
+    "What are the ten lords doing in 'The Twelve Days of Christmas'?",
+    "A-leaping",
+    "A-dancing",
+    "A-milking",
+    "Drumming"
+   ],
+   [
+    "Which country gave the world the Christmas tree tradition?",
+    "Germany",
+    "England",
+    "United States",
+    "Norway"
+   ],
+   [
+    "Which country sends a Christmas tree to London's Trafalgar Square every year?",
+    "Norway",
+    "Sweden",
+    "Denmark",
+    "Finland"
+   ],
+   [
+    "On what date is Boxing Day?",
+    "December 26",
+    "December 24",
+    "December 27",
+    "January 2"
+   ],
+   [
+    "What is the Spanish word for Christmas?",
+    "Navidad",
+    "Noël",
+    "Natale",
+    "Weihnachten"
+   ],
+   [
+    "What is the French word for Christmas?",
+    "Noël",
+    "Navidad",
+    "Natale",
+    "Jul"
+   ],
+   [
+    "What is the German word for Christmas?",
+    "Weihnachten",
+    "Navidad",
+    "Noël",
+    "Natale"
+   ],
+   [
+    "On which days is Mexico's Day of the Dead mainly celebrated?",
+    "November 1 and 2",
+    "October 31",
+    "December 12",
+    "May 5"
+   ],
+   [
+    "What does Cinco de Mayo commemorate?",
+    "The Battle of Puebla",
+    "Mexican independence",
+    "The Mexican Revolution",
+    "The founding of Mexico City"
+   ],
+   [
+    "On what date is Mexican Independence Day?",
+    "September 16",
+    "May 5",
+    "November 2",
+    "July 4"
+   ],
+   [
+    "Which festival marks the end of Ramadan?",
+    "Eid al-Fitr",
+    "Eid al-Adha",
+    "Diwali",
+    "Nowruz"
+   ],
+   [
+    "What is the Jewish New Year called?",
+    "Rosh Hashanah",
+    "Yom Kippur",
+    "Passover",
+    "Purim"
+   ],
+   [
+    "What is the Jewish Day of Atonement called?",
+    "Yom Kippur",
+    "Rosh Hashanah",
+    "Hanukkah",
+    "Sukkot"
+   ],
+   [
+    "Which Jewish holiday remembers the Exodus from Egypt?",
+    "Passover",
+    "Purim",
+    "Shavuot",
+    "Hanukkah"
+   ],
+   [
+    "What is the spinning top played with at Hanukkah?",
+    "Dreidel",
+    "Menorah",
+    "Gelt",
+    "Latke"
+   ],
+   [
+    "What are the fried potato pancakes eaten at Hanukkah?",
+    "Latkes",
+    "Blintzes",
+    "Knishes",
+    "Bagels"
+   ],
+   [
+    "What is Chinese New Year also known as?",
+    "Lunar New Year",
+    "Moon Day",
+    "Dragon Day",
+    "Lantern Day"
+   ],
+   [
+    "How many animals are in the Chinese zodiac?",
+    "12",
+    "10",
+    "8",
+    "13"
+   ],
+   [
+    "What is traditionally given in red envelopes at Lunar New Year?",
+    "Money",
+    "Candy",
+    "Letters",
+    "Tea"
+   ],
+   [
+    "Black Friday is the day after which holiday?",
+    "Thanksgiving",
+    "Christmas",
+    "Labor Day",
+    "Halloween"
+   ],
+   [
+    "What is the Monday after Thanksgiving weekend called?",
+    "Cyber Monday",
+    "Blue Monday",
+    "Black Monday",
+    "Shopping Monday"
+   ],
+   [
+    "Which city hosts the famous Thanksgiving parade with giant balloons?",
+    "New York City",
+    "Chicago",
+    "Philadelphia",
+    "Boston"
+   ],
+   [
+    "Which store runs that Thanksgiving Day Parade?",
+    "Macy's",
+    "Target",
+    "Walmart",
+    "Sears"
+   ],
+   [
+    "Which pie is the classic Thanksgiving dessert?",
+    "Pumpkin pie",
+    "Tiramisu",
+    "Cheesecake",
+    "Key lime pie"
+   ],
+   [
+    "Where is the famous New Year's Eve ball drop?",
+    "Times Square",
+    "Central Park",
+    "Rockefeller Center",
+    "Brooklyn Bridge"
+   ],
+   [
+    "Which song is traditionally sung at midnight on New Year's?",
+    "Auld Lang Syne",
+    "Jingle Bells",
+    "Silent Night",
+    "Happy Birthday"
+   ],
+   [
+    "Where did Halloween's traditions mostly begin?",
+    "Ireland",
+    "United States",
+    "England",
+    "France"
+   ],
+   [
+    "What was the ancient Celtic festival behind Halloween called?",
+    "Samhain",
+    "Beltane",
+    "Imbolc",
+    "Lughnasa"
+   ],
+   [
+    "According to legend, who are jack-o'-lanterns named after?",
+    "A man called Stingy Jack",
+    "A jackrabbit",
+    "A playing card",
+    "A pirate"
+   ],
+   [
+    "What does 'Mardi Gras' mean in English?",
+    "Fat Tuesday",
+    "Big Party",
+    "Last Day",
+    "Holy Tuesday"
+   ],
+   [
+    "Which US city is most famous for Mardi Gras?",
+    "New Orleans",
+    "Miami",
+    "San Francisco",
+    "Las Vegas"
+   ],
+   [
+    "What are the colors of Mardi Gras?",
+    "Purple, green and gold",
+    "Red, white and blue",
+    "Orange and black",
+    "Pink and silver"
+   ],
+   [
+    "Which city hosts the world's biggest Carnival?",
+    "Rio de Janeiro",
+    "Venice",
+    "New Orleans",
+    "Barcelona"
+   ],
+   [
+    "Which day comes right after Mardi Gras and starts Lent?",
+    "Ash Wednesday",
+    "Good Friday",
+    "Palm Sunday",
+    "Maundy Thursday"
+   ],
+   [
+    "How many days long is Lent, not counting Sundays?",
+    "40",
+    "30",
+    "50",
+    "12"
+   ],
+   [
+    "Which US holiday in September honors workers?",
+    "Labor Day",
+    "Memorial Day",
+    "Veterans Day",
+    "Patriots' Day"
+   ],
+   [
+    "Which US holiday honors soldiers who died in service?",
+    "Memorial Day",
+    "Veterans Day",
+    "Labor Day",
+    "Flag Day"
+   ],
+   [
+    "On what date is Veterans Day in the US?",
+    "November 11",
+    "May 30",
+    "July 4",
+    "December 7"
+   ],
+   [
+    "Which British night on November 5 has bonfires and fireworks?",
+    "Guy Fawkes Night",
+    "Boxing Day",
+    "May Day",
+    "Burns Night"
+   ],
+   [
+    "Which flower is worn to remember fallen soldiers in the UK?",
+    "The poppy",
+    "The rose",
+    "The lily",
+    "The daisy"
+   ],
+   [
+    "Which Scottish poet is celebrated on January 25?",
+    "Robert Burns",
+    "Walter Scott",
+    "Robert Louis Stevenson",
+    "Arthur Conan Doyle"
+   ],
+   [
+    "Which holiday runs from December 26 to January 1?",
+    "Kwanzaa",
+    "Juneteenth",
+    "Hanukkah",
+    "Boxing Day"
+   ],
+   [
+    "What does Juneteenth commemorate?",
+    "The end of slavery in the US",
+    "US independence",
+    "The Civil Rights Act",
+    "Women winning the vote"
+   ],
+   [
+    "Who wrote \"'Twas the Night Before Christmas\"?",
+    "Clement Clarke Moore",
+    "Charles Dickens",
+    "Dr. Seuss",
+    "Washington Irving"
+   ],
+   [
+    "Who wrote A Christmas Carol?",
+    "Charles Dickens",
+    "Mark Twain",
+    "Leo Tolstoy",
+    "Hans Christian Andersen"
+   ],
+   [
+    "What do many people give up for Lent?",
+    "A treat or bad habit",
+    "Their phone number",
+    "Sleep",
+    "Shoes"
+   ]
+  ],
+  "h": [
+   [
+    "In what year was the first commercial Christmas card made?",
+    "1843",
+    "1776",
+    "1901",
+    "1820"
+   ],
+   [
+    "Which saint is Santa Claus based on?",
+    "Saint Nicholas",
+    "Saint Patrick",
+    "Saint Christopher",
+    "Saint Valentine"
+   ],
+   [
+    "Where was Saint Nicholas a bishop?",
+    "Myra",
+    "Rome",
+    "Antioch",
+    "Bethlehem"
+   ],
+   [
+    "What is Santa traditionally called in the UK?",
+    "Father Christmas",
+    "Kris Kringle",
+    "Papa Noel",
+    "Old Nick"
+   ],
+   [
+    "What is the Dutch Saint Nicholas called?",
+    "Sinterklaas",
+    "Father Christmas",
+    "Ded Moroz",
+    "Julenisse"
+   ],
+   [
+    "What is Russia's 'Grandfather Frost' called?",
+    "Ded Moroz",
+    "Sinterklaas",
+    "Krampus",
+    "Befana"
+   ],
+   [
+    "Which Italian witch brings gifts on Epiphany?",
+    "La Befana",
+    "Krampus",
+    "Baba Yaga",
+    "Lucia"
+   ],
+   [
+    "Which horned creature punishes naughty kids in Alpine folklore?",
+    "Krampus",
+    "Grýla",
+    "Befana",
+    "Sinterklaas"
+   ],
+   [
+    "What is celebrated on January 6 in many Christian countries?",
+    "Epiphany",
+    "Candlemas",
+    "Assumption",
+    "Pentecost"
+   ],
+   [
+    "How many Yule Lads visit children in Iceland?",
+    "13",
+    "12",
+    "9",
+    "7"
+   ],
+   [
+    "In which country is eating KFC a big Christmas tradition?",
+    "Japan",
+    "South Korea",
+    "China",
+    "Philippines"
+   ],
+   [
+    "In what year was Rudolph the Red-Nosed Reindeer created?",
+    "1939",
+    "1949",
+    "1923",
+    "1964"
+   ],
+   [
+    "Which department store created Rudolph as a giveaway?",
+    "Montgomery Ward",
+    "Macy's",
+    "Sears",
+    "Gimbels"
+   ],
+   [
+    "Who wrote the song 'White Christmas'?",
+    "Irving Berlin",
+    "Cole Porter",
+    "Bing Crosby",
+    "George Gershwin"
+   ],
+   [
+    "Who first made 'White Christmas' a hit in 1942?",
+    "Bing Crosby",
+    "Frank Sinatra",
+    "Nat King Cole",
+    "Perry Como"
+   ],
+   [
+    "Which Christmas song was the first song played in space, in 1965?",
+    "Jingle Bells",
+    "Silent Night",
+    "White Christmas",
+    "Deck the Halls"
+   ],
+   [
+    "In which language was 'Silent Night' first written?",
+    "German",
+    "Latin",
+    "English",
+    "Dutch"
+   ],
+   [
+    "In which country was 'Silent Night' first performed?",
+    "Austria",
+    "Germany",
+    "Switzerland",
+    "Poland"
+   ],
+   [
+    "In what year did Lincoln make Thanksgiving a national holiday?",
+    "1863",
+    "1776",
+    "1621",
+    "1901"
+   ],
+   [
+    "In what year was the famous Plymouth harvest feast, the 'first Thanksgiving'?",
+    "1621",
+    "1492",
+    "1607",
+    "1776"
+   ],
+   [
+    "Which Native American people shared the 1621 harvest feast?",
+    "Wampanoag",
+    "Cherokee",
+    "Lakota",
+    "Iroquois"
+   ],
+   [
+    "Which president moved Thanksgiving a week earlier, nicknamed 'Franksgiving'?",
+    "Franklin D. Roosevelt",
+    "Abraham Lincoln",
+    "Woodrow Wilson",
+    "Herbert Hoover"
+   ],
+   [
+    "What is the Islamic 'Festival of Sacrifice' called?",
+    "Eid al-Adha",
+    "Eid al-Fitr",
+    "Mawlid",
+    "Ashura"
+   ],
+   [
+    "What is the Persian New Year called?",
+    "Nowruz",
+    "Diwali",
+    "Songkran",
+    "Tết"
+   ],
+   [
+    "What is the Vietnamese Lunar New Year called?",
+    "Tết",
+    "Nowruz",
+    "Songkran",
+    "Seollal"
+   ],
+   [
+    "Which Thai New Year festival is famous for water fights?",
+    "Songkran",
+    "Loy Krathong",
+    "Tết",
+    "Holi"
+   ],
+   [
+    "What is the Korean Lunar New Year called?",
+    "Seollal",
+    "Chuseok",
+    "Tết",
+    "Obon"
+   ],
+   [
+    "Which Japanese summer festival honors ancestors' spirits?",
+    "Obon",
+    "Hanami",
+    "Setsubun",
+    "Tanabata"
+   ],
+   [
+    "Which Hindu goddess of wealth is worshipped at Diwali?",
+    "Lakshmi",
+    "Durga",
+    "Kali",
+    "Saraswati"
+   ],
+   [
+    "Which saint's day, November 30, is Scotland's national day?",
+    "St Andrew's Day",
+    "St George's Day",
+    "St David's Day",
+    "St Patrick's Day"
+   ],
+   [
+    "Which saint's day on April 23 is England's national day?",
+    "St George's Day",
+    "St Andrew's Day",
+    "St David's Day",
+    "St Patrick's Day"
+   ],
+   [
+    "Which saint's day on March 1 is Wales's national day?",
+    "St David's Day",
+    "St George's Day",
+    "St Andrew's Day",
+    "St Patrick's Day"
+   ],
+   [
+    "In which century did Saint Patrick live?",
+    "5th century",
+    "10th century",
+    "1st century",
+    "13th century"
+   ],
+   [
+    "Where was Saint Patrick born?",
+    "Britain",
+    "Ireland",
+    "Italy",
+    "France"
+   ],
+   [
+    "Which city dyes its river green for St. Patrick's Day?",
+    "Chicago",
+    "New York",
+    "Boston",
+    "St. Louis"
+   ],
+   [
+    "Which Roman festival is linked to Valentine's Day's origins?",
+    "Lupercalia",
+    "Saturnalia",
+    "Floralia",
+    "Bacchanalia"
+   ],
+   [
+    "Which Roman winter festival influenced Christmas traditions?",
+    "Saturnalia",
+    "Lupercalia",
+    "Floralia",
+    "Vestalia"
+   ],
+   [
+    "How many candles are on a traditional Advent wreath?",
+    "4",
+    "5",
+    "7",
+    "12"
+   ],
+   [
+    "How many branches does a Hanukkah menorah have?",
+    "9",
+    "7",
+    "8",
+    "10"
+   ],
+   [
+    "What is the helper candle on a Hanukkah menorah called?",
+    "Shamash",
+    "Shabbat",
+    "Kiddush",
+    "Gelt"
+   ],
+   [
+    "Which language does the name 'Kwanzaa' come from?",
+    "Swahili",
+    "Zulu",
+    "Yoruba",
+    "Amharic"
+   ],
+   [
+    "How many principles does Kwanzaa celebrate?",
+    "7",
+    "5",
+    "10",
+    "12"
+   ],
+   [
+    "Who created Kwanzaa in 1966?",
+    "Maulana Karenga",
+    "Martin Luther King Jr.",
+    "Marcus Garvey",
+    "Malcolm X"
+   ],
+   [
+    "In which state did the first Juneteenth take place?",
+    "Texas",
+    "Georgia",
+    "Alabama",
+    "Virginia"
+   ],
+   [
+    "In what year did Juneteenth become a US federal holiday?",
+    "2021",
+    "2019",
+    "2015",
+    "2023"
+   ],
+   [
+    "What did Guy Fawkes try to blow up in 1605?",
+    "The Houses of Parliament",
+    "The Tower of London",
+    "Buckingham Palace",
+    "Westminster Abbey"
+   ],
+   [
+    "Which Mexican Christmas tradition re-enacts Mary and Joseph's search for shelter?",
+    "Las Posadas",
+    "Día de Reyes",
+    "Quinceañera",
+    "Semana Santa"
+   ],
+   [
+    "On what date is Bastille Day?",
+    "July 14",
+    "July 4",
+    "June 14",
+    "August 1"
+   ],
+   [
+    "What does Canada celebrate on July 1?",
+    "Canada Day",
+    "Victoria Day",
+    "Remembrance Day",
+    "Thanksgiving"
+   ],
+   [
+    "On what date is Australia Day?",
+    "January 26",
+    "January 1",
+    "April 25",
+    "July 1"
+   ]
+  ]
+ },
+ "Brands & Logos": {
+  "e": [
+   [
+    "Which brand's logo is an apple with a bite taken out?",
+    "Apple",
+    "Samsung",
+    "Microsoft",
+    "Google"
+   ],
+   [
+    "Which fast-food chain has golden arches?",
+    "McDonald's",
+    "Burger King",
+    "Wendy's",
+    "Subway"
+   ],
+   [
+    "Which sportswear brand has the 'swoosh' logo?",
+    "Nike",
+    "Adidas",
+    "Puma",
+    "Reebok"
+   ],
+   [
+    "What is Nike's slogan?",
+    "Just Do It",
+    "Impossible Is Nothing",
+    "I'm Lovin' It",
+    "Think Different"
+   ],
+   [
+    "Which brand's logo is three stripes?",
+    "Adidas",
+    "Nike",
+    "Puma",
+    "Fila"
+   ],
+   [
+    "Which coffee chain has a green mermaid logo?",
+    "Starbucks",
+    "Dunkin'",
+    "Costa",
+    "Tim Hortons"
+   ],
+   [
+    "Which soda's logo is white script on red?",
+    "Coca-Cola",
+    "Pepsi",
+    "Dr Pepper",
+    "Fanta"
+   ],
+   [
+    "Which soda's logo is a red, white and blue circle?",
+    "Pepsi",
+    "Coca-Cola",
+    "Sprite",
+    "7 Up"
+   ],
+   [
+    "Which chicken chain shows Colonel Sanders on its logo?",
+    "KFC",
+    "Popeyes",
+    "Chick-fil-A",
+    "Church's"
+   ],
+   [
+    "Which car brand's logo is four linked rings?",
+    "Audi",
+    "BMW",
+    "Mercedes-Benz",
+    "Volkswagen"
+   ],
+   [
+    "Which car brand's logo is a three-pointed star?",
+    "Mercedes-Benz",
+    "Audi",
+    "BMW",
+    "Chrysler"
+   ],
+   [
+    "Which car brand's logo is a prancing black horse?",
+    "Ferrari",
+    "Lamborghini",
+    "Maserati",
+    "Alfa Romeo"
+   ],
+   [
+    "Which car brand's logo is a raging bull?",
+    "Lamborghini",
+    "Ferrari",
+    "Dodge",
+    "Maserati"
+   ],
+   [
+    "Which toy brick company has a red logo with white letters?",
+    "LEGO",
+    "Mega Bloks",
+    "K'NEX",
+    "Hasbro"
+   ],
+   [
+    "Which potato chips come stacked in a tall tube?",
+    "Pringles",
+    "Lay's",
+    "Doritos",
+    "Ruffles"
+   ],
+   [
+    "Which candy 'melts in your mouth, not in your hand'?",
+    "M&M's",
+    "Skittles",
+    "Smarties",
+    "Reese's"
+   ],
+   [
+    "Which candy tells you to 'Taste the Rainbow'?",
+    "Skittles",
+    "M&M's",
+    "Starburst",
+    "Jelly Belly"
+   ],
+   [
+    "Which brand's slogan is 'I'm Lovin' It'?",
+    "McDonald's",
+    "Burger King",
+    "KFC",
+    "Taco Bell"
+   ],
+   [
+    "Which chain is the 'Home of the Whopper'?",
+    "Burger King",
+    "McDonald's",
+    "Wendy's",
+    "Jack in the Box"
+   ],
+   [
+    "Which chain's logo is a red-haired girl with pigtails?",
+    "Wendy's",
+    "McDonald's",
+    "Arby's",
+    "Dairy Queen"
+   ],
+   [
+    "Which streaming service has a red 'N' logo?",
+    "Netflix",
+    "Hulu",
+    "Disney+",
+    "HBO Max"
+   ],
+   [
+    "Which social media app used a little blue bird logo?",
+    "Twitter",
+    "Facebook",
+    "Instagram",
+    "Snapchat"
+   ],
+   [
+    "Which app's logo is a white ghost on yellow?",
+    "Snapchat",
+    "TikTok",
+    "WhatsApp",
+    "Signal"
+   ],
+   [
+    "Which search engine has a colorful logo with two O's?",
+    "Google",
+    "Yahoo!",
+    "Bing",
+    "DuckDuckGo"
+   ],
+   [
+    "Which online store's logo has a smile-shaped arrow?",
+    "Amazon",
+    "eBay",
+    "Walmart",
+    "Target"
+   ],
+   [
+    "Which store's logo is a red bullseye?",
+    "Target",
+    "Walmart",
+    "Kmart",
+    "Costco"
+   ],
+   [
+    "Which tiger cereal mascot says 'They're Gr-r-reat!'?",
+    "Tony the Tiger",
+    "Toucan Sam",
+    "Cap'n Crunch",
+    "Snap"
+   ],
+   [
+    "Which bird is the Froot Loops mascot?",
+    "Toucan Sam",
+    "Tony the Tiger",
+    "Sonny",
+    "Lucky"
+   ],
+   [
+    "What is the Lucky Charms leprechaun called?",
+    "Lucky",
+    "Snap",
+    "Sonny",
+    "Cap'n"
+   ],
+   [
+    "Finish the slogan: 'Silly rabbit, ___ are for kids!'",
+    "Trix",
+    "Lucky Charms",
+    "Cocoa Puffs",
+    "Froot Loops"
+   ],
+   [
+    "Which pink drumming bunny keeps 'going and going' in US ads?",
+    "The Energizer Bunny",
+    "The Duracell Bunny",
+    "The Trix Rabbit",
+    "The Nesquik Bunny"
+   ],
+   [
+    "Which tire company's mascot is made of tires?",
+    "Michelin",
+    "Goodyear",
+    "Bridgestone",
+    "Pirelli"
+   ],
+   [
+    "Which giggling mascot gets poked in the belly?",
+    "The Pillsbury Doughboy",
+    "The Michelin Man",
+    "Mr. Clean",
+    "The Kool-Aid Man"
+   ],
+   [
+    "Which pitcher-shaped mascot bursts through walls shouting 'Oh yeah!'?",
+    "The Kool-Aid Man",
+    "Mr. Clean",
+    "The Hamburglar",
+    "The Noid"
+   ],
+   [
+    "Which bald, muscular mascot sells cleaning products?",
+    "Mr. Clean",
+    "Mr. Muscle",
+    "Captain Clean",
+    "The Brawny Man"
+   ],
+   [
+    "Finish the slogan: 'Have a break, have a ___'",
+    "KitKat",
+    "Twix",
+    "Snickers",
+    "Mars"
+   ],
+   [
+    "Which candy bar says 'You're not you when you're hungry'?",
+    "Snickers",
+    "KitKat",
+    "Twix",
+    "Milky Way"
+   ],
+   [
+    "Which company makes the Galaxy phones?",
+    "Samsung",
+    "Apple",
+    "Google",
+    "Motorola"
+   ],
+   [
+    "Which brand makes the Model 3 electric car?",
+    "Tesla",
+    "Ford",
+    "Toyota",
+    "BMW"
+   ],
+   [
+    "Which jeans brand is known for a little red tab?",
+    "Levi's",
+    "Wrangler",
+    "Lee",
+    "Gap"
+   ],
+   [
+    "Which brand's logo is a small green crocodile?",
+    "Lacoste",
+    "Ralph Lauren",
+    "Tommy Hilfiger",
+    "Fila"
+   ],
+   [
+    "Which brand's logo is a polo player on a horse?",
+    "Ralph Lauren",
+    "Lacoste",
+    "Gucci",
+    "Tommy Hilfiger"
+   ],
+   [
+    "Which sandwich chain says 'Eat Fresh'?",
+    "Subway",
+    "Jimmy John's",
+    "Quiznos",
+    "Panera"
+   ],
+   [
+    "Which pizza chain's logo is a domino?",
+    "Domino's",
+    "Pizza Hut",
+    "Papa John's",
+    "Little Caesars"
+   ],
+   [
+    "Which pizza chain's mascot says 'Pizza! Pizza!'?",
+    "Little Caesars",
+    "Domino's",
+    "Pizza Hut",
+    "Papa John's"
+   ],
+   [
+    "Which energy drink 'gives you wings'?",
+    "Red Bull",
+    "Monster",
+    "Rockstar",
+    "Gatorade"
+   ],
+   [
+    "Which company's old slogan was 'Think Different'?",
+    "Apple",
+    "Microsoft",
+    "IBM",
+    "Dell"
+   ],
+   [
+    "Which toy company makes Barbie?",
+    "Mattel",
+    "Hasbro",
+    "LEGO",
+    "Fisher-Price"
+   ],
+   [
+    "Which company makes Monopoly today?",
+    "Hasbro",
+    "Mattel",
+    "LEGO",
+    "Fisher-Price"
+   ],
+   [
+    "Which energy company's logo is a yellow seashell?",
+    "Shell",
+    "BP",
+    "Exxon",
+    "Chevron"
+   ]
+  ],
+  "m": [
+   [
+    "What does KFC stand for?",
+    "Kentucky Fried Chicken",
+    "Kansas Fried Chicken",
+    "King's Fried Chicken",
+    "Kentucky Family Chicken"
+   ],
+   [
+    "What does BMW stand for in English?",
+    "Bavarian Motor Works",
+    "British Motor Works",
+    "Berlin Motor Works",
+    "Bavarian Machine Works"
+   ],
+   [
+    "Where does IKEA's name come from?",
+    "Its founder's initials and hometown",
+    "A Swedish word for home",
+    "A type of wood",
+    "A Norse god"
+   ],
+   [
+    "Which country is IKEA from?",
+    "Sweden",
+    "Norway",
+    "Denmark",
+    "Finland"
+   ],
+   [
+    "Which country is Toyota from?",
+    "Japan",
+    "South Korea",
+    "China",
+    "Germany"
+   ],
+   [
+    "Which country is Hyundai from?",
+    "South Korea",
+    "Japan",
+    "China",
+    "Taiwan"
+   ],
+   [
+    "Which country is Volvo from?",
+    "Sweden",
+    "Germany",
+    "Norway",
+    "Finland"
+   ],
+   [
+    "Which country is Nokia from?",
+    "Finland",
+    "Sweden",
+    "Denmark",
+    "Norway"
+   ],
+   [
+    "Which country is LEGO from?",
+    "Denmark",
+    "Sweden",
+    "Germany",
+    "Netherlands"
+   ],
+   [
+    "Which country is Nestlé from?",
+    "Switzerland",
+    "France",
+    "Belgium",
+    "Netherlands"
+   ],
+   [
+    "Which country is Samsung from?",
+    "South Korea",
+    "Japan",
+    "China",
+    "Taiwan"
+   ],
+   [
+    "What does 'Volkswagen' mean in English?",
+    "People's car",
+    "Fast car",
+    "German car",
+    "Family wagon"
+   ],
+   [
+    "Which animal is on the Porsche logo?",
+    "A horse",
+    "A bull",
+    "A lion",
+    "An eagle"
+   ],
+   [
+    "Which animal is on the Peugeot logo?",
+    "A lion",
+    "A horse",
+    "A jaguar",
+    "An eagle"
+   ],
+   [
+    "Which car brand's round logo has blue and white quarters?",
+    "BMW",
+    "Volvo",
+    "Subaru",
+    "Ford"
+   ],
+   [
+    "Which car brand's logo shows six stars?",
+    "Subaru",
+    "Mitsubishi",
+    "Mazda",
+    "Nissan"
+   ],
+   [
+    "Which car brand's logo is three red diamonds?",
+    "Mitsubishi",
+    "Subaru",
+    "Renault",
+    "Citroën"
+   ],
+   [
+    "Which car brand's logo is called the 'bowtie'?",
+    "Chevrolet",
+    "Ford",
+    "Buick",
+    "Dodge"
+   ],
+   [
+    "Which car brand's logo is a blue oval?",
+    "Ford",
+    "Chevrolet",
+    "Hyundai",
+    "Toyota"
+   ],
+   [
+    "Which brand calls itself 'The Ultimate Driving Machine'?",
+    "BMW",
+    "Mercedes-Benz",
+    "Audi",
+    "Lexus"
+   ],
+   [
+    "What was Google's original name?",
+    "BackRub",
+    "Googol",
+    "Searchly",
+    "PageRank"
+   ],
+   [
+    "What was Twitter renamed to in 2023?",
+    "X",
+    "Threads",
+    "Bluesky",
+    "Chirp"
+   ],
+   [
+    "What is Facebook's parent company called?",
+    "Meta",
+    "Alphabet",
+    "Oracle",
+    "Verizon"
+   ],
+   [
+    "What is Google's parent company called?",
+    "Alphabet",
+    "Meta",
+    "Oracle",
+    "Verizon"
+   ],
+   [
+    "What does IBM stand for?",
+    "International Business Machines",
+    "Integrated Business Microsystems",
+    "International Binary Machines",
+    "Intelligent Business Management"
+   ],
+   [
+    "Which company's logo is four colored squares?",
+    "Microsoft",
+    "Google",
+    "Slack",
+    "eBay"
+   ],
+   [
+    "Which insurance company's mascot is a gecko?",
+    "GEICO",
+    "Progressive",
+    "Allstate",
+    "State Farm"
+   ],
+   [
+    "Which insurance company's spokeswoman is Flo?",
+    "Progressive",
+    "GEICO",
+    "Allstate",
+    "Liberty Mutual"
+   ],
+   [
+    "Which insurer's jingle goes 'Like a good neighbor...'?",
+    "State Farm",
+    "Allstate",
+    "GEICO",
+    "Farmers"
+   ],
+   [
+    "What do the two M's in M&M's stand for?",
+    "Mars and Murrie",
+    "Milk and Malt",
+    "Mars and Milton",
+    "Melt and Mouth"
+   ],
+   [
+    "Which chain did Dave Thomas found?",
+    "Wendy's",
+    "Arby's",
+    "Burger King",
+    "Hardee's"
+   ],
+   [
+    "Which chicken chain is famously closed on Sundays?",
+    "Chick-fil-A",
+    "Popeyes",
+    "KFC",
+    "Raising Cane's"
+   ],
+   [
+    "Which chain told you to 'Think Outside the Bun'?",
+    "Taco Bell",
+    "Chipotle",
+    "Del Taco",
+    "Qdoba"
+   ],
+   [
+    "Which brand's slogan is 'Because You're Worth It'?",
+    "L'Oréal",
+    "Maybelline",
+    "Revlon",
+    "Dove"
+   ],
+   [
+    "Which brand's slogan begins 'Maybe she's born with it...'?",
+    "Maybelline",
+    "L'Oréal",
+    "CoverGirl",
+    "Revlon"
+   ],
+   [
+    "Which chain calls its chicken 'Finger Lickin' Good'?",
+    "KFC",
+    "Popeyes",
+    "Chick-fil-A",
+    "Church's"
+   ],
+   [
+    "Which credit card's ads end with 'Priceless'?",
+    "Mastercard",
+    "Visa",
+    "American Express",
+    "Discover"
+   ],
+   [
+    "Which TV network's logo is a peacock?",
+    "NBC",
+    "CBS",
+    "ABC",
+    "Fox"
+   ],
+   [
+    "Which TV network's logo is an eye?",
+    "CBS",
+    "NBC",
+    "ABC",
+    "PBS"
+   ],
+   [
+    "Which company makes the Mustang?",
+    "Ford",
+    "Chevrolet",
+    "Dodge",
+    "Pontiac"
+   ],
+   [
+    "Which company makes the Corvette?",
+    "Chevrolet",
+    "Ford",
+    "Dodge",
+    "Cadillac"
+   ],
+   [
+    "Which company made the classic Beetle?",
+    "Volkswagen",
+    "Fiat",
+    "Mini",
+    "Porsche"
+   ],
+   [
+    "Which sneaker line's logo is a leaping basketball player?",
+    "Air Jordan",
+    "Nike SB",
+    "Puma",
+    "And1"
+   ],
+   [
+    "Which company owns Converse?",
+    "Nike",
+    "Adidas",
+    "Puma",
+    "Vans"
+   ],
+   [
+    "What does H&M stand for?",
+    "Hennes & Mauritz",
+    "Hollis & Martin",
+    "Home & Mode",
+    "Hanson & Miller"
+   ],
+   [
+    "Which country is Zara from?",
+    "Spain",
+    "Italy",
+    "France",
+    "Portugal"
+   ],
+   [
+    "Which country is H&M from?",
+    "Sweden",
+    "Denmark",
+    "Germany",
+    "Netherlands"
+   ],
+   [
+    "Which jeweler is famous for its little blue box?",
+    "Tiffany & Co.",
+    "Cartier",
+    "Pandora",
+    "Swarovski"
+   ],
+   [
+    "Which fashion house's logo is two interlocking C's?",
+    "Chanel",
+    "Gucci",
+    "Louis Vuitton",
+    "Prada"
+   ],
+   [
+    "Which luxury brand's monogram is 'LV'?",
+    "Louis Vuitton",
+    "Lanvin",
+    "Valentino",
+    "Loewe"
+   ]
+  ],
+  "h": [
+   [
+    "Which company's logo hides an arrow between the E and the x?",
+    "FedEx",
+    "Amazon",
+    "Exxon",
+    "DHL"
+   ],
+   [
+    "Which chocolate's logo hides a bear in the mountain?",
+    "Toblerone",
+    "Milka",
+    "Lindt",
+    "Ricola"
+   ],
+   [
+    "Which Swiss city's symbol, a bear, is hidden in the Toblerone logo?",
+    "Bern",
+    "Zurich",
+    "Geneva",
+    "Basel"
+   ],
+   [
+    "Which mountain is on Toblerone packaging?",
+    "The Matterhorn",
+    "Mont Blanc",
+    "The Eiger",
+    "The Jungfrau"
+   ],
+   [
+    "Which brand's logo hides the number 31?",
+    "Baskin-Robbins",
+    "Subway",
+    "7-Eleven",
+    "Domino's"
+   ],
+   [
+    "How many dots are on the Domino's logo?",
+    "3",
+    "2",
+    "4",
+    "1"
+   ],
+   [
+    "Which coffee chain is named after a Moby-Dick character?",
+    "Starbucks",
+    "Peet's",
+    "Caribou",
+    "Costa"
+   ],
+   [
+    "What was Pepsi's original name?",
+    "Brad's Drink",
+    "Pep Cola",
+    "Caleb's Cola",
+    "Carolina Cola"
+   ],
+   [
+    "Who is Nike named after?",
+    "The Greek goddess of victory",
+    "A river in Oregon",
+    "The founder's dog",
+    "A Japanese mountain"
+   ],
+   [
+    "What was Nike's original company name?",
+    "Blue Ribbon Sports",
+    "Swoosh Inc.",
+    "Oregon Sports",
+    "Track Co."
+   ],
+   [
+    "How much was the Nike swoosh designer first paid?",
+    "$35",
+    "$500",
+    "$5,000",
+    "$1"
+   ],
+   [
+    "What was Amazon's original name?",
+    "Cadabra",
+    "Relentless",
+    "BookStop",
+    "Bezos.com"
+   ],
+   [
+    "What does 'Häagen-Dazs' mean?",
+    "Nothing, it's made up",
+    "Ice cream",
+    "Fresh cream",
+    "Cold treat"
+   ],
+   [
+    "Which country is Häagen-Dazs actually from?",
+    "United States",
+    "Denmark",
+    "Sweden",
+    "Netherlands"
+   ],
+   [
+    "What does LEGO's name, from Danish 'leg godt', mean?",
+    "Play well",
+    "Build well",
+    "Small bricks",
+    "Have fun"
+   ],
+   [
+    "What does 'Volvo' mean in Latin?",
+    "I roll",
+    "I drive",
+    "I build",
+    "I win"
+   ],
+   [
+    "What does 'Audi' mean in Latin?",
+    "Listen",
+    "Drive",
+    "Victory",
+    "Speed"
+   ],
+   [
+    "Who appeared on Apple's very first logo?",
+    "Isaac Newton",
+    "Steve Jobs",
+    "Albert Einstein",
+    "Alan Turing"
+   ],
+   [
+    "In which city did the first Starbucks open?",
+    "Seattle",
+    "Portland",
+    "San Francisco",
+    "Chicago"
+   ],
+   [
+    "In what year was Coca-Cola first sold?",
+    "1886",
+    "1901",
+    "1923",
+    "1850"
+   ],
+   [
+    "In which city was Coca-Cola invented?",
+    "Atlanta",
+    "New York",
+    "Chicago",
+    "New Orleans"
+   ],
+   [
+    "Who invented Coca-Cola?",
+    "John Pemberton",
+    "Asa Candler",
+    "Caleb Bradham",
+    "Charles Alderton"
+   ],
+   [
+    "Who invented Pepsi?",
+    "Caleb Bradham",
+    "John Pemberton",
+    "Charles Alderton",
+    "Asa Candler"
+   ],
+   [
+    "Which soda was invented in Waco, Texas, in the 1880s?",
+    "Dr Pepper",
+    "Mountain Dew",
+    "7 Up",
+    "Sprite"
+   ],
+   [
+    "Which company owns Sprite?",
+    "Coca-Cola",
+    "PepsiCo",
+    "Keurig Dr Pepper",
+    "Nestlé"
+   ],
+   [
+    "Which company owns Mountain Dew?",
+    "PepsiCo",
+    "Coca-Cola",
+    "Keurig Dr Pepper",
+    "Nestlé"
+   ],
+   [
+    "Which snack company makes Doritos?",
+    "Frito-Lay",
+    "Kellogg's",
+    "General Mills",
+    "Mondelez"
+   ],
+   [
+    "Which company owns Instagram?",
+    "Meta",
+    "Google",
+    "Snap",
+    "Microsoft"
+   ],
+   [
+    "Which company bought YouTube in 2006?",
+    "Google",
+    "Microsoft",
+    "Yahoo!",
+    "Facebook"
+   ],
+   [
+    "Which company owns LinkedIn?",
+    "Microsoft",
+    "Meta",
+    "Google",
+    "Oracle"
+   ],
+   [
+    "Which brand makes Oreos?",
+    "Nabisco",
+    "Kellogg's",
+    "Nestlé",
+    "Hershey's"
+   ],
+   [
+    "In what year were Oreos first sold?",
+    "1912",
+    "1950",
+    "1898",
+    "1935"
+   ],
+   [
+    "Which car company's name means 'three diamonds'?",
+    "Mitsubishi",
+    "Subaru",
+    "Mazda",
+    "Hyundai"
+   ],
+   [
+    "What does the car name 'Subaru' refer to?",
+    "The Pleiades star cluster",
+    "The rising sun",
+    "A great river",
+    "A steel horse"
+   ],
+   [
+    "Which car brand was founded by a tractor maker who felt snubbed by Ferrari?",
+    "Lamborghini",
+    "Maserati",
+    "Pagani",
+    "De Tomaso"
+   ],
+   [
+    "Which luxury car's hood ornament is the 'Spirit of Ecstasy'?",
+    "Rolls-Royce",
+    "Bentley",
+    "Jaguar",
+    "Aston Martin"
+   ],
+   [
+    "Which brand's mascot is Mr. Peanut?",
+    "Planters",
+    "Jif",
+    "Skippy",
+    "Snickers"
+   ],
+   [
+    "What is the Michelin Man's real name?",
+    "Bibendum",
+    "Michel",
+    "Tyreman",
+    "Goodman"
+   ],
+   [
+    "What was the Monopoly man originally called?",
+    "Rich Uncle Pennybags",
+    "Mr. Moneybags",
+    "Uncle Sam",
+    "Baron Bucks"
+   ],
+   [
+    "What is the Pringles mascot's name?",
+    "Julius Pringles",
+    "Mr. P",
+    "Pringle Pete",
+    "Sir Crisp"
+   ],
+   [
+    "What was the Taco Bell chihuahua's famous line?",
+    "¡Yo quiero Taco Bell!",
+    "Think outside the bun",
+    "Run for the border",
+    "¡Ay caramba!"
+   ],
+   [
+    "Which chain's 1984 ad asked 'Where's the beef?'",
+    "Wendy's",
+    "Burger King",
+    "McDonald's",
+    "Arby's"
+   ],
+   [
+    "Which chain's slogan was 'Have it your way'?",
+    "Burger King",
+    "Wendy's",
+    "In-N-Out",
+    "Subway"
+   ],
+   [
+    "Which energy drink's logo is a green claw-mark 'M'?",
+    "Monster",
+    "Rockstar",
+    "Red Bull",
+    "Bang"
+   ],
+   [
+    "Who ran the famous 'Got Milk?' ad campaign?",
+    "The California milk board",
+    "Nestlé",
+    "Dairy Queen",
+    "Horizon"
+   ],
+   [
+    "Which company makes the Kindle?",
+    "Amazon",
+    "Apple",
+    "Google",
+    "Barnes & Noble"
+   ],
+   [
+    "Which company makes the Xbox?",
+    "Microsoft",
+    "Sony",
+    "Nintendo",
+    "Sega"
+   ],
+   [
+    "Which German company makes the 911 sports car?",
+    "Porsche",
+    "BMW",
+    "Audi",
+    "Mercedes-Benz"
+   ],
+   [
+    "Which sportswear brand's logo is a leaping big cat?",
+    "Puma",
+    "Reebok",
+    "Asics",
+    "Fila"
+   ],
+   [
+    "What was the name of KFC's founder?",
+    "Harland Sanders",
+    "Dave Thomas",
+    "Ray Kroc",
+    "Glen Bell"
+   ]
+  ]
  }
 };

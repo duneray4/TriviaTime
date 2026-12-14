@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TriviaTime</title>
-<meta name="claude:search" content="TriviaTime is a game-show style trivia quiz you play on your phone or computer. Play alone or live with friends using a room code. Pick from 20 categories or Random, choose Easy, Medium or Hard, and answer timed multiple-choice questions in rounds of five, with a scoreboard after each round. It looks like a bright TV quiz stage with marquee lights, sound effects and animations, much like a pub quiz or trivia night app. Players choose a cartoon avatar, can switch on power-ups, write custom rounds of their own questions, and compete on a monthly season leaderboard. Backgrounds include a game show stage, movie theater, trivia bar, outer space and under the ocean.">
+<meta name="claude:search" content="TriviaTime is a game-show style trivia quiz you play on your phone or computer. Play alone or live with friends using a room code. Pick from 20 categories or Random, choose Easy, Medium or Hard, and answer timed multiple-choice questions in rounds of five, with a scoreboard after each round. It looks like a bright TV quiz stage with marquee lights, sound effects and animations, much like a pub quiz or trivia night app. Players choose a cartoon avatar, can switch on power-ups, write custom rounds of their own questions, and compete on a monthly season leaderboard. It also has picture rounds (emoji puzzles, flags), a name-that-tune round, a final wager, badges and a daily challenge. Backgrounds include a game show stage, movie theater, trivia bar, outer space and under the ocean.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -72,6 +72,21 @@ input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;b
 .themes button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0;font-weight:800;font-size:13px;color:var(--mute);min-height:44px}
 .themes i{display:block;width:100%;max-width:64px;aspect-ratio:1;border-radius:16px;border:3px solid #ffffff30;background:var(--sw)}
 .themes button[aria-pressed=true]{color:var(--ink)}.themes button[aria-pressed=true] i{border-color:var(--sun);transform:scale(1.06)}
+.flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:18px}
+.fld span{display:block;font-weight:800;color:var(--mute);font-size:15px;margin-bottom:6px}
+select{font:inherit;font-size:17px;font-weight:800;width:100%;min-height:52px;padding:8px 12px;border-radius:14px;border:3px solid #ffffff30;background:#00000066;color:var(--ink)}
+select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{color:#14262c;background:#fff}
+.pic{margin-top:12px;text-align:center}.pic.emoji{font-size:clamp(46px,13vw,80px);line-height:1.15;letter-spacing:.04em}
+.pic.flag svg{width:min(100%,280px);display:block;margin:0 auto;border-radius:6px;box-shadow:0 3px 0 #0003,0 0 0 1px #0002}
+.pic .big{font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#00000052;border:2px solid #ffffff30;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.chip.got{background:var(--sun);color:#2a1a00;border-color:var(--sun)}
+.chip small{display:block;font-weight:700;font-size:12px;opacity:.8}
+.hl{display:grid;gap:8px;margin-top:12px}.hl div{background:#00000052;border-radius:14px;padding:10px 14px;font-weight:700}.hl b{color:var(--sun);font-family:"Lilita One";font-weight:400;font-size:20px;margin-right:6px}
+.newb{background:var(--sun);color:#2a1a00;border-radius:16px;padding:12px 16px;font-weight:900;margin-top:12px;animation:pop .5s}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.avs button img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 /* setup */
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seg button{background:#00000052;border:3px solid #ffffff30;font-weight:900}
@@ -143,6 +158,9 @@ input{font:inherit;font-size:18px;min-height:52px;width:100%;padding:10px 16px;b
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
 <script src="questions.js"></script>
 <script src="questions-extra.js"></script>
+<script src="flags.js"></script>
+<script src="tunes.js"></script>
+<script src="questions-picture.js"></script>
 <script src="themes.js"></script>
 <script src="avatars.js"></script>
 <script src="firebase-config.js"></script>
@@ -168,13 +186,14 @@ const A_COLORS = ['var(--coral)','var(--sun)','var(--sky)','var(--pink)'];
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
-  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  get(k, d){ try { const v = localStorage.getItem(k); if (v == null || v === '') return d; try { return JSON.parse(v); } catch(e){ return v; } } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const AVS = window.TT_AVATARS || [];
-const avatarSvg = id => (AVS.find(a => a.id === id) || AVS[0] || {svg:''}).svg;
+const customImg = () => { try { const v = localStorage.getItem('tt_avatar_img') || ''; const u = v.startsWith('"') ? JSON.parse(v) : v; return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : ''; } catch (e) { return ''; } };
+const avatarSvg = id => { if (id === 'custom') { const u = customImg(); if (u) return `<img src="${u}" alt="Your avatar">`; } return (AVS.find(a => a.id === id) || AVS[0] || {svg:''}).svg; };
 const av = id => `<span class="av">${avatarSvg(id)}</span>`;
 const customRounds = () => { const c = store.get('tt_custom', []); return Array.isArray(c) ? c.filter(r => r && Array.isArray(r.qs)) : []; };
 window.TT_CUSTOM = customRounds;
@@ -203,8 +222,86 @@ window.TT_SEASON = {
   }
 };
 
+/* ---------- picture and sound rounds ---------- */
+const PIC = {}, LEAD = Object.assign({'Flags': "Which country's flag is this?", 'Name That Tune': 'Which tune is this?'}, window.TT_PIC_LEAD || {});
+{
+  const canFlag = c => !!(c && window.TT_drawFlag && TT_drawFlag(c));
+  for (const c in (window.TT_PIC || {})) for (const d of ['e','m','h']) for (const it of (TT_PIC[c][d] || [])) {
+    if (!Array.isArray(it) || it.length < 5) continue;
+    const code = it[6], kind = code || c === 'Flags' ? 'flag' : 'emoji';
+    if (kind === 'flag' && !canFlag(code)) continue;
+    ((PIC[c] ??= {e:[],m:[],h:[]})[d]).push({q: it.slice(0, 5), alts: Array.isArray(it[5]) ? it[5] : [], kind, v: kind === 'flag' ? code : it[0]});
+  }
+  if (!PIC.Flags && window.TT_FLAGS) {
+    const codes = Object.keys(TT_FLAGS), names = codes.map(c => TT_FLAGS[c][0]);
+    PIC.Flags = {e:[],m:[],h:[]};
+    for (const c of codes) { const [n, d] = TT_FLAGS[c]; PIC.Flags[d].push({q: ["", n, ...shuffle(names.filter(x => x !== n)).slice(0, 3)], alts: [], kind: 'flag', v: c}); }
+  }
+  if (window.TT_TUNE_ITEMS && window.TT_playTune) {
+    PIC['Name That Tune'] = {e:[],m:[],h:[]};
+    for (const d of ['e','m','h']) for (const it of TT_TUNE_ITEMS[d] || []) PIC['Name That Tune'][d].push({q: ['', ...it.slice(1, 5)], alts: [], kind: 'tune', v: it[0]});
+  }
+}
+const PCATS = Object.keys(PIC);
+
+/* ---------- player stats and badges (kept on this device) ---------- */
+const BADGES = [
+  ['rookie','Rookie','Finish your first game', s => s.games >= 1],
+  ['regular','Regular','Finish 10 games', s => s.games >= 10],
+  ['marathon','Marathon','Finish a 10-round game', s => s.marathon],
+  ['perfect','Perfect Round','Get all 5 right in a round', s => s.perfect >= 1],
+  ['onfire','On Fire','Get 10 right in a row', s => s.bestStreak >= 10],
+  ['brainiac','Brainiac','Get 250 answers right', s => s.correct >= 250],
+  ['highroller','High Roller','Win an all-in final wager', s => s.allIn],
+  ['daily','Daily Devotee','Play the daily challenge on 3 days', s => (s.dailyDays || []).length >= 3],
+  ['flags','Flag Spotter','Get 25 flags right', s => (s.kind.flag || 0) >= 25],
+  ['emoji','Emoji Whiz','Get 25 emoji puzzles right', s => (s.kind.emoji || 0) >= 25],
+  ['ear','Golden Ear','Name 15 tunes', s => (s.kind.tune || 0) >= 15],
+  ...[['Movies','Movie Buff'],['Television','TV Junkie'],['Music','Music Maestro'],['Sports','Sports Nut'],['Science','Lab Genius'],['History','History Buff'],['Geography','Globetrotter'],['Space','Space Cadet'],['Animals','Animal Whisperer'],['Food & Drink','Foodie'],['Video Games','Gamer'],['Star Wars','Jedi Master'],['The Office','Regional Manager'],['South Park','South Park Local'],['Harry Potter','Wizard'],['Marvel','Superfan'],['Disney','Disney Dreamer']]
+    .filter(([c]) => Q[c]).map(([c, l]) => ['cat-' + c, l, `Get 25 right in ${c}`, s => (s.byCat[c] || 0) >= 25])
+].map(([id, label, hint, test]) => ({id, label, hint, test}));
+const getStats = () => Object.assign({games:0, correct:0, byCat:{}, kind:{}, bestStreak:0, streak:0, perfect:0, marathon:false, allIn:false, dailyDays:[], earned:[]}, store.get('tt_stats', {}));
+const earnedBadges = () => { const st = getStats(); return st.earned.map(id => BADGES.find(b => b.id === id)).filter(Boolean); };
+window.TT_BADGES = () => earnedBadges().map(b => ({id: b.id, label: b.label}));
+const myTitle = () => { const e = earnedBadges(); return e.length ? e[e.length - 1].label : ''; };
+function trackAnswer(q, ok){
+  const st = getStats();
+  if (ok) { st.correct++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); if (!q.custom) st.byCat[q.c] = (st.byCat[q.c] || 0) + 1; if (q.pic) st.kind[q.pic.kind] = (st.kind[q.pic.kind] || 0) + 1; }
+  else st.streak = 0;
+  store.set('tt_stats', st);
+}
+function trackFinish(extra){
+  const st = Object.assign(getStats(), extra || {});
+  st.games++; if (S.rounds >= 10 && !S.daily) st.marathon = true;
+  if (S.daily && !st.dailyDays.includes(S.daily)) st.dailyDays.push(S.daily);
+  const fresh_ = BADGES.filter(b => !st.earned.includes(b.id) && b.test(st));
+  st.earned.push(...fresh_.map(b => b.id)); store.set('tt_stats', st);
+  return fresh_.map(b => b.label);
+}
+
+/* ---------- daily challenge: same 5 questions for everyone each day ---------- */
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function seeded(str){ let h = 1779033703; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353) >>> 0; let a = h; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function dailyQs(date){
+  const r = seeded('tt-daily-' + date), cats = CATS.slice().sort(), out = [], seen = new Set();
+  for (const d of ['e','e','m','m','h']) {
+    for (let tries = 0; tries < 50; tries++) {
+      const c = cats[Math.floor(r() * cats.length)], list = Q[c][d] || []; if (!list.length) continue;
+      const it = list[Math.floor(r() * list.length)]; if (seen.has(it[0])) continue; seen.add(it[0]);
+      const opts = it.slice(1, 5); for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+      out.push({c, d, text: it[0], right: it[1], opts}); break;
+    }
+  }
+  return out;
+}
+window.TT_DAILY = {
+  async submit(date, entry){ const db = await getDb(); if (!db) return false; const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    try { await db.doc(`daily/${date}/scores/${id}`).set({name: String(entry.name || 'Player').slice(0, 16), avatar: String(entry.avatar || '').slice(0, 12), score: Math.max(0, Math.min(100000, Math.round(+entry.score) || 0)), right: Math.max(0, Math.min(5, +entry.right || 0)), at: Date.now()}); return true; } catch (e) { return false; } },
+  async list(date){ const db = await getDb(); if (!db) return null; const col = db.collection(`daily/${date}/scores`); let snap; try { snap = await col.orderBy('score', 'desc').limit(200).get(); } catch (e) { snap = await col.get(); } return snap.docs.map(d => d.data()); }
+};
+
 let S; // game state
-const fresh = () => ({screen:'home', name: store.get('tt_name',''), rounds: store.get('tt_rounds',3), diff: store.get('tt_diff','m'), speed: store.get('tt_speed', false), avatar: store.get('tt_avatar', 'ace'), power: store.get('tt_power', false), style: store.get('tt_style', 'mc'), pu: null, hidden: [], dbl: false, ced: null, usedCustom: false,
+const fresh = () => ({screen:'home', name: store.get('tt_name',''), rounds: store.get('tt_rounds',3), diff: store.get('tt_diff','m'), speed: store.get('tt_speed', false), avatar: store.get('tt_avatar', 'ace'), power: store.get('tt_power', false), style: store.get('tt_style', 'mc'), wager: store.get('tt_wager', false), log: [], daily: null, final: false, pendingWager: false, wagerDone: false, newBadges: [], pu: null, hidden: [], dbl: false, ced: null, usedCustom: false,
   round:0, qi:0, score:0, rounds_log:[], used:{}, cat:null, qs:[], picked:null, left:TIME, correct:0, asked:0, paused:false});
 
 /* ---------- sound ---------- */
@@ -246,7 +343,9 @@ function clearNext(){ clearTimeout(nextId); nextId = null; }
 
 /* ---------- questions ---------- */
 function pool(cat, d){
-  if (cat.startsWith('custom:')) { const r = customRounds()[+cat.slice(7)]; return r ? r.qs.map((q, i) => ({c: r.name, id: cat + '|' + i, q, typed: r.type === 'text'})) : []; }
+  if (cat.startsWith('custom:')) { const r = customRounds()[+cat.slice(7)]; return r ? r.qs.map((q, i) => ({c: r.name, id: cat + '|' + i, q, typed: r.type === 'text', custom: true})) : []; }
+  if (PIC[cat]) { let l = PIC[cat][d] || []; let dd = d; if (l.length < PER_ROUND) { l = ['e','m','h'].flatMap(k => PIC[cat][k].map((it, i) => ({it, k, i}))); return l.map(({it, k, i}) => ({c: cat, id: cat + '|' + k + '|' + i, q: it.q, pic: it})); }
+    return l.map((it, i) => ({c: cat, id: cat + '|' + dd + '|' + i, q: it.q, pic: it})); }
   const cats = cat === 'Random' ? CATS : [cat];
   return cats.flatMap(c => (Q[c][d] || []).map((q, i) => ({c, id: c + '|' + d + '|' + i, q})));
 }
@@ -270,11 +369,16 @@ function pick(cat, d){
   return shuffle(fresh_).slice(0, PER_ROUND).map(x => {
     S.used[x.id] = 1;
     const [text, right, ...wrong] = x.q;
-    if (x.typed) return {c: x.c, text, right, alts: wrong.filter(Boolean), typed: true, opts: []};
+    if (x.typed) return {c: x.c, text, right, alts: wrong.filter(Boolean), typed: true, opts: [], custom: true};
+    if (x.pic) {
+      const base = {c: x.c, text: LEAD[x.c] || 'What is this?', right, pic: {kind: x.pic.kind, v: x.pic.v}};
+      if (S.style === 'text' && right.length <= 24 && right.trim().split(/\s+/).length <= 3) return Object.assign(base, {alts: x.pic.alts, typed: true, opts: []});
+      return Object.assign(base, {opts: shuffle([right, ...wrong])});
+    }
     if (S.style === 'text' && !x.id.startsWith('custom:') && window.TTMP?.typeable && TTMP.typedForm) {
       try { if (TTMP.typeable(x.q)) { const f = TTMP.typedForm(x.q); return {c: x.c, text: f.t || text, right: f.ans || right, alts: f.alts || [], typed: true, opts: []}; } } catch (e) {}
     }
-    return {c: x.c, text, right, opts: shuffle([right, ...wrong])};
+    return {c: x.c, text, right, opts: shuffle([right, ...wrong]), custom: !!x.custom};
   });
 }
 
@@ -301,12 +405,13 @@ const view = {
     return `<section class="screen">
       <div class="marquee">${bulbs()}<div class="inner">
         <span class="qmark" style="left:6%;top:-8%">?</span><span class="qmark" style="right:4%;bottom:-20%;transform:rotate(14deg)">?</span>
-        <div><div class="logo">Trivia<span>Time</span></div><p class="tag">${CATS.length} categories · ${CATS.reduce((n,c)=>n+Q[c].e.length+Q[c].m.length+Q[c].h.length,0)} questions</p></div>
+        <div><div class="logo">Trivia<span>Time</span></div><p class="tag">${CATS.length + PCATS.length} categories · ${CATS.reduce((n,c)=>n+Q[c].e.length+Q[c].m.length+Q[c].h.length,0) + PCATS.reduce((n,c)=>n+PIC[c].e.length+PIC[c].m.length+PIC[c].h.length,0)} questions</p></div>
       </div></div>
       <div class="home-actions">
         <button class="big" data-go="setup">Play solo</button>
         <button class="big" style="background:var(--sky);box-shadow:0 6px 0 #13798b" data-act="mp">Play with friends</button>
-        <div class="row" style="justify-content:center"><button class="ghost" data-act="season">Season leaderboard</button><button class="ghost" data-go="custom">My custom rounds</button></div>
+        <button class="big" style="background:var(--coral);color:#fff;box-shadow:0 6px 0 #b8382f" data-act="daily">Daily challenge</button>
+        <div class="row" style="justify-content:center"><button class="ghost" data-act="season">Season leaderboard</button><button class="ghost" data-go="custom">My custom rounds</button><button class="ghost" data-go="badges">Badges (${earnedBadges().length})</button></div>
       </div>
       <div class="how">${[['Pick','a category and Easy, Medium or Hard'],['Answer','5 questions, 20 seconds each'],['Score','more points for harder questions']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
       ${window.TT_THEMES ? `<div class="best"><p class="lbl">Background</p><div class="themes">${TT_THEMES.map(t=>`<button data-th="${t.id}" aria-pressed="${TT_getTheme()===t.id}"><i style="--sw:${t.swatch}"></i>${t.label}</button>`).join('')}</div></div>` : ''}
@@ -314,24 +419,24 @@ const view = {
     </section>`;
   },
   setup(){
+    const sel = (id, label, opts, val) => `<label class="fld"><span>${label}</span><select id="opt-${id}" data-opt="${id}">${opts.map(([v,t])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+    const img = customImg();
     return `<section class="screen">
       <div class="row"><button class="ic" data-go="home" aria-label="Home">${icons.home}</button><h2>New game</h2></div>
       <p class="lbl">Your name</p>
       <input id="name" maxlength="16" placeholder="Player 1" value="${esc(S.name)}" autocomplete="off">
       <p class="lbl">Your avatar</p>
-      <div class="avs">${AVS.map(a=>`<button data-av="${a.id}" aria-pressed="${S.avatar===a.id}" aria-label="${a.label}">${a.svg}</button>`).join('')}</div>
-      <p class="lbl">Number of rounds (5 questions each)</p>
-      <div class="stepper"><button data-r="-1" aria-label="Fewer rounds">–</button><span class="n" id="rn">${S.rounds}</span><button data-r="1" aria-label="More rounds">+</button></div>
-      <p class="lbl">Starting difficulty (you can change it each round)</p>
-      <div class="seg">${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" aria-pressed="${S.diff===k}">${d.label}</button>`).join('')}</div>
-      <p class="lbl">Speed bonus</p>
-      <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sp="0" aria-pressed="${!S.speed}">Off</button><button data-sp="1" aria-pressed="${S.speed}">On</button></div>
-      ${window.TTMP?.typeable ? `<p class="lbl">Answer style</p>
-      <div class="seg seg2"><button data-st="mc" aria-pressed="${S.style!=='text'}">Multiple choice</button><button data-st="text" aria-pressed="${S.style==='text'}">Type the answer</button></div>
-      <p class="note" style="margin-top:6px">With Type the answer, questions with long answers still show choices.</p>` : ''}
-      <p class="lbl">Power-ups (50/50, +10 seconds, double points; each once per game)</p>
-      <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-pw="0" aria-pressed="${!S.power}">Off</button><button data-pw="1" aria-pressed="${S.power}">On</button></div>
-      <p class="note">Scoring: Easy 100, Medium 200, Hard 300 points per right answer. With the speed bonus on, fast answers earn up to 50% extra. Double points doubles one answer. 20 seconds per question.</p>
+      <div class="avs">${img ? `<button data-av="custom" aria-pressed="${S.avatar==='custom'}" aria-label="Your own avatar"><img src="${img}" alt=""></button>` : ''}${AVS.map(a=>`<button data-av="${a.id}" aria-pressed="${S.avatar===a.id}" aria-label="${a.label}">${a.svg}</button>`).join('')}</div>
+      ${window.TTMP?.editAvatar ? `<div class="row" style="margin-top:10px"><button class="ghost" data-act="editav">${img ? 'Redraw my avatar' : 'Draw your own avatar'}</button></div>` : ''}
+      <div class="flds">
+        ${sel('rounds', 'Rounds (5 questions each)', Array.from({length:10}, (_, k) => [k + 1, (k + 1) + (k ? ' rounds' : ' round')]), S.rounds)}
+        ${sel('diff', 'Starting difficulty', [['e','Easy'],['m','Medium'],['h','Hard']], S.diff)}
+        ${window.TTMP?.typeable ? sel('style', 'Answer style', [['mc','Multiple choice'],['text','Type the answer']], S.style) : ''}
+        ${sel('speed', 'Speed bonus', [['0','Off'],['1','On: up to 50% extra for fast answers']], S.speed ? 1 : 0)}
+        ${sel('power', 'Power-ups', [['0','Off'],['1','On: 50/50, +10 sec, double points']], S.power ? 1 : 0)}
+        ${sel('wager', 'Final wager', [['0','Off'],['1','On: bet your points on one last question']], S.wager ? 1 : 0)}
+      </div>
+      <p class="note">Scoring: Easy 100, Medium 200, Hard 300 points per right answer. With Type the answer, questions with long answers still show choices. Power-ups can each be used once per game. 20 seconds per question.</p>
       <div class="foot"><button class="big" data-act="begin">Let's go</button></div>
     </section>`;
   },
@@ -346,6 +451,8 @@ const view = {
         <button class="cat rand" data-cat="Random">Random mix</button>
         ${CATS.map((c,i)=>`<button class="cat" style="--c:${COLORS[i%COLORS.length]}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
       </div>
+      ${PCATS.length ? `<p class="lbl">Picture and sound rounds</p>
+      <div class="cats">${PCATS.map((c,i)=>`<button class="cat" style="--c:${['#ffc83d','#ff8a7a','#6fd6ea','#ff9ccb','#9fe3b8'][i%5]}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       <p class="lbl">Your custom rounds</p>
       <div class="cats">${customRounds().map((r,i)=> r.qs.length >= PER_ROUND ? `<button class="cat" style="--c:#fff7ea" data-cat="custom:${i}">${esc(r.name)}</button>` : '').join('')}
         <button class="ghost" data-act="newcustom">+ Make a custom round</button></div>
@@ -358,8 +465,11 @@ const view = {
       ${hud(true)}
       <div class="timer${S.left<=5?' low':''}"><i style="transform:scaleX(${Math.min(1, S.left/TIME)})"></i></div>
       <div class="qcard">
-        <div class="meta"><span>${esc(q.c)} · ${DIFF[S.diff].label}</span><span>Question ${S.qi+1} of ${PER_ROUND} · <span id="secs">${Math.ceil(S.left)}</span>s</span></div>
+        <div class="meta"><span>${S.final ? `Final wager · ${S.bet.toLocaleString()} points` : `${esc(q.c)} · ${DIFF[q.d || S.diff].label}`}</span><span>Question ${S.qi+1} of ${S.qs.length} · <span id="secs">${Math.ceil(S.left)}</span>s</span></div>
         <h3>${esc(q.text)}</h3>
+        ${q.pic?.kind === 'emoji' ? `<div class="pic emoji">${esc(q.pic.v)}</div>` : ''}
+        ${q.pic?.kind === 'flag' ? `<div class="pic flag">${window.TT_drawFlag ? TT_drawFlag(q.pic.v) : ''}</div>` : ''}
+        ${q.pic?.kind === 'tune' ? `<div class="pic"><button class="big" data-act="tune">Play the tune</button></div>` : ''}
       </div>
       ${q.typed ? `<form class="typed" id="tform">
         <input id="tans" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" value="${esc(done ? S.typedAns || '' : '')}" ${done?'disabled':''} class="${done ? (S.wasOk ? 'ok' : 'no') : ''}">
@@ -377,18 +487,49 @@ const view = {
     </section>`;
   },
   board(){
-    const last = S.round >= S.rounds, best = Math.max(...S.rounds_log.map(r=>r.pts), 1);
+    const last = S.round >= S.rounds && !S.pendingWager, best = Math.max(...S.rounds_log.map(r=>r.pts), 1);
     return `<section class="screen">
       ${hud()}
-      <h2>${last ? 'Final scoreboard' : `Round ${S.round} scoreboard`}</h2>
-      <div class="board">${S.rounds_log.map((r,i)=>`<div class="bar"><span>Round ${i+1}<br><small style="color:var(--mute)">${esc(r.cat)} · ${DIFF[r.d].label}</small></span><div class="t"><i style="width:${r.pts/best*100}%;--c:${COLORS[i%COLORS.length]}"></i></div><span class="v">${r.pts.toLocaleString()}</span></div>`).join('')}</div>
-      <div class="total"><div class="row" style="flex-wrap:nowrap">${av(S.avatar)}<div><p style="font-weight:800">${esc(S.name || 'Player 1')}, total score</p><p style="color:#4b6870;font-weight:700">${S.correct} of ${S.asked} right</p></div></div><span class="disp">${S.score.toLocaleString()}</span></div>
-      ${last ? finalStats() : `<p class="note">${S.rounds - S.round} round${S.rounds - S.round === 1 ? '' : 's'} to go.</p>`}
-      <div class="foot">${last ? '<button class="ghost" data-go="home">Home</button><button class="big" data-act="again">Play again</button>' : '<button class="big" data-act="nextround">Next round</button>'}</div>
+      <h2>${last ? (S.daily ? 'Daily challenge done' : 'Final scoreboard') : `Round ${S.round} scoreboard`}</h2>
+      <div class="board">${S.rounds_log.map((r,i)=>`<div class="bar"><span>${r.final ? 'Final' : 'Round ' + (i+1)}<br><small style="color:var(--mute)">${esc(r.cat)} · ${r.label || DIFF[r.d].label}</small></span><div class="t"><i style="width:${Math.max(0, r.pts)/best*100}%;--c:${COLORS[i%COLORS.length]}"></i></div><span class="v">${r.pts.toLocaleString()}</span></div>`).join('')}</div>
+      <div class="total"><div class="row" style="flex-wrap:nowrap">${av(S.avatar)}<div><p style="font-weight:800">${esc(S.name || 'Player 1')}${myTitle() ? ` · ${esc(myTitle())}` : ''}</p><p style="color:#4b6870;font-weight:700">${S.correct} of ${S.asked} right</p></div></div><span class="disp">${S.score.toLocaleString()}</span></div>
+      ${last ? finalStats() : S.pendingWager ? '<p class="note">One more question: bet some of your points on it.</p>' : `<p class="note">${S.rounds - S.round} round${S.rounds - S.round === 1 ? '' : 's'} to go.</p>`}
+      <div class="foot">${last ? (S.daily ? '<button class="ghost" data-go="home">Home</button><button class="big" data-act="daily">See today\'s board</button>' : '<button class="ghost" data-go="home">Home</button><button class="big" data-act="again">Play again</button>') : S.pendingWager ? '<button class="big" data-go="wager">Go to the final wager</button>' : '<button class="big" data-act="nextround">Next round</button>'}</div>
     </section>`;
   }
 };
 Object.assign(view, {
+  wager(){
+    const opts = [[0,'Nothing (play for fun)'],[.25,'A quarter'],[.5,'Half'],[.75,'Three quarters'],[1,'Everything (all in)']];
+    return `<section class="screen">
+      ${hud()}
+      <h2>Final wager</h2>
+      <p class="note">You have ${S.score.toLocaleString()} points. Choose how much to bet, then answer one Hard question. Right adds your bet, wrong takes it away.</p>
+      <div class="flds"><label class="fld"><span>Your bet</span><select id="bet">${opts.map(([v,t])=>`<option value="${v}" ${v===.5?'selected':''}>${t}: ${Math.round(S.score*v).toLocaleString()} points</option>`).join('')}</select></label></div>
+      <div class="foot"><button class="big" data-act="wagergo">Show me the question</button></div>
+    </section>`;
+  },
+  badges(){
+    const st = getStats();
+    return `<section class="screen">
+      <div class="row"><button class="ic" data-go="home" aria-label="Home">${icons.home}</button><h2>Badges</h2></div>
+      <p class="note">Earn badges by playing solo on this device. Your newest badge is your title.</p>
+      <div class="stats"><div><b>${st.games}</b>games</div><div><b>${st.correct}</b>right answers</div><div><b>${st.bestStreak}</b>best streak</div></div>
+      <p class="lbl">${st.earned.length} of ${BADGES.length} earned</p>
+      <div class="chips">${BADGES.map(b => `<span class="chip ${st.earned.includes(b.id) ? 'got' : ''}">${esc(b.label)}<small>${esc(b.hint)}</small></span>`).join('')}</div>
+    </section>`;
+  },
+  daily(){
+    const d = today(), mine = store.get('tt_daily', {}), played = mine.date === d;
+    return `<section class="screen">
+      <div class="row"><button class="ic" data-go="home" aria-label="Home">${icons.home}</button><h2>Daily challenge</h2></div>
+      <p class="note">Everyone gets the same 5 questions today: 2 Easy, 2 Medium and 1 Hard. One try per day.</p>
+      ${played ? `<div class="total"><div><p style="font-weight:800">Your score today</p><p style="color:#4b6870;font-weight:700">${mine.right} of 5 right</p></div><span class="disp">${(+mine.score).toLocaleString()}</span></div>`
+        : `<div class="foot" style="margin-top:0;padding-top:18px"><button class="big" data-act="dailygo">Play today's 5</button></div>`}
+      <p class="lbl">Today's board</p>
+      <div class="best season" style="width:100%"><ol id="dlist"><li><span>Loading…</span></li></ol></div>
+    </section>`;
+  },
   custom(){
     const rs = customRounds();
     return `<section class="screen">
@@ -432,6 +573,14 @@ Object.assign(view, {
     </section>`;
   }
 });
+async function loadDaily(){
+  const el = () => document.getElementById('dlist');
+  let rows = null; try { rows = await TT_DAILY.list(today()); } catch (e) {}
+  if (!el()) return;
+  if (!rows) { el().innerHTML = '<li><span>The daily board is not available here. Open TriviaTime in Claude while signed in.</span></li>'; return; }
+  el().innerHTML = rows.length ? rows.sort((a, b) => b.score - a.score).slice(0, 50).map((r, i) => `<li><span class="n">${i + 1}. ${av(r.avatar)}<span>${esc(r.name)}<small>${+r.right || 0} of 5 right</small></span></span><span>${(+r.score || 0).toLocaleString()}</span></li>`).join('')
+    : '<li><span>Nobody has played today yet.</span></li>';
+}
 async function loadSeason(){
   const el = () => document.getElementById('slist');
   let rows = null; try { rows = await TT_SEASON.list(); } catch (e) {}
@@ -447,19 +596,33 @@ async function loadSeason(){
   el().innerHTML = list.length ? list.slice(0, 50).map((p, i) => `<li><span class="n">${i + 1}. ${av(p.avatar)}<span>${esc(p.name)}<small>${p.games} game${p.games === 1 ? '' : 's'} · best ${p.best.toLocaleString()}</small></span></span><span>${p.pts.toLocaleString()}</span></li>`).join('')
     : '<li><span>No games yet this season. Finish a game to get on the board.</span></li>';
 }
+function highlights(){
+  const L = S.log.filter(x => !x.final); if (!L.length) return '';
+  const fast = L.filter(x => x.ok).sort((a, b) => a.t - b.t)[0];
+  let run = 0, best = 0; for (const x of L) { run = x.ok ? run + 1 : 0; best = Math.max(best, run); }
+  const byC = {}; for (const x of L) if (x.ok) byC[x.c] = (byC[x.c] || 0) + 1;
+  const topC = Object.entries(byC).sort((a, b) => b[1] - a[1])[0];
+  const miss = L.filter(x => !x.ok).sort((a, b) => 'hme'.indexOf(a.d) - 'hme'.indexOf(b.d))[0];
+  return `<p class="lbl">Game highlights</p><div class="hl">
+    ${fast ? `<div><b>${fast.t.toFixed(1)}s</b>fastest right answer</div>` : ''}
+    <div><b>${best}</b>longest streak of right answers</div>
+    ${topC ? `<div><b>${topC[1]}</b>right in ${esc(topC[0])}, your best category</div>` : ''}
+    ${miss ? `<div><b>Toughest</b>${esc(miss.text)} <span style="color:var(--mute)">Answer: ${esc(miss.right)}</span></div>` : ''}</div>`;
+}
 function finalStats(){
   const best = bestList(), rank = best.findIndex(b => b.t === S.savedAt) + 1;
-  return `<div class="stats"><div><b>${S.asked ? Math.round(S.correct/S.asked*100) : 0}%</b>accuracy</div><div><b>${S.rounds}</b>rounds</div><div><b>${rank ? '#' + rank : '–'}</b>on this device</div></div>${S.usedCustom ? '<p class="note">This game had a custom round, so it was not added to the season leaderboard.</p>' : `<p class="note">${S.seasonSaved === false ? 'Could not reach the season leaderboard this time.' : 'Added to the ' + esc(SEASON_NAME) + ' season leaderboard.'}</p>`}`;
+  if (S.daily) return `${S.newBadges.length ? `<div class="newb">New badge${S.newBadges.length > 1 ? 's' : ''}: ${S.newBadges.map(esc).join(', ')}</div>` : ''}${highlights()}<p class="note">${S.dailySaved === false ? 'Could not reach the daily board this time.' : "Added to today's daily board."}</p>`;
+  return `${S.newBadges.length ? `<div class="newb">New badge${S.newBadges.length > 1 ? 's' : ''}: ${S.newBadges.map(esc).join(', ')}</div>` : ''}<div class="stats"><div><b>${S.asked ? Math.round(S.correct/S.asked*100) : 0}%</b>accuracy</div><div><b>${S.rounds}</b>rounds</div><div><b>${rank ? '#' + rank : '–'}</b>on this device</div></div>${S.usedCustom ? '<p class="note">This game had a custom round, so it was not added to the season leaderboard.</p>' : `<p class="note">${S.seasonSaved === false ? 'Could not reach the season leaderboard this time.' : 'Added to the ' + esc(SEASON_NAME) + ' season leaderboard.'}</p>`}${highlights()}`;
 }
 function resultBar(q){
   const ok = S.wasOk;
   const msg = S.picked === -1 ? "Time's up!" : ok ? 'Correct!' : 'Not quite';
-  return `<div class="result"><div><p class="msg">${msg}</p>${ok ? `<p class="gain">+${S.gain}</p>` : `<p style="font-weight:800">Answer: ${esc(q.right)}</p>`}</div>
-    <button class="big" data-act="next">${S.qi + 1 < PER_ROUND ? 'Next question' : 'See scoreboard'}</button></div>`;
+  return `<div class="result"><div><p class="msg">${msg}</p>${ok ? `<p class="gain">+${S.gain.toLocaleString()}</p>` : `${S.final && S.bet ? `<p class="gain" style="color:var(--coral)">-${S.bet.toLocaleString()}</p>` : ''}<p style="font-weight:800">Answer: ${esc(q.right)}</p>`}</div>
+    <button class="big" data-act="next">${S.qi + 1 < S.qs.length ? 'Next question' : S.final || S.daily ? 'See final scores' : 'See scoreboard'}</button></div>`;
 }
 function hud(inQ){
   return `<div class="hud">
-    <span class="pill">Round ${Math.min(S.round + 1, S.rounds)}/${S.rounds}</span>
+    <span class="pill">${S.daily ? 'Daily' : S.final || S.pendingWager ? 'Final' : `Round ${Math.min(S.round + 1, S.rounds)}/${S.rounds}`}</span>
     <span class="score">${S.score.toLocaleString()}</span><span class="sp"></span>
     <button class="ic" data-act="mute" aria-label="${muted?'Sound on':'Sound off'}">${muted?icons.off:icons.on}</button>
     ${inQ ? `<button class="ic" data-act="pause" aria-label="Pause">${icons.pause}</button><button class="ic" data-act="skip" aria-label="Skip question">${icons.skip}</button>` : ''}
@@ -489,36 +652,58 @@ function confetti(){
 /* ---------- game flow ---------- */
 function go(screen){ S.screen = screen; render(); window.scrollTo(0,0); }
 function startRound(cat){
-  S.cat = cat; if (cat.startsWith('custom:')) S.usedCustom = true; S.qs = pick(cat, S.diff); S.qi = 0; S.roundPts = 0;
+  S.cat = cat; if (cat.startsWith('custom:')) S.usedCustom = true; S.qs = pick(cat, S.diff); S.qi = 0; S.roundPts = 0; S.roundRight = 0;
   showQ();
 }
-function showQ(){ S.picked = null; S.left = TIME; S.gain = 0; S.hidden = []; S.dbl = false; go('q'); startTimer(); document.getElementById('tans')?.focus(); }
+function showQ(){ S.picked = null; S.left = TIME; S.gain = 0; S.hidden = []; S.dbl = false; go('q'); startTimer(); document.getElementById('tans')?.focus();
+  const q = S.qs[S.qi]; if (q.pic?.kind === 'tune' && !muted && window.TT_playTune) setTimeout(() => { if (S.qs[S.qi] === q && S.picked === null) TT_playTune(q.pic.v); }, 350); }
 function answer(i, typed){
   if (S.picked !== null) return;
   stopTimer();
   const q = S.qs[S.qi]; S.picked = i; S.asked++;
   if (q.typed && i === -1) typed = document.getElementById('tans')?.value || '';
   const ok = q.typed ? !!typed && i >= 0 && matchAnswer(typed, q.right, q.alts) : i >= 0 && q.opts[i] === q.right;
-  S.typedAns = typed || ''; S.wasOk = ok;
-  if (ok) {
-    S.gain = Math.round(100 * DIFF[S.diff].mult * (1 + (S.speed ? .5 * Math.min(TIME, S.left) / TIME : 0)) / 10) * 10 * (S.dbl ? 2 : 1);
-    S.score += S.gain; S.roundPts += S.gain; S.correct++; sfx.right();
+  S.typedAns = typed || ''; S.wasOk = ok; window.TT_stopTune?.();
+  S.log.push({c: q.c, d: q.d || S.diff, ok, t: Math.max(0, Math.min(TIME, TIME - S.left + (S.pu && S.pu.time === 0 && S.left > TIME ? 0 : 0))), text: q.text + (q.pic?.kind === 'emoji' ? ' ' + q.pic.v : ''), right: q.right, final: S.final});
+  if (!S.final) trackAnswer(q, ok);
+  if (S.final) {
+    S.gain = ok ? S.bet : -S.bet; S.score += S.gain; S.roundPts = S.gain;
+    if (ok) { S.correct++; sfx.right(); } else (i === -1 ? sfx.timeup : sfx.wrong)();
+  } else if (ok) {
+    S.gain = Math.round(100 * DIFF[q.d || S.diff].mult * (1 + (S.speed ? .5 * Math.min(TIME, S.left) / TIME : 0)) / 10) * 10 * (S.dbl ? 2 : 1);
+    S.score += S.gain; S.roundPts += S.gain; S.correct++; S.roundRight = (S.roundRight || 0) + 1; sfx.right();
   } else (i === -1 ? sfx.timeup : sfx.wrong)();
   render();
   nextId = setTimeout(() => { if (!S.paused) next(); }, AUTO_NEXT);
 }
 function next(){
-  clearNext();
-  if (S.qi + 1 < PER_ROUND) { S.qi++; showQ(); return; }
-  S.rounds_log.push({cat: S.cat === 'Random' ? 'Random mix' : S.cat.startsWith('custom:') ? (customRounds()[+S.cat.slice(7)]?.name || 'Custom') : S.cat, d: S.diff, pts: S.roundPts});
+  clearNext(); window.TT_stopTune?.();
+  if (S.qi + 1 < S.qs.length) { S.qi++; showQ(); return; }
+  if (S.final) {
+    S.final = false; S.wagerDone = true;
+    S.rounds_log.push({cat: 'Final wager', d: 'h', label: `bet ${S.bet.toLocaleString()}`, pts: S.gain, final: true});
+    finish(S.wasOk && S.betAll ? {allIn: true} : null); return;
+  }
+  if (S.roundRight === S.qs.length && S.qs.length >= PER_ROUND) { const st = getStats(); st.perfect++; store.set('tt_stats', st); }
+  S.rounds_log.push({cat: S.daily ? 'Daily challenge' : S.cat === 'Random' ? 'Random mix' : S.cat.startsWith('custom:') ? (customRounds()[+S.cat.slice(7)]?.name || 'Custom') : S.cat, d: S.diff, label: S.daily ? 'Mixed' : '', pts: S.roundPts});
   S.round++;
   if (S.round >= S.rounds) {
-    S.savedAt = Date.now();
+    if (S.wager && !S.wagerDone && !S.daily && S.score > 0) { S.pendingWager = true; sfx.round(); go('board'); return; }
+    finish();
+  } else { sfx.round(); go('board'); }
+}
+function finish(extra){
+  S.pendingWager = false; S.savedAt = Date.now();
+  if (S.daily) {
+    store.set('tt_daily', {date: S.daily, score: S.score, right: S.correct});
+    const t = S.savedAt; TT_DAILY.submit(S.daily, {name: S.name || 'Player 1', avatar: S.avatar, score: S.score, right: S.correct}).then(ok => { if (S.savedAt === t) { S.dailySaved = ok; if (S.screen === 'board') render(); } });
+  } else {
     const best = bestList(); best.push({name: S.name || 'Player 1', avatar: S.avatar, score: S.score, t: S.savedAt});
     if (!S.usedCustom) { const t = S.savedAt; TT_SEASON.submit({name: S.name || 'Player 1', avatar: S.avatar, score: S.score, mode: 'solo'}).then(ok => { if (S.savedAt === t) { S.seasonSaved = ok; if (S.screen === 'board') render(); } }); }
     best.sort((a,b) => b.score - a.score); store.set('tt_best', best.slice(0, 10));
-    sfx.fanfare(); go('board'); confetti();
-  } else { sfx.round(); go('board'); }
+  }
+  S.newBadges = trackFinish(extra);
+  sfx.fanfare(); go('board'); confetti();
 }
 function skip(){
   if (S.picked === null) { stopTimer(); S.picked = -1; S.asked++; S.wasOk = false; }
@@ -540,12 +725,31 @@ app.addEventListener('click', e => {
   if (b.dataset.a !== undefined) { answer(+b.dataset.a); return; }
   act(b.dataset.act, b);
 });
+app.addEventListener('change', e => {
+  const el = e.target, k = el.dataset?.opt; if (!k) return;
+  let v = el.value; if (['speed','power','wager'].includes(k)) v = v === '1'; if (k === 'rounds') v = Math.max(1, Math.min(10, +v || 3));
+  S[k] = v; store.set('tt_' + k, v); sfx.click();
+});
 app.addEventListener('submit', e => { if (e.target.id !== 'tform') return; e.preventDefault(); const v = document.getElementById('tans').value; if (v.trim() && S.picked === null) answer(0, v); });
 document.body.addEventListener('click', e => { const b = e.target.closest('#ov button'); if (b) act(b.dataset.act); });
 function cedRead(){ const n = document.getElementById('cname'); if (n && S.ced) S.ced.name = n.value.trim().slice(0, 30); }
 function act(a, b){
   switch (a) {
     case 'season': sfx.click(); go('season'); loadSeason(); break;
+    case 'daily': sfx.click(); stopTimer(); clearNext(); { const keep = {name: S.name, avatar: S.avatar}; S = Object.assign(fresh(), keep); } go('daily'); loadDaily(); break;
+    case 'dailygo': {
+      const d = today(); if (store.get('tt_daily', {}).date === d) { render(); break; }
+      Object.assign(S, {daily: d, rounds: 1, round: 0, score: 0, rounds_log: [], correct: 0, asked: 0, used: {}, log: [], pu: null, speed: false, cat: 'Daily challenge', qs: dailyQs(d), qi: 0, roundPts: 0, roundRight: 0, usedCustom: false, newBadges: []});
+      sfx.round(); showQ(); break;
+    }
+    case 'wagergo': {
+      const pct = +document.getElementById('bet').value || 0; S.bet = Math.round(S.score * pct); S.betAll = pct === 1 && S.bet > 0;
+      const p = pool('Random', 'h').filter(x => !S.used[x.id]), x = shuffle(p.length ? p : pool('Random', 'h'))[0]; S.used[x.id] = 1;
+      const [text, right, ...wrong] = x.q; S.qs = [{c: x.c, d: 'h', text, right, opts: shuffle([right, ...wrong])}];
+      S.final = true; S.qi = 0; S.roundPts = 0; S.hidden = []; showQ(); break;
+    }
+    case 'tune': if (S.screen === 'q' && window.TT_playTune) TT_playTune(S.qs[S.qi].pic.v); break;
+    case 'editav': if (window.TTMP?.editAvatar) { S.name = document.getElementById('name')?.value.trim().slice(0, 16) ?? S.name; TTMP.editAvatar(() => { if (customImg()) { S.avatar = 'custom'; store.set('tt_avatar', 'custom'); } render(); }); } break;
     case 'newcustom': S.cback = S.screen === 'cats' ? 'cats' : 'custom'; S.ced = {i: -1, name: '', type: 'mc', qs: []}; go('cedit'); break;
     case 'cedit': { const r = customRounds()[+b.dataset.i]; if (r) { S.cback = 'custom'; S.ced = {i: +b.dataset.i, name: r.name, type: r.type === 'text' ? 'text' : 'mc', qs: r.qs.slice()}; go('cedit'); } break; }
     case 'cdel': { const rs = customRounds(); rs.splice(+b.dataset.i, 1); store.set('tt_custom', rs); render(); break; }
@@ -583,12 +787,13 @@ function act(a, b){
     case 'begin':
       S.name = document.getElementById('name').value.trim().slice(0,16);
       store.set('tt_name', S.name); store.set('tt_rounds', S.rounds); store.set('tt_diff', S.diff); store.set('tt_speed', S.speed); store.set('tt_power', S.power);
-      Object.assign(S, {round:0, score:0, rounds_log:[], correct:0, asked:0, used:{}, usedCustom:false, seasonSaved:null, pu: S.power ? {fifty:1, time:1, dbl:1} : null});
+      ['rounds','diff','style','speed','power','wager'].forEach(k => { const el = document.getElementById('opt-' + k); if (el) { let v = el.value; if (['speed','power','wager'].includes(k)) v = v === '1'; if (k === 'rounds') v = +v || 3; S[k] = v; store.set('tt_' + k, v); } });
+      Object.assign(S, {round:0, score:0, rounds_log:[], correct:0, asked:0, used:{}, log:[], usedCustom:false, seasonSaved:null, daily:null, final:false, pendingWager:false, wagerDone:false, newBadges:[], pu: S.power ? {fifty:1, time:1, dbl:1} : null});
       sfx.round(); go('cats'); break;
     case 'mp': sfx.click(); if (window.TTMP) TTMP.open(); break;
     case 'next': next(); break;
     case 'nextround': sfx.click(); go('cats'); break;
-    case 'again': { const keep = {name:S.name, rounds:S.rounds, diff:S.diff, speed:S.speed, power:S.power, avatar:S.avatar, style:S.style}; S = Object.assign(fresh(), keep); go('setup'); break; }
+    case 'again': { const keep = {name:S.name, rounds:S.rounds, diff:S.diff, speed:S.speed, power:S.power, avatar:S.avatar, style:S.style, wager:S.wager}; S = Object.assign(fresh(), keep); go('setup'); break; }
     case 'mute': muted = !muted; store.set('tt_muted', muted); render(); break;
     case 'pause': if (S.screen === 'q') { S.paused = true; stopTimer(); clearNext(); overlay('pause'); } break;
     case 'resume': S.paused = false; closeOv(); if (S.picked === null) startTimer(); else nextId = setTimeout(next, AUTO_NEXT); break;
@@ -611,7 +816,7 @@ function start(saved){
   S = Object.assign(fresh(), saved && saved.screen ? saved : {});
   if (!CATS.length) { app.innerHTML = '<p class="center" style="margin-top:30vh">The question bank did not load. Please reload the page.</p>'; return; }
   if (S.screen === 'q') { S.paused = S.picked === null; render(); if (S.picked !== null) nextId = setTimeout(next, AUTO_NEXT); }
-  else { render(); if (S.screen === 'season') loadSeason(); }
+  else { render(); if (S.screen === 'season') loadSeason(); if (S.screen === 'daily') loadDaily(); }
 }
 window.TT_SFX = n => ({join:sfx.click, pick:sfx.click, tick:sfx.tick, right:sfx.right, wrong:sfx.wrong, reveal:sfx.round, board:sfx.round, win:sfx.fanfare}[n] || (()=>{}))();
 if (window.TTMP) TTMP.onClose = () => { window.TT_restoreTheme?.(); if (S.screen === 'home') render(); };

@@ -100,13 +100,132 @@
   const lsRaw = k => { try { const v = localStorage.getItem(k); if (v == null) return null; try { const j = JSON.parse(v); return typeof j === 'string' || typeof j === 'number' ? String(j) : v; } catch { return v; } } catch { return null; } };
   const lsPut = (k, v) => { try { const old = localStorage.getItem(k); localStorage.setItem(k, old && old.startsWith('"') ? JSON.stringify(v) : String(v)); } catch { } };
   const AV_COL = ['#e84a5f', '#2a7de1', '#e8a317', '#22a06b', '#9b5de5', '#f15bb5', '#00bbf9', '#fb5607'];
-  function avatarHTML(id, n, size = 32) {
-    const a = avatars().find(x => String(x.id) === String(id));
+  function avatarHTML(id, n, size = 32, pid) {
+    if (String(id) === 'custom') { const img = (pid && AVIMG[pid]) || ((!pid || pid === myId) ? localImg() : null); if (okImg(img)) return `<span class="av" style="width:${size}px;height:${size}px"><img src="${img}" alt=""></span>`; }
+    const a = avatars().find(x => String(x.id) === String(id) && String(x.id) !== 'custom');
     if (a && typeof a.svg === 'string') return `<span class="av" style="width:${size}px;height:${size}px">${a.svg}</span>`; // svg is the page's own artwork, not player input
     const h = [...String(n || '?')].reduce((t, c) => t + c.charCodeAt(0), 0);
     return `<span class="av av0" style="width:${size}px;height:${size}px;background:${AV_COL[h % AV_COL.length]};font-size:${size * .5}px">${esc((String(n || '?').trim()[0] || '?').toUpperCase())}</span>`;
   }
-  const myAv = () => { const v = lsRaw('tt_avatar'); const L = avatars(); return v != null && L.some(a => String(a.id) === v) ? v : (L[0] ? String(L[0].id) : ''); };
+  const myAv = () => { const v = lsRaw('tt_avatar'); if (v === 'custom' && okImg(localImg())) return 'custom'; const L = avatars().filter(a => String(a.id) !== 'custom'); return v != null && L.some(a => String(a.id) === v) ? v : (L[0] ? String(L[0].id) : ''); };
+  /* custom avatars: tt_avatar = 'custom' + tt_avatar_img (data URL). In live rooms they travel apart from the game state. */
+  const AVIMG = {};
+  const okImg = u => typeof u === 'string' && u.length < 12000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+  const localImg = () => { try { const u = localStorage.getItem('tt_avatar_img'); return okImg(u) ? u : null; } catch { return null; } };
+  function shrinkImg(u, px = 64, q = .6) {
+    return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(im, 0, 0, px, px); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => res(null); im.src = u; });
+  }
+  let avRoom = null;
+  async function avJoin(code) {
+    await avLeave();
+    const img = me.v === 'custom' ? localImg() : null, small = img ? await shrinkImg(img) : null;
+    if (small) AVIMG[myId] = small;
+    try {
+      if (room?._fb) {
+        if (mode !== 'player') { if (small) await room.hostAvatar(me.n, small); } // host() sets mode after this runs
+        else if (small) await presence({ img: small });
+        avRoom = { leave: async () => { } };
+      } else if (roomNs?.join) {
+        const r = await roomNs.join('tt-' + code.toLowerCase() + '-av');
+        const off = r.onPeers(ch => { let any = false; for (const p of ch.peers) { const pr = p.presence || {}; if (typeof pr.id === 'string' && okImg(pr.img) && AVIMG[pr.id] !== pr.img) { AVIMG[pr.id.slice(0, 24)] = pr.img; any = true; } } if (any && view) render(view.raw, view.recv, true); });
+        if (small) await r.presence({ id: myId, img: small });
+        avRoom = { leave: async () => { off(); await r.leave(); } };
+      }
+    } catch (e) { console.warn('[TTMP] avatar', e); }
+  }
+  async function avLeave() { const r = avRoom; avRoom = null; try { await r?.leave(); } catch { } }
+
+  /* emoji reactions + confetti (presence rx: {e, t, n}) */
+  const RX = ['👏', '😂', '😮', '🔥', '🎉', '❤️', '🤯', '👎'];
+  const rxSeen = new Map(); let rxLast = 0;
+  function sendReaction(e) {
+    if (!RX.includes(e) || Date.now() - rxLast < 600 || !room) return;
+    rxLast = Date.now();
+    const rx = { e, t: Date.now(), n: String(me.n || (mode === 'host' ? 'Host' : 'Player')).slice(0, 16) };
+    presence({ rx }); floatEmoji(e, 'You', myId);
+  }
+  function fxOnPeers(peers) {
+    for (const p of peers) {
+      if (p.sameTab) continue;
+      const rx = p.presence?.rx, key = p.peer, t = Number(rx?.t) || 0;
+      if (!rxSeen.has(key)) { rxSeen.set(key, t); continue; } // first sight: remember, don't replay an old reaction
+      if (!rx || !RX.includes(rx.e)) continue;
+      if (rxSeen.get(key) === t) continue;
+      rxSeen.set(key, t); floatEmoji(rx.e, String(rx.n || '').slice(0, 16), p.presence?.id);
+    }
+  }
+  function fxLayer() { let l = document.getElementById('ttfx'); if (!l) { l = document.createElement('div'); l.id = 'ttfx'; document.body.appendChild(l); } return l; }
+  function floatEmoji(e, n, pid) {
+    if (!ui) return;
+    const tile = pid && ui.querySelector(`[data-v="${window.CSS.escape(pid)}"]`), r = tile?.getBoundingClientRect();
+    const el = document.createElement('div'); el.className = 'ttfl';
+    el.style.left = (r ? r.left + r.width / 2 - 20 : 20 + Math.random() * (innerWidth - 80)) + 'px';
+    el.style.top = (r ? r.top + r.height / 2 : innerHeight - 120) + 'px';
+    const em = document.createElement('b'); em.textContent = e; const lb = document.createElement('small'); lb.textContent = n;
+    el.append(em, lb); fxLayer().appendChild(el); setTimeout(() => el.remove(), 2600);
+    if (e === '🎉') confetti(60);
+  }
+  function confetti(n = 120) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const L = fxLayer(), cols = ['#ffcf33', '#e84a5f', '#2a7de1', '#22a06b', '#9b5de5', '#f15bb5'];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('i'); c.className = 'ttcf';
+      c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+      c.style.animationDuration = 1.8 + Math.random() * 1.6 + 's'; c.style.animationDelay = Math.random() * .5 + 's';
+      c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); c.style.transform = `rotate(${Math.random() * 360}deg)`;
+      L.appendChild(c); setTimeout(() => c.remove(), 4200);
+    }
+  }
+
+  /* avatar editor: draw, or take a photo where a camera is allowed. TTMP.editAvatar(onDone) */
+  function editAvatar(onDone) {
+    ensureCSS();
+    const wrap = document.createElement('div'); wrap.className = 'ttmp ttav-ed'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Make your avatar');
+    const cols = ['#000000', '#ffffff', '#e84a5f', '#ff9f1c', '#ffcf33', '#22a06b', '#2a7de1', '#9b5de5', '#f15bb5', '#8d5524', '#f1c27d'];
+    const camOk = !!(navigator.mediaDevices?.getUserMedia) && !(window.claude?.use && !window.TT_FIREBASE);
+    wrap.innerHTML = `<main><h2>Make your avatar</h2><div class="avwrap"><canvas width="240" height="240"></canvas><video playsinline muted hidden></video></div>
+<div class="pal">${cols.map((c, i) => `<button type="button" class="sw${i === 0 ? ' on' : ''}" data-col="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
+<div class="pu"><button type="button" class="ghost" data-sz="4">Thin</button><button type="button" class="ghost" data-sz="10">Medium</button><button type="button" class="ghost" data-sz="22">Thick</button><button type="button" class="ghost" data-fill>Fill background</button><button type="button" class="ghost" data-clear>Clear</button>${camOk ? '<button type="button" class="ghost" data-cam>Use camera</button>' : ''}</div>
+<div class="pu"><button type="button" class="ghost" data-cancel>Cancel</button><button type="button" data-save>Save avatar</button></div><p class="muted center" data-msg></p></main>`;
+    document.body.appendChild(wrap);
+    const cv = wrap.querySelector('canvas'), cx = cv.getContext('2d'), vid = wrap.querySelector('video'), msg = wrap.querySelector('[data-msg]');
+    let col = '#000000', sz = 10, down = false, last = null, stream = null;
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 240, 240);
+    const old = localImg(); if (old) { const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0, 240, 240); im.src = old; }
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 240 / r.width, (e.clientY - r.top) * 240 / r.height]; };
+    cv.addEventListener('pointerdown', e => { down = true; last = pos(e); cv.setPointerCapture(e.pointerId); dot(last); });
+    cv.addEventListener('pointermove', e => { if (!down) return; const p = pos(e); cx.strokeStyle = col; cx.lineWidth = sz; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(...last); cx.lineTo(...p); cx.stroke(); last = p; });
+    cv.addEventListener('pointerup', () => { down = false; });
+    const dot = p => { cx.fillStyle = col; cx.beginPath(); cx.arc(p[0], p[1], sz / 2, 0, 7); cx.fill(); };
+    const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; vid.hidden = true; cv.hidden = false; };
+    const close = v => { stopCam(); wrap.remove(); if (typeof onDone === 'function') onDone(v); };
+    wrap.addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.col) { col = b.dataset.col; wrap.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); }
+      else if (b.dataset.sz) sz = +b.dataset.sz;
+      else if (b.hasAttribute('data-fill')) { cx.fillStyle = col; cx.fillRect(0, 0, 240, 240); }
+      else if (b.hasAttribute('data-clear')) { cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 240, 240); }
+      else if (b.hasAttribute('data-cam')) {
+        if (!stream) {
+          try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } } }); vid.srcObject = stream; vid.hidden = false; cv.hidden = true; await vid.play(); b.textContent = 'Take photo'; }
+          catch { msg.textContent = 'The camera isn\u2019t available here, so draw one instead.'; }
+        } else {
+          const w = vid.videoWidth, h = vid.videoHeight, m = Math.min(w, h);
+          cx.save(); cx.translate(240, 0); cx.scale(-1, 1); cx.drawImage(vid, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 240, 240); cx.restore();
+          stopCam(); b.textContent = 'Retake photo'; msg.textContent = 'You can draw on top of your photo too.';
+        }
+      }
+      else if (b.hasAttribute('data-cancel')) close(null);
+      else if (b.hasAttribute('data-save')) {
+        const c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(cv, 0, 0, 96, 96);
+        const u = c.toDataURL('image/jpeg', .8);
+        try { localStorage.setItem('tt_avatar_img', u); } catch { }
+        lsPut('tt_avatar', 'custom'); me.v = 'custom';
+        close(u);
+      }
+    });
+  }
+
 
   /* ---------- tie breaker: closest number wins ---------- */
   const TB_SECS = 30;
@@ -179,10 +298,12 @@
         };
         const rebuild = () => {
           const out = [];
-          if (hostRaw && hostRaw.s) { const st = { ...hostRaw.s, pl: hostRaw.s.pl || [] }; out.push(mk('host', { r: 'h', s: st }, mine.r === 'h')); }
-          for (const pid in playersRaw) { const v = playersRaw[pid] || {}; out.push(mk('p-' + pid, { r: 'p', id: pid, n: v.n, v: v.v || '', a: v.a || null, pu: v.pu || null }, mine.r === 'p' && pid === myId)); }
+          if (hostRaw && hostRaw.s) { const st = { ...hostRaw.s, pl: hostRaw.s.pl || [] }; out.push(mk('host', { r: 'h', s: st, rx: hostRaw.rx || null }, mine.r === 'h')); }
+          let avChanged = false;
+          for (const pid in playersRaw) { const v = playersRaw[pid] || {}; if (okImg(v.img)) { if (AVIMG[pid] !== v.img) avChanged = true; AVIMG[pid] = v.img; } else if (pid !== myId && AVIMG[pid]) { delete AVIMG[pid]; avChanged = true; } if (v.ho) continue; out.push(mk('p-' + pid, { r: 'p', id: pid, n: v.n, v: v.v || '', a: v.a || null, pu: v.pu || null, bz: v.bz || null, wg: v.wg || null, rx: v.rx || null }, mine.r === 'p' && pid === myId)); }
           list = Object.freeze(out);
           fns.forEach(f => { try { f({ peers: list, joined: [], left: [], updated: [] }); } catch (e) { console.error(e); } });
+          if (avChanged) setTimeout(() => { if (view) render(view.raw, view.recv, true); });
         };
         const hv = base.child('host').on('value', v => { hostRaw = v.val(); rebuild(); });
         const pv = base.child('players').on('value', v => { playersRaw = v.val() || {}; rebuild(); });
@@ -193,17 +314,18 @@
             mine = { ...mine }; for (const k in patch) patch[k] === null ? delete mine[k] : mine[k] = patch[k];
             if (mine.r === 'h') {
               if (!myRef) { myRef = base.child('host'); myRef.onDisconnect().remove(); }
-              await myRef.set({ s: JSON.parse(JSON.stringify(mine.s)), at: firebase.database.ServerValue.TIMESTAMP });
+              await myRef.set({ s: JSON.parse(JSON.stringify(mine.s)), at: firebase.database.ServerValue.TIMESTAMP, rx: mine.rx || null });
             } else if (mine.r === 'p') {
               if (!myRef) { myRef = base.child('players/' + myId); myRef.onDisconnect().remove(); }
-              await myRef.set({ n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null });
+              await myRef.set({ img: okImg(mine.img) ? mine.img : null, n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null, bz: mine.bz || null, wg: mine.wg || null, rx: mine.rx || null });
             }
           },
+          async hostAvatar(n, img) { const r = base.child('players/' + myId); if (!img) return r.remove(); r.onDisconnect().remove(); return r.set({ n: String(n || 'Host').slice(0, 16), img, ho: 1 }); },
           peers: () => list,
           onPeers(f) { fns.add(f); setTimeout(() => f({ peers: list, joined: list, left: [], updated: [] })); return () => fns.delete(f); },
           connected: () => conn,
           onConnection(f) { connFns.add(f); setTimeout(() => f(conn)); return () => connFns.delete(f); },
-          async leave() { offs.forEach(o => o()); fns.clear(); if (myRef) { try { myRef.onDisconnect().cancel(); await myRef.remove(); } catch { } } myRef = null; }
+          async leave() { offs.forEach(o => o()); fns.clear(); if (mine.r === 'h') base.child('players/' + myId).remove().catch(() => { }); if (myRef) { try { myRef.onDisconnect().cancel(); await myRef.remove(); } catch { } } myRef = null; }
         };
       }
     };
@@ -250,14 +372,18 @@
   function snap() {
     const q = H.qs[H.qi], st = { v: VER, code: H.code, ph: H.ph, cfg: H.cfg, rd: H.rd, qi: H.qi, n: QPR, paused: H.paused, seq: ++H.seq };
     if (q && (H.ph === 'q' || H.ph === 'rev')) { st.q = q.ty === 't' ? { t: q.t, ty: 't', c: q.c, d: q.d } : { t: q.t, o: q.o, c: q.c, d: q.d }; if (H.ph === 'rev') { if (q.ty === 't') st.q.ans = q.ans; else st.q.k = q.k; } }
-    st.left = H.ph === 'q' || H.ph === 'tb' ? Math.max(0, H.paused ? H.left : H.dl - Date.now()) : 0;
+    st.left = H.ph === 'q' || H.ph === 'tb' || H.ph === 'wg' ? Math.max(0, H.paused ? H.left : H.dl - Date.now()) : 0;
     if (H.ph === 'tb') st.tot = TB_SECS * 1000;
+    if (H.ph === 'wg') { st.tot = WAGER_MS; st.wg = { d: Object.keys(H.wg || {}), c: H.qs[QPR - 1]?.c || '' }; }
+    if (st.q && H.wgQ) st.q.wg = 1;
+    if (H.ph === 'q' && bzOn()) st.q.bz = { cur: H.bz.cur, cl: H.bz.cur ? Math.max(0, H.bz.dl - Date.now()) : 0, lk: Object.keys(H.ans[curKey()] || {}) };
+    if (H.ph === 'q' && H.cfg.rtype === 'buzzer' && st.q) st.q.bzr = 1;
     if (H.tb && (H.ph === 'tb' || H.ph === 'tbrev' || H.ph === 'final')) {
       st.tb = { t: H.tb.t, ids: H.tb.ids, gd: Object.keys(H.tb.g) };
       if (H.ph !== 'tb') { st.tb.k = H.tb.k; st.tb.g = H.tb.g; st.tb.w = H.tb.w || []; }
     }
     const A = H.ans[curKey()] || {};
-    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}) }));
+    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, ...((H.ph === 'rev' || H.ph === 'q') && H.wgQ && H.wg?.[id] != null ? { w: H.wg[id] } : {}), on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}) }));
     return st;
   }
   function submitSeason() {
@@ -278,9 +404,50 @@
   function hostStartRound() {
     H.rd++; H.qi = 0; H.qs = pickQuestions(H.cfg, H.used); hostAsk();
   }
+  const RTYPES = [['classic', 'Classic (everyone answers)'], ['buzzer', 'Buzzer (first to buzz answers)']];
+  const rtypeOk = k => true;
+  const BUZZ_MS = 7000, WAGER_MS = 25000;
+  const isWagerQ = () => H.cfg.wager && H.rd >= H.cfg.rounds && H.qi === QPR - 1;
+  const bzOn = () => H.cfg.rtype === 'buzzer' && !H.wgQ;
+  const baseOf = q => ({ e: 100, m: 200, h: 300 }[q?.d] || 200);
   function hostAsk() {
+    if (isWagerQ() && !H.wgDone) { H.ph = 'wg'; H.wg = {}; H.paused = false; H.dl = Date.now() + WAGER_MS; broadcast(); armTick(); return; }
+    H.wgQ = isWagerQ() && H.wgDone;
     H.ph = 'q'; H.paused = false; H.dl = Date.now() + H.cfg.secs * 1000; H.ans[curKey()] = {};
+    H.bz = { cur: null, dl: 0, queue: [] };
     broadcast(); armTick();
+  }
+  const wagerMax = id => Math.max(H.pl[id]?.sc || 0, 500);
+  function hostRecordWager(id, v) {
+    if (!H || H.ph !== 'wg' || !H.pl[id] || H.wg[id] != null) return false;
+    v = Math.round(Number(v)); if (!Number.isFinite(v)) return false;
+    H.wg[id] = Math.max(0, Math.min(wagerMax(id), v));
+    const live = Object.entries(H.pl).filter(([, p]) => p.on);
+    if (live.every(([i]) => H.wg[i] != null)) setTimeout(hostWagerDone, 600);
+    return true;
+  }
+  function hostWagerDone() { if (!H || H.ph !== 'wg') return; clearInterval(tickT); H.wgDone = 1; hostAsk(); }
+  function hostBuzz(id) {
+    if (!H || H.ph !== 'q' || H.paused || !bzOn() || !H.pl[id] || H.ans[curKey()]?.[id] || H.bz.queue.includes(id)) return false;
+    H.bz.queue.push(id);
+    if (!H.bz.cur) hostNextBuzzer();
+    return true;
+  }
+  function hostNextBuzzer() {
+    const A = H.ans[curKey()] || {};
+    H.bz.cur = H.bz.queue.find(id => !A[id] && H.pl[id]?.on) || null;
+    if (H.bz.cur) { H.bz.dl = Date.now() + BUZZ_MS; if (H.dl < H.bz.dl + 500) H.dl = H.bz.dl + 500; sfx('join'); }
+  }
+  function hostBuzzTimeout() {
+    const id = H.bz.cur, A = H.ans[curKey()], pen = Math.round(baseOf(H.qs[H.qi]) / 2);
+    if (!id || A[id]) return;
+    A[id] = { c: -1, ok: false, pt: -pen }; H.pl[id].sc -= pen;
+    H.bz.cur = null; hostAfterBuzzWrong();
+  }
+  function hostAfterBuzzWrong() {
+    const A = H.ans[curKey()] || {}, live = Object.entries(H.pl).filter(([, p]) => p.on);
+    if (live.length && live.every(([i]) => A[i])) { setTimeout(hostReveal, 600); return; }
+    hostNextBuzzer();
   }
   function hostReveal() {
     if (H.ph !== 'q') return;
@@ -292,6 +459,7 @@
     revealT = setTimeout(() => { if (H && H.ph === 'rev' && !H.paused) hostAfterReveal(); }, REVEAL_MS);
   }
   function hostAfterReveal() {
+    H.wgQ = false;
     if (H.qi < QPR - 1) { H.qi++; hostAsk(); }
     else if (H.rd >= H.cfg.rounds) hostTieOrFinal();
     else { H.ph = 'board'; broadcast(); }
@@ -317,7 +485,7 @@
     if (!H) return;
     clearInterval(tickT); clearTimeout(revealT);
     for (const id in H.pl) { H.pl[id].sc = 0; H.pl[id].last = null; H.pl[id].used = ''; }
-    H.rd = 0; H.qi = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; H.paused = false;
+    H.rd = 0; H.qi = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; H.paused = false; H.wgDone = 0; H.wgQ = false; H.wg = {};
     broadcast();
   }
   function hostAdvance() { // host "Skip / Next" button
@@ -353,13 +521,18 @@
       return true;
     }
     if (!H || H.ph !== 'q' || H.paused || k !== curKey() || !H.pl[id]) return false;
+    if (bzOn() && H.bz?.cur !== id) return false;
     const q = H.qs[H.qi], A = H.ans[k];
     if (A[id] || (q.ty === 't' ? !(typeof c === 'string' && c.trim()) : !(c >= 0 && c < 4))) return false;
     if (q.ty === 't') c = c.trim().slice(0, 60);
     const frac = Math.max(0, Math.min(1, (H.dl - Date.now()) / (H.cfg.secs * 1000)));
     const base = { e: 100, m: 200, h: 300 }[q.d] || 200, ok = q.ty === 't' ? matchAnswer(c, q.ans, q.alts) : c === q.k, pt = ok ? Math.round(base * (H.cfg.speed ? 1 + 0.5 * frac : 1)) : 0; // same rule as solo: 100/200/300, + up to 50% for speed only if the host turned it on
-    const dbl = H.cfg.pu && H.pu[k]?.[id]?.d, pts = ok && dbl ? pt * 2 : pt;
+    const dbl = H.cfg.pu && H.pu[k]?.[id]?.d;
+    let pts = ok && dbl ? pt * 2 : pt;
+    if (H.wgQ) pts = ok ? (H.wg?.[id] || 0) : -(H.wg?.[id] || 0);
+    else if (bzOn()) pts = ok ? base * (dbl ? 2 : 1) : -Math.round(base / 2);
     A[id] = { c, ok, pt: pts }; H.pl[id].sc += pts;
+    if (bzOn()) { H.bz.cur = null; if (ok) setTimeout(hostReveal, 600); else hostAfterBuzzWrong(); return true; }
     const live = Object.entries(H.pl).filter(([, p]) => p.on);
     if (live.length && live.every(([i]) => A[i])) setTimeout(hostReveal, 600);
     return true;
@@ -367,9 +540,10 @@
   function armTick() {
     clearInterval(tickT);
     tickT = setInterval(() => {
-      if (!H || (H.ph !== 'q' && H.ph !== 'tb')) return clearInterval(tickT);
+      if (!H || (H.ph !== 'q' && H.ph !== 'tb' && H.ph !== 'wg')) return clearInterval(tickT);
       if (H.paused) return;
-      if (Date.now() >= H.dl) (H.ph === 'tb' ? hostTbReveal : hostReveal)(); else broadcast();
+      if (H.ph === 'q' && bzOn() && H.bz?.cur && Date.now() >= H.bz.dl) { hostBuzzTimeout(); if (H.ph === 'q') broadcast(); return; }
+      if (Date.now() >= H.dl) (H.ph === 'tb' ? hostTbReveal : H.ph === 'wg' ? hostWagerDone : hostReveal)(); else broadcast();
     }, 1000);
   }
   function hostOnPeers(peers) {
@@ -385,6 +559,8 @@
       const v = String(pr.v || '').slice(0, 24);
       if (!H.pl[id]) { if (Object.keys(H.pl).length >= MAXP) continue; H.pl[id] = { n, v, sc: 0, last: null, on: true, used: '' }; changed = true; sfx('join'); }
       else if (!H.pl[id].on || H.pl[id].n !== n || H.pl[id].v !== v) { H.pl[id].on = true; H.pl[id].n = n; H.pl[id].v = v; changed = true; }
+      if (pr.bz && pr.bz.k === curKey() && hostBuzz(id)) changed = true;
+      if (pr.wg && H.ph === 'wg' && pr.wg.k === 'wg' + H.rd && hostRecordWager(id, pr.wg.v)) changed = true;
       const pu = pr.pu;
       if (pu && typeof pu.k === 'string') for (const f of ['f', 'd']) if (pu[f] && hostPowerUp(id, pu.k, f)) changed = true;
       const a = pr.a;
@@ -411,13 +587,15 @@
     if (!ns) throw new Error('noroom');
     if (room) { try { offPeers?.(); await room.leave(); } catch { } }
     room = await ns.join('tt-' + code.toLowerCase());
-    offPeers = room.onPeers(ch => (mode === 'host' ? hostOnPeers : playerOnPeers)(ch.peers), e => showErr('Lost the connection (' + esc(e.code) + ').'));
+    rxSeen.clear();
+    offPeers = room.onPeers(ch => { (mode === 'host' ? hostOnPeers : playerOnPeers)(ch.peers); fxOnPeers(ch.peers); }, e => showErr('Lost the connection (' + esc(e.code) + ').'));
+    setTimeout(() => room && avJoin(code), 300);
     videoBar();
     return room;
   }
   async function leaveRoom() {
     clearInterval(tickT); clearTimeout(revealT);
-    await videoStop();
+    await videoStop(); await avLeave();
     try { offPeers?.(); } catch { }
     try { await room?.leave(); } catch { }
     room = null; offPeers = null; H = null; view = null; mode = null; me.a = null; lastPhaseKey = '';
@@ -656,6 +834,19 @@
 .ttmp .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.ttmp .th{min-height:64px;border-radius:12px;background-size:cover!important;position:relative;padding:0;border:3px solid transparent}.ttmp .th.on{border-color:var(--tt-accent,#ffcf33)}.ttmp .th span{position:absolute;left:4px;right:4px;bottom:4px;font-size:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 4px}
 .ttmp .q,.ttmp .big,.ttmp .meta,.ttmp h2,.ttmp main>p{text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .ttmp .tog{display:flex;align-items:center;gap:10px;font-weight:500}.ttmp .tog input{width:24px;min-height:24px;flex:none}
+.ttmp .buzz{display:block;margin:4px auto;width:min(280px,80%);aspect-ratio:1;border-radius:50%;font-size:40px;font-weight:900;background:#e84a5f;color:#fff;box-shadow:0 10px 0 #9e2235,0 0 40px rgba(232,74,95,.5);animation:ttpulse 1.2s infinite}.ttmp .buzz:active{transform:translateY(6px);box-shadow:0 4px 0 #9e2235}
+.ttmp .buzzme{color:var(--tt-accent,#ffcf33)}.ttmp .row .gain.neg{color:#ff8a9a}
+.ttmp .av img{width:100%;height:100%;object-fit:cover;display:block}
+.ttmp .avedit{min-height:40px;align-self:center;font-size:14px;padding:6px 12px}
+.ttmp .btm{position:sticky;bottom:0;z-index:2}.ttmp .btm .hostbar{position:static}.ttmp .rxbar{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px 10px;background:rgba(12,10,32,.55)}.ttmp .rxbar button{min-height:40px;min-width:44px;padding:4px 8px;font-size:20px;border-radius:12px}
+#ttfx{position:fixed;inset:0;pointer-events:none;z-index:10001;overflow:hidden}
+.ttfl{position:fixed;display:grid;justify-items:center;animation:ttrise 2.6s ease-out forwards}.ttfl b{font-size:40px;line-height:1}.ttfl small{font:600 12px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:0 6px;margin-top:2px}
+@keyframes ttrise{0%{opacity:0;transform:translateY(10px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-220px) scale(1)}}
+.ttcf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;animation:ttfall 2.5s linear forwards}
+@keyframes ttfall{to{top:105vh;margin-left:var(--dx);rotate:540deg}}
+.ttav-ed{z-index:10000}.ttav-ed main{align-items:center}.ttav-ed .avwrap{width:min(300px,80vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;touch-action:none}.ttav-ed canvas,.ttav-ed video{width:100%;height:100%;display:block;object-fit:cover}.ttav-ed video{transform:scaleX(-1)}
+.ttav-ed .pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ttav-ed .sw{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.4)}.ttav-ed .sw.on{border-color:var(--tt-accent,#ffcf33);transform:scale(1.1)}
+@media (prefers-reduced-motion:reduce){.ttfl,.ttcf{animation:none!important;display:none}}
 .ttmp .hostbar{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
 .ttmp .err{background:#e84a5f;color:#fff;padding:12px 16px;border-radius:14px}
 .ttmp .big{font-size:clamp(20px,5vw,28px);font-weight:800;text-align:center}
@@ -668,11 +859,12 @@
 @keyframes ttgrow{from{transform:scaleY(0)}}
 @media (prefers-reduced-motion:reduce){.ttmp *{animation:none!important;transition:none!important}}`;
 
+  function ensureCSS() { if (document.getElementById('ttmp-css')) return; const st = document.createElement('style'); st.id = 'ttmp-css'; st.textContent = CSS; document.head.appendChild(st); }
   function mount() {
     if (ui) return;
-    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    ensureCSS();
     ui = document.createElement('div'); ui.className = 'ttmp'; ui.setAttribute('role', 'dialog'); ui.setAttribute('aria-label', 'TriviaTime live game');
-    ui.innerHTML = `<div class="bar"><b>TriviaTime Live</b><span class="sp"></span><span id="tt-who" class="muted"></span><button class="ghost" id="tt-mute" aria-label="Sound on or off"></button><button class="ghost" id="tt-home">Home</button></div><div id="tt-vids"></div><div id="tt-vb"></div><main id="tt-main" aria-live="polite"></main><div id="tt-hb"></div>`;
+    ui.innerHTML = `<div class="bar"><b>TriviaTime Live</b><span class="sp"></span><span id="tt-who" class="muted"></span><button class="ghost" id="tt-mute" aria-label="Sound on or off"></button><button class="ghost" id="tt-home">Home</button></div><div id="tt-vids"></div><div id="tt-vb"></div><main id="tt-main" aria-live="polite"></main><div class="btm"><div id="tt-hb"></div><div id="tt-rx" class="rxbar" hidden>${RX.map(e => `<button type="button" class="ghost" data-rx="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div></div>`;
     document.body.appendChild(ui);
     $('#tt-home', ui).onclick = goHome;
     const mb = $('#tt-mute', ui), sm = () => mb.textContent = store.get('mute') ? 'Sound off' : 'Sound on';
@@ -683,9 +875,10 @@
       const k = e.target?.dataset?.cfg; if (!k || !H || H.ph !== 'lobby' || mode !== 'host') return;
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, cfg = { ...H.cfg };
       if (k === 'cat') { const cr = v.startsWith('custom:') ? customs()[+v.slice(7)] : null; cfg.cat = v; cfg.catName = cr ? String(cr.name || 'Custom round').slice(0, 30) : v; }
-      else if (k === 'speed' || k === 'pu') { cfg[k] = !!v; store.set(k, !!v); }
+      else if (k === 'speed' || k === 'pu' || k === 'wager') { cfg[k] = !!v; store.set(k, !!v); }
       else if (k === 'season') { cfg.season = String(v).trim().slice(0, 30); store.set('season', cfg.season); }
-      else cfg[k] = k === 'diff' || k === 'mode' ? v : +v;
+      else cfg[k] = k === 'diff' || k === 'mode' || k === 'rtype' ? v : +v;
+      if (k === 'rtype') store.set('rtype', v);
       if (k === 'mode') store.set('mode', v);
       H.cfg = cfg; broadcast();
     });
@@ -699,7 +892,7 @@
     delete ui.dataset.sure2;
     if (mode === 'host' && H) { H.ph = 'ended'; broadcast(); store.del('host'); await new Promise(r => setTimeout(r, 400)); }
     await leaveRoom();
-    ui.remove(); ui = null; document.querySelectorAll('style').forEach(s => s.textContent === CSS && s.remove());
+    ui.remove(); ui = null; document.getElementById('ttmp-css')?.remove();
     if (typeof TTMP.onClose === 'function') TTMP.onClose();
   }
   function showErr(msg) {
@@ -718,7 +911,7 @@
   }
 
   function screen(name, arg) {
-    const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = ''; $('#tt-home', ui).textContent = 'Home'; delete m.dataset.cj;
+    const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = ''; $('#tt-home', ui).textContent = 'Home'; $('#tt-rx', ui).hidden = true; delete m.dataset.cj;
     if (name === 'wait') { m.innerHTML = `<div class="spin"></div><p class="big">${arg}</p>`; return; }
     if (name === 'menu') {
       const saved = store.get('host'), resumable = saved && Date.now() - saved.at < 3 * 3600e3 && saved.H.ph !== 'ended' && saved.H.ph !== 'final';
@@ -728,11 +921,11 @@
 <form class="card" data-f="join"><h3>Join a game</h3>
 <label>Room code<input name="code" class="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" required value="${esc(last && Date.now() - last.at < 3 * 3600e3 ? last.code : '')}"></label>
 <label>Your name<input name="name" maxlength="16" required value="${esc(me.n)}" autocomplete="nickname"></label>
-${avatars().length ? `<fieldset class="avp"><legend>Avatar</legend>${avatars().map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}</fieldset>` : ''}
+<fieldset class="avp"><legend>Avatar</legend>${localImg() ? `<label title="My drawing or photo"><input type="radio" name="av" value="custom"${myAv() === 'custom' ? ' checked' : ''}>${avatarHTML('custom', '', 40)}</label>` : ''}${avatars().filter(a => String(a.id) !== 'custom').map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}<button type="button" class="ghost avedit" data-a="avedit">${localImg() ? 'Redraw' : 'Draw or photo'}</button></fieldset>
 <button>Join</button></form>
 <form class="card" data-f="host"><h3>Host a game</h3>
 <label>Your name<input name="name" maxlength="16" value="${esc(me.n)}" autocomplete="nickname"></label>
-${avatars().length ? `<fieldset class="avp"><legend>Avatar</legend>${avatars().map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}</fieldset>` : ''}
+<fieldset class="avp"><legend>Avatar</legend>${localImg() ? `<label title="My drawing or photo"><input type="radio" name="av" value="custom"${myAv() === 'custom' ? ' checked' : ''}>${avatarHTML('custom', '', 40)}</label>` : ''}${avatars().filter(a => String(a.id) !== 'custom').map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}<button type="button" class="ghost avedit" data-a="avedit">${localImg() ? 'Redraw' : 'Draw or photo'}</button></fieldset>
 <label>Category<select name="cat"><option>Random</option>${customs().length ? `<optgroup label="Custom rounds">${customs().map((r, i) => `<option value="custom:${i}">${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (${r.type === 'text' ? 'type the answer, ' : ''}${r.qs.length} questions)</option>`).join('')}</optgroup><optgroup label="Categories">` : ''}${cats().map(c => `<option>${esc(c)}</option>`).join('')}${customs().length ? '</optgroup>' : ''}</select></label>
 <div class="two" style="gap:10px"><label>Difficulty<select name="diff"><option value="x">Mixed</option><option value="e">Easy</option><option value="m" selected>Medium</option><option value="h">Hard</option></select></label>
 <label>Rounds<select name="rounds">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
@@ -751,6 +944,14 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
   function onSubmit(e) {
     e.preventDefault();
     const f = e.target, d = Object.fromEntries(new FormData(f));
+    if (f.dataset.f === 'wg') {
+      if (!view || view.ph !== 'wg') return;
+      const v = Math.round(Number(d.v)); if (!Number.isFinite(v) || v < 0) return;
+      me.wgk = 'wg' + view.rd; me.wgv = v; sfx('pick');
+      if (mode === 'host') { if (H.playing && hostRecordWager(myId, v)) broadcast(); } else presence({ wg: { k: me.wgk, v } });
+      render(view.raw, view.recv);
+      return;
+    }
     if (f.dataset.f === 'ta') {
       const t = String(d.t || '').trim().slice(0, 60);
       if (!t || !view || view.ph !== 'q' || view.paused) return;
@@ -776,7 +977,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
       store.set('speed', !!d.speed);
       store.set('pu', !!d.pu); store.set('mode', d.mode === 'text' ? 'text' : 'mc'); if (d.season != null) store.set('season', String(d.season).trim().slice(0, 30));
       const cat = String(d.cat), cr = cat.startsWith('custom:') ? customs()[+cat.slice(7)] : null;
-      host({ cat, catName: cr ? String(cr.name || 'Custom round').slice(0, 30) : cat, diff: String(d.diff), rounds: +d.rounds || 3, secs: +d.secs || 20, theme: typeof window.TT_getTheme === 'function' ? String(window.TT_getTheme() || '') : '', speed: !!d.speed, pu: !!d.pu, mode: d.mode === 'text' ? 'text' : 'mc', season: String(d.season || '').trim().slice(0, 30) }, !!d.play);
+      host({ cat, catName: cr ? String(cr.name || 'Custom round').slice(0, 30) : cat, diff: String(d.diff), rounds: +d.rounds || 3, secs: +d.secs || 20, theme: typeof window.TT_getTheme === 'function' ? String(window.TT_getTheme() || '') : '', rtype: store.get('rtype') || 'classic', wager: !!store.get('wager'), speed: !!d.speed, pu: !!d.pu, mode: d.mode === 'text' ? 'text' : 'mc', season: String(d.season || '').trim().slice(0, 30) }, !!d.play);
     }
   }
   function onClick(e) {
@@ -797,6 +998,14 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     else if (a === 'speed') { if (H && H.ph === 'lobby') { H.cfg = { ...H.cfg, speed: !H.cfg.speed }; store.set('speed', H.cfg.speed); broadcast(); } }
     else if (a === 'pause') hostPause();
     else if (a === 'again') hostToLobby();
+    else if (a === 'avedit') { editAvatar(u => { if (u && ui && !mode) screen('menu'); }); }
+    else if (b.dataset.rx) sendReaction(b.dataset.rx);
+    else if (a === 'buzz') {
+      if (!view || view.ph !== 'q' || !view.q?.bz || view.paused) return;
+      const k = view.rd + '.' + view.qi; sfx('pick'); b.disabled = true;
+      if (mode === 'host') { if (H.playing && hostBuzz(myId)) broadcast(); } else presence({ bz: { k, t: Date.now() } });
+    }
+    else if (a === 'wgall' || a === 'wghalf' || a === 'wgzero') { const inp = ui.querySelector('form[data-f=wg] input[name=v]'); if (inp) inp.value = a === 'wgzero' ? 0 : a === 'wgall' ? inp.max : Math.round(inp.max / 2); }
     else if (a === 'endgame') { if (!ui.dataset.sure) { ui.dataset.sure = 1; b.textContent = 'Tap again to end'; setTimeout(() => { if (ui) delete ui.dataset.sure; }, 4000); } else { delete ui.dataset.sure; hostToLobby(); } }
     else if (a === 'menu') { leaveRoom().then(() => screen('menu')); }
     else if (b.dataset.c != null) pick(+b.dataset.c);
@@ -814,7 +1023,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
   const $$ = s => [...ui.querySelectorAll(s)];
 
   function board(pl, withGain) {
-    return `<div class="board">${pl.map((p, i) => `<div class="row${p.id === myId ? ' me' : ''}" style="animation-delay:${i * .06}s"><b>${i + 1}</b><span class="who">${avatarHTML(p.v, p.n, 30)} ${esc(p.n)}${p.on ? '' : ' <span class="muted">(away)</span>'}${p.id === myId ? ' <span class="muted">(you)</span>' : ''}</span><b>${p.sc.toLocaleString()}${withGain && p.pt ? `<span class="gain">+${p.pt}</span>` : ''}</b></div>`).join('')}</div>`;
+    return `<div class="board">${pl.map((p, i) => `<div class="row${p.id === myId ? ' me' : ''}" style="animation-delay:${i * .06}s"><b>${i + 1}</b><span class="who">${avatarHTML(p.v, p.n, 30, p.id)} ${esc(p.n)}${p.on ? '' : ' <span class="muted">(away)</span>'}${p.id === myId ? ' <span class="muted">(you)</span>' : ''}</span><b>${p.sc.toLocaleString()}${withGain && p.pt ? `<span class="gain${p.pt < 0 ? ' neg' : ''}">${p.pt > 0 ? '+' : ''}${p.pt}</span>` : ''}</b></div>`).join('')}</div>`;
   }
 
   /* render: the only function that draws a game state (host and players alike) */
@@ -824,8 +1033,9 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     if (Array.isArray(window.TT_THEMES) && !window.TT_THEMES.some(t => t.id === id)) return;
     shownTheme = id; try { window.TT_setTheme(id, { save: false }); } catch (e) { console.warn('[TTMP] theme', e); }
   }
-  function render(s, recv) {
+  function render(s, recv, force) {
     if (!ui) return;
+    if (force) { const m0 = $('#tt-main', ui); if (m0) delete m0.dataset.cj; }
     if (s.cfg?.theme) applyRoomTheme(s.cfg.theme);
     s = { ...s, raw: s, recv: recv || Date.now() }; view = s;
     const m = $('#tt-main', ui), key = s.ph + s.rd + '.' + s.qi;
@@ -833,26 +1043,28 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     const meP = s.pl?.find(p => p.id === myId);
     $('#tt-who', ui).textContent = (mode === 'host' ? 'Hosting · ' : '') + 'Room ' + s.code;
     $('#tt-home', ui).textContent = mode ? 'Leave room' : 'Home';
+    $('#tt-rx', ui).hidden = !mode;
     hostBar(s);
     if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); }
     const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
 
     if (s.ph === 'lobby') {
       const others = (s.pl || []), cj = JSON.stringify(s.cfg);
-      const playersHTML = `<h3>Players (${others.length})</h3><div class="chips">${others.map(p => `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}</span>`).join('') || '<span class="muted">Nobody yet…</span>'}</div>`;
+      const playersHTML = `<h3>Players (${others.length})</h3><div class="chips">${others.map(p => `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}</span>`).join('') || '<span class="muted">Nobody yet…</span>'}</div>`;
       if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { $('#tt-players', m).innerHTML = playersHTML; return; }
-      m.dataset.cj = cj;
+      m.dataset.cj = cj; me.wgk = null; me.wgv = null;
       const chk = (k, label) => `<label class="tog"><input type="checkbox" data-cfg="${k}"${s.cfg[k] ? ' checked' : ''}> ${label}</label>`;
-      const summary = `${esc(s.cfg.catName || s.cfg.cat)} · ${String(s.cfg.cat).startsWith('custom:') ? 'Custom' : DIFF[s.cfg.diff]} · ${s.cfg.rounds} round${s.cfg.rounds > 1 ? 's' : ''} of ${s.n} questions · ${s.cfg.mode === 'text' ? 'Type the answer' : 'Multiple choice'} · ${s.cfg.secs}s each · Speed bonus ${s.cfg.speed ? 'on' : 'off'} · Power-ups ${s.cfg.pu ? 'on' : 'off'}`;
+      const summary = `${esc(s.cfg.catName || s.cfg.cat)} · ${String(s.cfg.cat).startsWith('custom:') ? 'Custom' : DIFF[s.cfg.diff]} · ${s.cfg.rounds} round${s.cfg.rounds > 1 ? 's' : ''} of ${s.n} questions · ${s.cfg.mode === 'text' ? 'Type the answer' : 'Multiple choice'} · ${s.cfg.secs}s each · Speed bonus ${s.cfg.speed ? 'on' : 'off'} · Power-ups ${s.cfg.pu ? 'on' : 'off'}${s.cfg.rtype && s.cfg.rtype !== 'classic' ? ' · ' + esc((RTYPES.find(r => r[0] === s.cfg.rtype) || [, ''])[1].replace(/ \(.*/, '')) + ' round' : ''}${s.cfg.wager ? ' · Wager final' : ''}`;
       const settings = mode !== 'host' ? '' : `
 <div class="card"><h3>Game settings</h3><div class="two" style="gap:10px">
 <label>Category<select data-cfg="cat"><option${s.cfg.cat === 'Random' ? ' selected' : ''}>Random</option>${customs().map((r, i) => `<option value="custom:${i}"${s.cfg.cat === 'custom:' + i ? ' selected' : ''}>${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (custom${r.type === 'text' ? ', typed' : ''})</option>`).join('')}${cats().map(c => `<option${s.cfg.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
 <label>Difficulty<select data-cfg="diff">${Object.entries(DIFF).map(([k, v]) => `<option value="${k}"${s.cfg.diff === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
 <label>Rounds<select data-cfg="rounds">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === s.cfg.rounds ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+<label>Round type<select data-cfg="rtype">${RTYPES.filter(([k]) => rtypeOk(k)).map(([k, v]) => `<option value="${k}"${(s.cfg.rtype || 'classic') === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
 <label>Answer style<select data-cfg="mode"><option value="mc">Multiple choice</option><option value="text"${s.cfg.mode === 'text' ? ' selected' : ''}>Type the answer</option></select></label>
 <label>Seconds per question<select data-cfg="secs">${[10, 15, 20, 30, 45].map(n => `<option${n === s.cfg.secs ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 ${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" maxlength="30" value="${esc(s.cfg.season || '')}" placeholder="e.g. Friday night crew"></label>` : ''}</div>
-${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
+${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
 ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
 <button data-a="start" style="min-height:60px;font-size:20px">Start game</button>`;
       m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
@@ -869,14 +1081,18 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
         m.innerHTML = `${sub}<div class="timer"><i id="tt-bar"></i></div><div class="q">${esc(s.q.t)}</div><div id="tt-ta"></div><div id="tt-pu" class="pu"></div><p id="tt-st" class="center"></p><div id="tt-x"></div>`;
       }
       const box = $('#tt-ta', m), st = $('#tt-st', m), x = $('#tt-x', m), puBox = $('#tt-pu', m);
-      if (!rev) {
+      if (!m.querySelector('#tt-bz')) box.insertAdjacentHTML('beforebegin', '<div id="tt-bz"></div>');
+      { const bzh = rev ? '' : buzzPanel(s, playingMe, mine != null), el = $('#tt-bz', m); if (el.dataset.h !== bzh) { el.innerHTML = bzh; el.dataset.h = bzh; } }
+      const bzBlock = !rev && s.q.bz && s.q.bz.cur !== myId;
+      if (!rev && bzBlock && mine == null) { box.innerHTML = ''; }
+      else if (!rev) {
         if (playingMe && mine == null && !s.paused) { if (!box.querySelector('form')) box.innerHTML = `<form class="card" data-f="ta"><label>Your answer<input name="t" maxlength="60" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>Lock in</button></form>`; }
         else if (mine != null) box.innerHTML = `<p class="big">You answered: ${esc(mine)}</p>`;
         else if (s.paused) box.innerHTML = '';
         if (s.cfg.pu && playingMe) { const used = meP?.u || '', h = `<button class="ghost" data-a="pd"${used.includes('d') || mine != null ? ' disabled' : ''}>Double points${pw.d ? ' (on!)' : used.includes('d') ? ' (used)' : ''}</button>`; if (puBox.innerHTML !== h) puBox.innerHTML = h; } else puBox.innerHTML = '';
         st.textContent = s.paused ? 'Paused by the host' : mine != null ? 'Answer locked in. Waiting for the others…' : playingMe ? 'Type your answer. Small typos are OK.' : '';
         const answered = s.pl.filter(p => p.an).length, total = s.pl.filter(p => p.on).length;
-        x.innerHTML = `<div class="chips" style="justify-content:center">${s.pl.filter(p => p.on).map(p => `<span class="chip${p.an ? ' done' : ''}">${avatarHTML(p.v, p.n, 22)} ${esc(p.n)}</span>`).join('')}</div><p class="center muted">${answered} of ${total} answered</p>`;
+        x.innerHTML = `<div class="chips" style="justify-content:center">${s.pl.filter(p => p.on).map(p => `<span class="chip${p.an ? ' done' : ''}">${avatarHTML(p.v, p.n, 22, p.id)} ${esc(p.n)}</span>`).join('')}</div><p class="center muted">${answered} of ${total} answered</p>`;
         startCountdown(s);
       } else {
         puBox.innerHTML = '';
@@ -885,7 +1101,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
         st.innerHTML = `<span class="big">${esc(r)}</span>`;
         if (newPhase) sfx(meP?.ok ? 'right' : playingMe ? 'wrong' : 'reveal');
         const last = s.qi >= s.n - 1;
-        x.innerHTML = `<div class="card whoans"><h3>Who answered what</h3>${s.pl.filter(p => p.an || p.on).map(p => `<div class="wa${p.ok ? ' ok' : ''}"><div class="who">${avatarHTML(p.v, p.n, 24)} <b>${esc(p.n)}</b><span class="sp"></span>${p.an ? `${p.ok ? '✓' : '✗'} ${esc(p.c)}${p.pw?.d ? ' ×2' : ''}` : '<span class="muted">no answer</span>'}</div></div>`).join('')}</div>
+        x.innerHTML = `<div class="card whoans"><h3>Who answered what</h3>${s.pl.filter(p => p.an || p.on).map(p => `<div class="wa${p.ok ? ' ok' : ''}"><div class="who">${avatarHTML(p.v, p.n, 24, p.id)} <b>${esc(p.n)}</b><span class="sp"></span>${p.an ? `${p.ok ? '✓' : '✗'} ${esc(p.c)}${p.pw?.d ? ' ×2' : ''}` : '<span class="muted">no answer</span>'}</div></div>`).join('')}</div>
 <p class="center muted" id="tt-next"></p>${board(s.pl, true)}`;
         setBar(0, s);
         nextCountdown(s, last ? (s.rd >= s.cfg.rounds ? 'Final results' : 'Leaderboard') : 'Next question');
@@ -899,8 +1115,11 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
         m.innerHTML = `${sub}<div class="timer"><i id="tt-bar"></i></div><div class="q">${esc(s.q.t)}</div>
 <div class="opts${rev ? ' rev' : ''}${myC != null ? ' locked' : ''}">${s.q.o.map((o, i) => `<button class="opt" data-c="${i}">${esc(o)}</button>`).join('')}</div>
 <div id="tt-pu" class="pu"></div><p id="tt-st" class="center"></p><div id="tt-x"></div>`;
+        m.querySelector('.opts').insertAdjacentHTML('beforebegin', '<div id="tt-bz"></div>');
       }
       const playingMe = mode !== 'host' || H?.playing, pw = meP?.pw || {};
+      const bzBlock = !rev && s.q.bz && s.q.bz.cur !== myId;
+      { const bzh = rev ? '' : buzzPanel(s, playingMe, myC != null), el = $('#tt-bz', m); if (el && el.dataset.h !== bzh) { el.innerHTML = bzh; el.dataset.h = bzh; } }
       const puBox = $('#tt-pu', m);
       if (s.cfg.pu && playingMe && !rev) {
         const used = meP?.u || '', locked = myC != null || s.paused;
@@ -909,7 +1128,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
       } else puBox.innerHTML = rev || !pw.d ? '' : '<p class="center">Double points is on for this question</p>';
       const opts = $('.opts', m);
       opts.classList.toggle('rev', rev);
-      $$('.opt').forEach(o => { const i = +o.dataset.c; o.classList.toggle('picked', i === myC); o.classList.toggle('right', rev && i === s.q.k); o.classList.toggle('wrongp', rev && i === myC && i !== s.q.k); o.classList.toggle('gone', !rev && !!pw.ff?.includes(i)); o.disabled = (!rev && !!pw.ff?.includes(i)) || rev || myC != null || s.paused || (mode === 'host' && !H?.playing); });
+      $$('.opt').forEach(o => { const i = +o.dataset.c; o.classList.toggle('picked', i === myC); o.classList.toggle('right', rev && i === s.q.k); o.classList.toggle('wrongp', rev && i === myC && i !== s.q.k); o.classList.toggle('gone', !rev && !!pw.ff?.includes(i)); o.disabled = bzBlock || (!rev && !!pw.ff?.includes(i)) || rev || myC != null || s.paused || (mode === 'host' && !H?.playing); });
       const st = $('#tt-st', m), x = $('#tt-x', m);
       if (rev) {
         const r = meP && (mode !== 'host' || H?.playing) ? (meP.ok ? `Correct! +${meP.pt}` : myC == null ? 'Too slow!' : 'Not quite.') : '';
@@ -918,15 +1137,29 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
         const by = s.q.o.map((o, i) => ({ o, i, who: s.pl.filter(p => p.c === i && p.an) }));
         const none = s.pl.filter(p => p.on && !p.an);
         const last = s.qi >= s.n - 1;
-        x.innerHTML = `<div class="card whoans"><h3>Who answered what</h3>${by.map(r => `<div class="wa${r.i === s.q.k ? ' ok' : ''}"><b>${r.i === s.q.k ? '✓ ' : ''}${esc(r.o)}</b><div class="chips">${r.who.map(p => `<span class="chip">${avatarHTML(p.v, p.n, 22)} ${esc(p.n)}${p.pw?.d ? ' ×2' : ''}</span>`).join('') || '<span class="muted">nobody</span>'}</div></div>`).join('')}${none.length ? `<div class="wa"><b>No answer</b><div class="chips">${none.map(p => `<span class="chip">${avatarHTML(p.v, p.n, 22)} ${esc(p.n)}</span>`).join('')}</div></div>` : ''}</div>
+        x.innerHTML = `<div class="card whoans"><h3>Who answered what</h3>${by.map(r => `<div class="wa${r.i === s.q.k ? ' ok' : ''}"><b>${r.i === s.q.k ? '✓ ' : ''}${esc(r.o)}</b><div class="chips">${r.who.map(p => `<span class="chip">${avatarHTML(p.v, p.n, 22, p.id)} ${esc(p.n)}${p.pw?.d ? ' ×2' : ''}</span>`).join('') || '<span class="muted">nobody</span>'}</div></div>`).join('')}${none.length ? `<div class="wa"><b>No answer</b><div class="chips">${none.map(p => `<span class="chip">${avatarHTML(p.v, p.n, 22, p.id)} ${esc(p.n)}</span>`).join('')}</div></div>` : ''}</div>
 <p class="center muted" id="tt-next"></p>${board(s.pl, true)}`;
         nextCountdown(s, last ? (s.rd >= s.cfg.rounds ? 'Final results' : 'Leaderboard') : 'Next question');
         setBar(0, s);
       } else {
         st.textContent = s.paused ? 'Paused by the host' : myC != null ? 'Answer locked in. Waiting for the others…' : mode === 'host' && !H?.playing ? '' : 'Pick an answer!';
-        x.innerHTML = `<div class="chips" style="justify-content:center">${(s.pl || []).filter(p => p.on).map(p => `<span class="chip${p.an ? ' done' : ''}">${avatarHTML(p.v, p.n, 22)} ${esc(p.n)}</span>`).join('')}</div><p class="center muted">${answered} of ${total} answered</p>`;
+        x.innerHTML = `<div class="chips" style="justify-content:center">${(s.pl || []).filter(p => p.on).map(p => `<span class="chip${p.an ? ' done' : ''}">${avatarHTML(p.v, p.n, 22, p.id)} ${esc(p.n)}</span>`).join('')}</div><p class="center muted">${answered} of ${total} answered</p>`;
         startCountdown(s);
       }
+      return;
+    }
+    if (s.ph === 'wg') {
+      const playingMe = mode !== 'host' || H?.playing, my = s.pl.find(p => p.id === myId), mx = Math.max(my?.sc || 0, 500), done = s.wg.d.includes(myId) || (me.wgk === 'wg' + s.rd);
+      if (newPhase || !m.querySelector('#tt-wg')) {
+        m.innerHTML = `<h2 class="center">Final wager!</h2><div class="timer"><i id="tt-bar"></i></div><p class="center">The last question is from <b>${esc(s.wg.c)}</b>. Bet some of your points: win them if you're right, lose them if you're wrong.</p><div id="tt-wg"></div><p id="tt-st" class="center muted"></p><div id="tt-x"></div>`;
+        if (newPhase) { sfx('board'); me.wgk = null; }
+      }
+      const box = $('#tt-wg', m);
+      if (playingMe && !done) { if (!box.querySelector('form')) box.innerHTML = `<form class="card" data-f="wg"><label>Your bet (0 to ${mx.toLocaleString()})<input name="v" type="number" inputmode="numeric" min="0" max="${mx}" step="1" required value="${Math.round(mx / 2)}"></label><div class="pu"><button type="button" class="ghost" data-a="wgall">All in</button><button type="button" class="ghost" data-a="wghalf">Half</button><button type="button" class="ghost" data-a="wgzero">Nothing</button></div><button>Lock in my bet</button></form>`; }
+      else if (done) box.innerHTML = `<p class="big">Bet locked in${me.wgv != null ? ': ' + Number(me.wgv).toLocaleString() : ''}</p>`;
+      $('#tt-st', m).textContent = `${s.wg.d.length} of ${s.pl.filter(p => p.on).length} have bet`;
+      $('#tt-x', m).innerHTML = board(s.pl);
+      startCountdown(s);
       return;
     }
     if (s.ph === 'tb' || s.ph === 'tbrev') {
@@ -962,7 +1195,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
 <div class="podium">${[top[1], top[0], top[2]].map((p, i) => p ? `<div class="p${[2, 1, 3][i]}"><b>${[2, 1, 3][i]}</b><br>${esc(p.n)}<br>${p.sc.toLocaleString()}</div>` : '<div style="visibility:hidden"></div>').join('')}</div>${board(s.pl)}
 <div id="tt-season"></div>${mode === 'host' ? '' : '<p class="center muted">Thanks for playing! The host can start another game in this room.</p>'}`
         : `<h2>Round ${s.rd} leaderboard</h2><p class="muted">${s.cfg.rounds - s.rd} round${s.cfg.rounds - s.rd === 1 ? '' : 's'} to go.</p>${board(s.pl)}${mode === 'host' ? '' : '<p class="center muted">Waiting for the host to start the next round…</p>'}`;
-      if (newPhase) sfx(fin ? 'win' : 'board');
+      if (newPhase) { sfx(fin ? 'win' : 'board'); if (fin) confetti(140); }
       if (fin && s.cfg.season) setTimeout(() => fbSeasonShow(s.cfg.season), 1500);
       return;
     }
@@ -980,6 +1213,15 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
     if (mode === 'host') { if (H.playing && hostPowerUp(myId, k, f)) broadcast(); }
     else presence({ pu: me.pu });
   }
+  function buzzPanel(s, playingMe, answered) {
+    const bz = s.q?.bz; if (!bz) return s.q?.wg ? `<p class="center big">Final wager question${(s.pl.find(p => p.id === myId)?.w != null) ? `: you bet ${Number(s.pl.find(p => p.id === myId).w).toLocaleString()}` : ''}</p>` : '';
+    const nm = id => esc(s.pl.find(p => p.id === id)?.n || 'Someone');
+    if (bz.cur === myId) return `<p class="center big buzzme">Your turn! Answer now (${Math.ceil(bz.cl / 1000)}s)</p>`;
+    if (bz.cur) return `<p class="center big">${nm(bz.cur)} buzzed in and is answering…</p>`;
+    if (!playingMe) return '<p class="center muted">Waiting for someone to buzz in</p>';
+    if (bz.lk.includes(myId) || answered) return '<p class="center muted">You\u2019re locked out of this question</p>';
+    return `<button class="buzz" data-a="buzz">BUZZ!</button><p class="center muted">First to buzz answers. Right: full points. Wrong: lose half and you\u2019re locked out.</p>`;
+  }
   let nxT = null;
   function nextCountdown(s, label) {
     clearInterval(nxT);
@@ -992,7 +1234,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
     const end = (s.recv || Date.now()) + s.left, total = s.tot || s.cfg.secs * 1000;
     cancelAnimationFrame(cdT);
     const step = () => {
-      if (!ui || !view || (view.ph !== 'q' && view.ph !== 'tb')) return;
+      if (!ui || !view || (view.ph !== 'q' && view.ph !== 'tb' && view.ph !== 'wg')) return;
       const left = view.paused ? view.left : Math.max(0, end - Date.now());
       setBar(left / total, view);
       if (!view.paused && left > 0) cdT = requestAnimationFrame(step);
@@ -1001,12 +1243,14 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
   }
   function setBar(f, s) { const b = $('#tt-bar', ui); if (b) { b.style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; b.style.background = f < .25 && s.ph === 'q' ? '#e84a5f' : ''; } }
 
+  if (location.hash === '#mock') window.__TTH = () => H; // local test hook only
   window.TTMP = {
     version: VER,
     onClose: null,
     open() { mount(); screen('menu'); getRoomNs(); },
     get active() { return !!ui; },
-    matchAnswer, typeable: typeableItem, typedForm
+    matchAnswer, typeable: typeableItem, typedForm, editAvatar, confetti,
+    avatarHTML: (id, n, size) => avatarHTML(id, n, size)
   };
   if (location.hash === '#mock' || location.hash === '#live') addEventListener('DOMContentLoaded', () => window.TTMP_AUTOOPEN !== false && TTMP.open());
 })();
