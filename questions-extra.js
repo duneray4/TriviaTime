@@ -16,6 +16,307 @@ window.TT_Q_EXTRA = {
     "East",
     "West",
     "Up"
+   ],
+   [
+    "What color is the sky on a clear day?",
+    "Blue",
+    "Green",
+    "Purple",
+    "Orange"
+   ],
+   [
+    "How many fingers are on one human hand?",
+    "5",
+    "4",
+    "6",
+    "10"
+   ],
+   [
+    "What do cows drink as babies?",
+    "Milk",
+    "Juice",
+    "Tea",
+    "Soda"
+   ],
+   [
+    "Which piece of furniture do you sleep on?",
+    "Bed",
+    "Desk",
+    "Shelf",
+    "Stool"
+   ],
+   [
+    "What do you call the person who flies a plane?",
+    "Pilot",
+    "Captain",
+    "Driver",
+    "Sailor"
+   ],
+   [
+    "Which tool do you use to cut paper?",
+    "Scissors",
+    "Hammer",
+    "Spoon",
+    "Wrench"
+   ],
+   [
+    "How many wings does a typical bird have?",
+    "2",
+    "4",
+    "1",
+    "6"
+   ],
+   [
+    "What do you wear on your feet?",
+    "Shoes",
+    "Gloves",
+    "Hats",
+    "Scarves"
+   ],
+   [
+    "Which sense do you use with your nose?",
+    "Smell",
+    "Taste",
+    "Touch",
+    "Hearing"
+   ],
+   [
+    "What is the color of chocolate milk?",
+    "Brown",
+    "White",
+    "Pink",
+    "Yellow"
+   ],
+   [
+    "Which month comes right after March?",
+    "April",
+    "May",
+    "February",
+    "June"
+   ],
+   [
+    "What do you put on a letter so it can be mailed?",
+    "Stamp",
+    "Sticker",
+    "Coin",
+    "Ribbon"
+   ],
+   [
+    "Which vehicle runs on rails?",
+    "Train",
+    "Bus",
+    "Truck",
+    "Bicycle"
+   ],
+   [
+    "What do you call a house made of ice blocks?",
+    "Igloo",
+    "Teepee",
+    "Hut",
+    "Yurt"
+   ],
+   [
+    "How many days are in a week?",
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   [
+    "How many months are in a year?",
+    "12",
+    "10",
+    "11",
+    "13"
+   ],
+   [
+    "What color is a ripe banana?",
+    "Yellow",
+    "Red",
+    "Blue",
+    "Purple"
+   ],
+   [
+    "How many wheels does a tricycle have?",
+    "3",
+    "2",
+    "4",
+    "5"
+   ],
+   [
+    "Which season comes after winter?",
+    "Spring",
+    "Summer",
+    "Autumn",
+    "Monsoon"
+   ],
+   [
+    "What is frozen water called?",
+    "Ice",
+    "Steam",
+    "Fog",
+    "Dew"
+   ],
+   [
+    "What shape has three sides?",
+    "Triangle",
+    "Square",
+    "Circle",
+    "Pentagon"
+   ],
+   [
+    "What color are fire trucks usually?",
+    "Red",
+    "Green",
+    "Blue",
+    "Black"
+   ],
+   [
+    "How many continents are there?",
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   [
+    "How many sides does a square have?",
+    "4",
+    "3",
+    "5",
+    "6"
+   ],
+   [
+    "Which planet do we live on?",
+    "Earth",
+    "Mars",
+    "Venus",
+    "Jupiter"
+   ],
+   [
+    "How many zeros are in one thousand?",
+    "3",
+    "2",
+    "4",
+    "5"
+   ],
+   [
+    "What is the color of a stop sign?",
+    "Red",
+    "Yellow",
+    "Green",
+    "Orange"
+   ],
+   [
+    "Which holiday is celebrated on December 25?",
+    "Christmas",
+    "Halloween",
+    "Easter",
+    "Thanksgiving"
+   ],
+   [
+    "What is the tallest animal in the world?",
+    "Giraffe",
+    "Elephant",
+    "Horse",
+    "Ostrich"
+   ],
+   [
+    "How many seconds are in a minute?",
+    "60",
+    "100",
+    "30",
+    "24"
+   ],
+   [
+    "What do caterpillars turn into?",
+    "Butterflies",
+    "Bees",
+    "Spiders",
+    "Beetles"
+   ],
+   [
+    "Which meal is eaten in the morning?",
+    "Breakfast",
+    "Lunch",
+    "Dinner",
+    "Supper"
+   ],
+   [
+    "What color is grass?",
+    "Green",
+    "Blue",
+    "Brown",
+    "Yellow"
+   ],
+   [
+    "What do you use to tell the time?",
+    "Clock",
+    "Ruler",
+    "Compass",
+    "Thermometer"
+   ],
+   [
+    "Which bird is a symbol of peace?",
+    "Dove",
+    "Eagle",
+    "Crow",
+    "Parrot"
+   ],
+   [
+    "In which country is the Statue of Liberty?",
+    "United States",
+    "France",
+    "Canada",
+    "England"
+   ],
+   [
+    "What do you call a doctor for animals?",
+    "Vet",
+    "Dentist",
+    "Surgeon",
+    "Nurse"
+   ],
+   [
+    "How many eyes does a typical human have?",
+    "2",
+    "1",
+    "3",
+    "4"
+   ],
+   [
+    "Which day comes after Friday?",
+    "Saturday",
+    "Thursday",
+    "Sunday",
+    "Monday"
+   ],
+   [
+    "How many cents are in a US dollar?",
+    "100",
+    "50",
+    "10",
+    "1,000"
+   ],
+   [
+    "What do you call a group of stars forming a pattern?",
+    "Constellation",
+    "Galaxy",
+    "Comet",
+    "Nebula"
+   ],
+   [
+    "Which number is a dozen?",
+    "12",
+    "10",
+    "6",
+    "20"
+   ],
+   [
+    "Which shape is a stop sign?",
+    "Octagon",
+    "Hexagon",
+    "Square",
+    "Circle"
    ]
   ],
   "m": [
@@ -46,6 +347,293 @@ window.TT_Q_EXTRA = {
     "49",
     "81",
     "100"
+   ],
+   [
+    "Which board game uses properties like Boardwalk and Park Place?",
+    "Monopoly",
+    "Clue",
+    "Risk",
+    "Scrabble"
+   ],
+   [
+    "Which famous detective lived at 221B Baker Street?",
+    "Sherlock Holmes",
+    "Hercule Poirot",
+    "Miss Marple",
+    "Inspector Morse"
+   ],
+   [
+    "Which country does the dish paella come from?",
+    "Spain",
+    "Mexico",
+    "Portugal",
+    "Italy"
+   ],
+   [
+    "Which toy spring can 'walk' down stairs?",
+    "Slinky",
+    "Yo-yo",
+    "Etch A Sketch",
+    "Spirograph"
+   ],
+   [
+    "What is the capital of Spain?",
+    "Madrid",
+    "Barcelona",
+    "Seville",
+    "Valencia"
+   ],
+   [
+    "Which superhero is known as the Caped Crusader?",
+    "Batman",
+    "Superman",
+    "Spider-Man",
+    "Iron Man"
+   ],
+   [
+    "How many players are on each side in a tennis doubles match?",
+    "2",
+    "1",
+    "3",
+    "4"
+   ],
+   [
+    "What is the main ingredient in a traditional omelet?",
+    "Eggs",
+    "Cheese",
+    "Milk",
+    "Flour"
+   ],
+   [
+    "Which instrument does a drummer's 'hi-hat' belong to?",
+    "Drum kit",
+    "Piano",
+    "Trumpet",
+    "Harp"
+   ],
+   [
+    "How many years are in a decade?",
+    "10",
+    "5",
+    "12",
+    "100"
+   ],
+   [
+    "What is the capital of Ireland?",
+    "Dublin",
+    "Cork",
+    "Belfast",
+    "Galway"
+   ],
+   [
+    "What is the largest bone-free organ we can see on our body?",
+    "Skin",
+    "Tongue",
+    "Ear",
+    "Nose"
+   ],
+   [
+    "Which drink is made from roasted beans and often has caffeine?",
+    "Coffee",
+    "Lemonade",
+    "Milk",
+    "Cider"
+   ],
+   [
+    "How many sides does a pentagon have?",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   [
+    "Which US city is nicknamed the Big Apple?",
+    "New York City",
+    "Chicago",
+    "Boston",
+    "Los Angeles"
+   ],
+   [
+    "How many quarters make a dollar?",
+    "4",
+    "5",
+    "10",
+    "2"
+   ],
+   [
+    "Which wedding anniversary is paper?",
+    "1st",
+    "5th",
+    "10th",
+    "25th"
+   ],
+   [
+    "What does a thermometer measure?",
+    "Temperature",
+    "Weight",
+    "Speed",
+    "Pressure"
+   ],
+   [
+    "What is the capital of Egypt?",
+    "Cairo",
+    "Alexandria",
+    "Giza",
+    "Luxor"
+   ],
+   [
+    "How many years are in a century?",
+    "100",
+    "10",
+    "50",
+    "1,000"
+   ],
+   [
+    "What is the largest desert in the world, counting polar deserts?",
+    "Antarctica",
+    "Sahara",
+    "Gobi",
+    "Arabian"
+   ],
+   [
+    "In which city is the Colosseum?",
+    "Rome",
+    "Athens",
+    "Paris",
+    "Istanbul"
+   ],
+   [
+    "What is the currency of the United Kingdom?",
+    "Pound sterling",
+    "Euro",
+    "Dollar",
+    "Franc"
+   ],
+   [
+    "What is the freezing point of water in Fahrenheit?",
+    "32",
+    "0",
+    "10",
+    "100"
+   ],
+   [
+    "Which country gifted the Statue of Liberty to the US?",
+    "France",
+    "England",
+    "Spain",
+    "Italy"
+   ],
+   [
+    "How many players are on a baseball team's field?",
+    "9",
+    "10",
+    "11",
+    "8"
+   ],
+   [
+    "What is the tallest mountain in the world?",
+    "Mount Everest",
+    "K2",
+    "Kilimanjaro",
+    "Denali"
+   ],
+   [
+    "Which metal is liquid at room temperature?",
+    "Mercury",
+    "Lead",
+    "Tin",
+    "Zinc"
+   ],
+   [
+    "How many sides does an octagon have?",
+    "8",
+    "6",
+    "10",
+    "12"
+   ],
+   [
+    "What is the anniversary gift for 25 years of marriage?",
+    "Silver",
+    "Gold",
+    "Pearl",
+    "Ruby"
+   ],
+   [
+    "Which famous ship's captain was Edward Smith?",
+    "Titanic",
+    "Lusitania",
+    "Mayflower",
+    "Bounty"
+   ],
+   [
+    "What color is the 'M' in the McDonald's logo?",
+    "Yellow",
+    "Red",
+    "White",
+    "Orange"
+   ],
+   [
+    "Which country is home to the kangaroo?",
+    "Australia",
+    "New Zealand",
+    "South Africa",
+    "Brazil"
+   ],
+   [
+    "How many time zones does mainland USA have?",
+    "4",
+    "3",
+    "5",
+    "6"
+   ],
+   [
+    "What is the most spoken language in Spain?",
+    "Spanish",
+    "Catalan",
+    "Basque",
+    "Galician"
+   ],
+   [
+    "In what city would you find Big Ben?",
+    "London",
+    "Manchester",
+    "Dublin",
+    "Edinburgh"
+   ],
+   [
+    "What is the boiling point of water in Fahrenheit?",
+    "212",
+    "100",
+    "180",
+    "250"
+   ],
+   [
+    "Which fast food chain uses a clown mascot?",
+    "McDonald's",
+    "Burger King",
+    "Wendy's",
+    "KFC"
+   ],
+   [
+    "How many cards are in a standard deck without jokers?",
+    "52",
+    "54",
+    "48",
+    "50"
+   ],
+   [
+    "What is the smallest prime number?",
+    "2",
+    "1",
+    "3",
+    "0"
+   ],
+   [
+    "Which ocean lies between Africa and Australia?",
+    "Indian",
+    "Atlantic",
+    "Pacific",
+    "Arctic"
    ]
   ],
   "h": [
@@ -69,6 +657,300 @@ window.TT_Q_EXTRA = {
     "18",
     "24",
     "36"
+   ],
+   [
+    "How many dimples does a regulation golf ball usually have, roughly?",
+    "300 to 500",
+    "50 to 100",
+    "1,000 or more",
+    "Exactly 100"
+   ],
+   [
+    "In which city is the famous Little Mermaid statue?",
+    "Copenhagen",
+    "Oslo",
+    "Stockholm",
+    "Amsterdam"
+   ],
+   [
+    "Which country has a dragon on its national flag and is in the Himalayas?",
+    "Bhutan",
+    "Nepal",
+    "Tibet",
+    "Mongolia"
+   ],
+   [
+    "What is the collective name for a group of flamingos?",
+    "Flamboyance",
+    "Parade",
+    "Blush",
+    "Pageant"
+   ],
+   [
+    "What is the capital of Switzerland?",
+    "Bern",
+    "Zurich",
+    "Geneva",
+    "Basel"
+   ],
+   [
+    "What is the name for a group of lions?",
+    "Pride",
+    "Herd",
+    "Troop",
+    "Clan"
+   ],
+   [
+    "What is the fear of spiders called?",
+    "Arachnophobia",
+    "Agoraphobia",
+    "Claustrophobia",
+    "Acrophobia"
+   ],
+   [
+    "How many hearts are in a standard deck of cards?",
+    "13",
+    "12",
+    "4",
+    "26"
+   ],
+   [
+    "Which country drinks the most coffee per person?",
+    "Finland",
+    "Italy",
+    "Brazil",
+    "USA"
+   ],
+   [
+    "What is the official language of Brazil's neighbor Argentina?",
+    "Spanish",
+    "Portuguese",
+    "Italian",
+    "English"
+   ],
+   [
+    "What is the term for animals active at dawn and dusk?",
+    "Crepuscular",
+    "Nocturnal",
+    "Diurnal",
+    "Matutinal"
+   ],
+   [
+    "What was the first country to give women the vote nationally?",
+    "New Zealand",
+    "USA",
+    "Finland",
+    "Britain"
+   ],
+   [
+    "How many stripes are on the US flag?",
+    "13",
+    "50",
+    "12",
+    "15"
+   ],
+   [
+    "What is the capital of New Zealand?",
+    "Wellington",
+    "Auckland",
+    "Christchurch",
+    "Queenstown"
+   ],
+   [
+    "What is the rarest blood type?",
+    "AB negative",
+    "O negative",
+    "B positive",
+    "A negative"
+   ],
+   [
+    "Which planet has the most moons, as of 2025?",
+    "Saturn",
+    "Jupiter",
+    "Uranus",
+    "Neptune"
+   ],
+   [
+    "What is the dot over a lowercase 'i' called?",
+    "Tittle",
+    "Jot",
+    "Serif",
+    "Umlaut"
+   ],
+   [
+    "Which country has the most islands?",
+    "Sweden",
+    "Indonesia",
+    "Philippines",
+    "Norway"
+   ],
+   [
+    "What is the most visited museum in the world?",
+    "The Louvre",
+    "British Museum",
+    "The Met",
+    "Vatican Museums"
+   ],
+   [
+    "What is the name for a group of owls?",
+    "Parliament",
+    "Coven",
+    "Council",
+    "Senate"
+   ],
+   [
+    "Which element's symbol is Fe?",
+    "Iron",
+    "Fluorine",
+    "Fermium",
+    "Lead"
+   ],
+   [
+    "How many years is a sesquicentennial?",
+    "150",
+    "125",
+    "175",
+    "200"
+   ],
+   [
+    "What is the plastic tip of a shoelace called?",
+    "Aglet",
+    "Ferrule",
+    "Grommet",
+    "Eyelet"
+   ],
+   [
+    "Which country invented paper money?",
+    "China",
+    "Italy",
+    "Egypt",
+    "Greece"
+   ],
+   [
+    "What is the capital of Turkey?",
+    "Ankara",
+    "Istanbul",
+    "Izmir",
+    "Antalya"
+   ],
+   [
+    "How many points does a snowflake usually have?",
+    "6",
+    "4",
+    "5",
+    "8"
+   ],
+   [
+    "What is the longest-running Broadway show?",
+    "The Phantom of the Opera",
+    "Chicago",
+    "Cats",
+    "The Lion King"
+   ],
+   [
+    "What is the name of the line separating the date on Earth?",
+    "International Date Line",
+    "Prime Meridian",
+    "Equator",
+    "Tropic of Cancer"
+   ],
+   [
+    "Which bird can fly backwards?",
+    "Hummingbird",
+    "Kingfisher",
+    "Swallow",
+    "Swift"
+   ],
+   [
+    "What is the name for the # symbol?",
+    "Octothorpe",
+    "Ampersand",
+    "Asterisk",
+    "Pilcrow"
+   ],
+   [
+    "What is the world's largest coral reef system?",
+    "Great Barrier Reef",
+    "Belize Barrier Reef",
+    "Red Sea Reef",
+    "Florida Reef"
+   ],
+   [
+    "What was the first toy advertised on TV?",
+    "Mr. Potato Head",
+    "Barbie",
+    "Slinky",
+    "Yo-yo"
+   ],
+   [
+    "What does the 'D' in D-Day stand for?",
+    "Day",
+    "Doom",
+    "Deliverance",
+    "Destiny"
+   ],
+   [
+    "Which country has the longest coastline?",
+    "Canada",
+    "Russia",
+    "Australia",
+    "Indonesia"
+   ],
+   [
+    "How many feet are in a mile?",
+    "5,280",
+    "5,000",
+    "3,280",
+    "6,080"
+   ],
+   [
+    "Which chess piece can only move diagonally?",
+    "Bishop",
+    "Knight",
+    "Rook",
+    "Queen"
+   ],
+   [
+    "What is the largest internal organ in the human body?",
+    "Liver",
+    "Lungs",
+    "Brain",
+    "Stomach"
+   ],
+   [
+    "What is the name of Shakespeare's theater in London?",
+    "The Globe",
+    "The Rose",
+    "The Swan",
+    "The Curtain"
+   ],
+   [
+    "Which is the only US state that starts with 'P'?",
+    "Pennsylvania",
+    "Pittsburgh",
+    "Providence",
+    "Portland"
+   ],
+   [
+    "What is a 'baker's dozen'?",
+    "13",
+    "12",
+    "14",
+    "11"
+   ],
+   [
+    "What is the world's most widely spoken language including second-language speakers?",
+    "English",
+    "Mandarin Chinese",
+    "Spanish",
+    "Hindi"
+   ],
+   [
+    "Which animal's fingerprints are almost identical to humans'?",
+    "Koala",
+    "Chimpanzee",
+    "Gorilla",
+    "Sloth"
    ]
   ]
  },
@@ -11919,6 +12801,1064 @@ window.TT_Q_EXTRA = {
     "Dave Thomas",
     "Ray Kroc",
     "Glen Bell"
+   ]
+  ]
+ },
+ "Pop Culture This Year": {
+  "e": [
+   [
+    "Who headlined the Super Bowl LX halftime show?",
+    "Bad Bunny",
+    "Taylor Swift",
+    "Kendrick Lamar",
+    "Beyoncé"
+   ],
+   [
+    "Which team won Super Bowl LX?",
+    "Seattle Seahawks",
+    "New England Patriots",
+    "Kansas City Chiefs",
+    "Philadelphia Eagles"
+   ],
+   [
+    "Which team did the Seahawks beat in Super Bowl LX?",
+    "New England Patriots",
+    "Kansas City Chiefs",
+    "Buffalo Bills",
+    "Detroit Lions"
+   ],
+   [
+    "Who won Album of the Year at the 2026 Grammys?",
+    "Bad Bunny",
+    "Kendrick Lamar",
+    "Sabrina Carpenter",
+    "Lady Gaga"
+   ],
+   [
+    "Which film won Best Picture at the 2026 Oscars?",
+    "One Battle After Another",
+    "Sinners",
+    "Hamnet",
+    "Marty Supreme"
+   ],
+   [
+    "Which film won Best Animated Feature at the 2026 Oscars?",
+    "KPop Demon Hunters",
+    "Zootopia 2",
+    "Elio",
+    "Arco"
+   ],
+   [
+    "What is the Oscar-winning song from KPop Demon Hunters?",
+    "Golden",
+    "Soda Pop",
+    "Takedown",
+    "Your Idol"
+   ],
+   [
+    "Who did Travis Kelce marry in 2026?",
+    "Taylor Swift",
+    "Selena Gomez",
+    "Dua Lipa",
+    "Zendaya"
+   ],
+   [
+    "Where did Taylor Swift and Travis Kelce get married?",
+    "Madison Square Garden",
+    "Arrowhead Stadium",
+    "Central Park",
+    "A Rhode Island mansion"
+   ],
+   [
+    "Which actor was announced as the new James Bond in 2026?",
+    "Robert Pattinson",
+    "Aaron Taylor-Johnson",
+    "Jacob Elordi",
+    "Callum Turner"
+   ],
+   [
+    "Which long-awaited video game finally came out in November 2026?",
+    "Grand Theft Auto VI",
+    "The Elder Scrolls VI",
+    "Half-Life 3",
+    "Red Dead Redemption 3"
+   ],
+   [
+    "Which movie was the biggest at the North American box office in 2026?",
+    "Spider-Man: Brand New Day",
+    "Supergirl",
+    "Mortal Kombat II",
+    "The Mandalorian and Grogu"
+   ],
+   [
+    "Which Christopher Nolan film came out in 2026?",
+    "The Odyssey",
+    "The Iliad",
+    "Atlantis",
+    "Inception 2"
+   ],
+   [
+    "The Odyssey is based on an epic poem by whom?",
+    "Homer",
+    "Virgil",
+    "Ovid",
+    "Sophocles"
+   ],
+   [
+    "Which biopic about a music legend passed $1 billion worldwide in 2026?",
+    "Michael",
+    "Elvis",
+    "Rocketman",
+    "Bohemian Rhapsody"
+   ],
+   [
+    "Which 2026 sequel brought back Miranda Priestly?",
+    "The Devil Wears Prada 2",
+    "Legally Blonde 3",
+    "Clueless 2",
+    "Mamma Mia 3"
+   ],
+   [
+    "Which animated Nintendo sequel was a 2026 hit?",
+    "The Super Mario Galaxy Movie",
+    "The Kirby Movie",
+    "Donkey Kong: The Movie",
+    "Metroid: The Movie"
+   ],
+   [
+    "Which Pixar sequel came out in 2026?",
+    "Toy Story 5",
+    "Cars 4",
+    "Finding Nemo 3",
+    "Up 2"
+   ],
+   [
+    "Which country hosted the 2026 Winter Olympics?",
+    "Italy",
+    "France",
+    "Switzerland",
+    "Norway"
+   ],
+   [
+    "Which country topped the 2026 Winter Olympics medal table?",
+    "Norway",
+    "United States",
+    "Italy",
+    "Canada"
+   ],
+   [
+    "Which countries hosted the 2026 FIFA World Cup?",
+    "USA, Canada and Mexico",
+    "USA only",
+    "USA and Canada",
+    "USA and Mexico"
+   ],
+   [
+    "Which country won the 2026 World Cup?",
+    "Spain",
+    "Argentina",
+    "France",
+    "Brazil"
+   ],
+   [
+    "Who did Spain beat in the 2026 World Cup final?",
+    "Argentina",
+    "France",
+    "Brazil",
+    "England"
+   ],
+   [
+    "Which team won the 2026 NBA championship?",
+    "New York Knicks",
+    "Boston Celtics",
+    "Oklahoma City Thunder",
+    "San Antonio Spurs"
+   ],
+   [
+    "Which team won the 2026 World Series?",
+    "Milwaukee Brewers",
+    "Tampa Bay Rays",
+    "Los Angeles Dodgers",
+    "New York Yankees"
+   ],
+   [
+    "Who was Spotify's most-streamed artist in the world in 2026?",
+    "Bad Bunny",
+    "Taylor Swift",
+    "Drake",
+    "The Weeknd"
+   ],
+   [
+    "Which K-pop group returned with the album ARIRANG in 2026?",
+    "BTS",
+    "BLACKPINK",
+    "Stray Kids",
+    "SEVENTEEN"
+   ],
+   [
+    "Which Taylor Swift song won Video of the Year at the 2026 VMAs?",
+    "The Fate of Ophelia",
+    "Cruel Summer",
+    "Anti-Hero",
+    "Shake It Off"
+   ],
+   [
+    "Which Ella Langley song spent a record 30 weeks at No. 1 on the Hot 100?",
+    "Choosin' Texas",
+    "You Look Like You Love Me",
+    "Weren't for the Wind",
+    "Texas Hold 'Em"
+   ],
+   [
+    "Who brought her 'Sabrinawood' show to Coachella 2026?",
+    "Sabrina Carpenter",
+    "Olivia Rodrigo",
+    "Billie Eilish",
+    "Chappell Roan"
+   ],
+   [
+    "Who became Coachella's first Latina headliner in 2026?",
+    "Karol G",
+    "Shakira",
+    "Becky G",
+    "Selena Gomez"
+   ],
+   [
+    "Which pop star played his old YouTube-era hits from a laptop at Coachella 2026?",
+    "Justin Bieber",
+    "Shawn Mendes",
+    "Harry Styles",
+    "The Weeknd"
+   ],
+   [
+    "What kind of animal was Punch, the viral zoo star of 2026?",
+    "A macaque monkey",
+    "A pygmy hippo",
+    "A penguin",
+    "A capybara"
+   ],
+   [
+    "What did Punch the monkey carry around for comfort?",
+    "An orangutan plush toy",
+    "A teddy bear",
+    "A blanket",
+    "A rubber duck"
+   ],
+   [
+    "Which hockey romance series became a huge 2026 obsession?",
+    "Heated Rivalry",
+    "Off Campus",
+    "Bridgerton",
+    "Love Story"
+   ],
+   [
+    "Which HBO drama returned for a third season in 2026 after a four-year wait?",
+    "Euphoria",
+    "Succession",
+    "The White Lotus",
+    "Big Little Lies"
+   ],
+   [
+    "Who was named People's Sexiest Man Alive for 2026?",
+    "Noah Wyle",
+    "Jacob Elordi",
+    "Pedro Pascal",
+    "Glen Powell"
+   ],
+   [
+    "Who married drummer Maxx Morando in 2026?",
+    "Miley Cyrus",
+    "Dua Lipa",
+    "Selena Gomez",
+    "Olivia Rodrigo"
+   ],
+   [
+    "Which singer married actor Callum Turner in 2026?",
+    "Dua Lipa",
+    "Miley Cyrus",
+    "Sabrina Carpenter",
+    "Charli XCX"
+   ],
+   [
+    "Which couple confirmed in 2026 that they were married?",
+    "Zendaya and Tom Holland",
+    "Kylie Jenner and Timothée Chalamet",
+    "Sydney Sweeney and Glen Powell",
+    "Harry Styles and Zoë Kravitz"
+   ],
+   [
+    "Which NASA mission flew four astronauts around the Moon in April 2026?",
+    "Artemis II",
+    "Apollo 18",
+    "Gemini X",
+    "Orion I"
+   ],
+   [
+    "Which singer launched the all-women Daisy Chain Fields festival?",
+    "Olivia Rodrigo",
+    "Taylor Swift",
+    "Billie Eilish",
+    "Chappell Roan"
+   ],
+   [
+    "Which year's trends did TikTok bring back at the start of 2026?",
+    "2016",
+    "2006",
+    "2012",
+    "1999"
+   ],
+   [
+    "Which fashion phrase went viral after a Drew Barrymore post in 2026?",
+    "Kinda chic",
+    "Very demure",
+    "Brat summer",
+    "Quiet luxury"
+   ],
+   [
+    "What is the name of Taylor Swift's album with 'The Fate of Ophelia'?",
+    "The Life of a Showgirl",
+    "Midnights",
+    "Folklore",
+    "Lover"
+   ],
+   [
+    "Which Disney classic got a live-action remake with Dwayne Johnson in 2026?",
+    "Moana",
+    "Hercules",
+    "Lilo & Stitch",
+    "Tangled"
+   ],
+   [
+    "Which Star Wars movie came out in 2026?",
+    "The Mandalorian and Grogu",
+    "Rogue Squadron",
+    "Episode X",
+    "Kenobi"
+   ],
+   [
+    "Which DC superhero film about Kara Zor-El came out in 2026?",
+    "Supergirl",
+    "Wonder Woman 3",
+    "Batgirl",
+    "Power Girl"
+   ],
+   [
+    "Which horror franchise released its seventh movie in 2026?",
+    "Scream",
+    "Saw",
+    "Halloween",
+    "Final Destination"
+   ],
+   [
+    "Which 2026 video game movie sequel brought back Scorpion and Sub-Zero?",
+    "Mortal Kombat II",
+    "Street Fighter",
+    "Tekken",
+    "Resident Evil"
+   ]
+  ],
+  "m": [
+   [
+    "Who won Best Actor at the 2026 Oscars?",
+    "Michael B. Jordan",
+    "Timothée Chalamet",
+    "Leonardo DiCaprio",
+    "Ethan Hawke"
+   ],
+   [
+    "Who hosted the 2026 Oscars?",
+    "Conan O'Brien",
+    "Jimmy Kimmel",
+    "Jimmy Fallon",
+    "John Mulaney"
+   ],
+   [
+    "Which film earned a record 16 Oscar nominations?",
+    "Sinners",
+    "One Battle After Another",
+    "Hamnet",
+    "Marty Supreme"
+   ],
+   [
+    "Who won Best Actress at the 2026 Oscars?",
+    "Jessie Buckley",
+    "Emma Stone",
+    "Rose Byrne",
+    "Renate Reinsve"
+   ],
+   [
+    "For which film did Jessie Buckley win her Oscar?",
+    "Hamnet",
+    "Wuthering Heights",
+    "The Bride!",
+    "Sentimental Value"
+   ],
+   [
+    "Who directed One Battle After Another?",
+    "Paul Thomas Anderson",
+    "Ryan Coogler",
+    "Chloé Zhao",
+    "Guillermo del Toro"
+   ],
+   [
+    "Who won Best Supporting Actor at the 2026 Oscars?",
+    "Sean Penn",
+    "Benicio del Toro",
+    "Stellan Skarsgård",
+    "Jacob Elordi"
+   ],
+   [
+    "Who won Best Supporting Actress at the 2026 Oscars?",
+    "Amy Madigan",
+    "Teyana Taylor",
+    "Wunmi Mosaku",
+    "Elle Fanning"
+   ],
+   [
+    "Which film won Best International Feature at the 2026 Oscars?",
+    "Sentimental Value",
+    "The Secret Agent",
+    "It Was Just an Accident",
+    "Sirât"
+   ],
+   [
+    "Which song won Record of the Year at the 2026 Grammys?",
+    "luther",
+    "APT.",
+    "Abracadabra",
+    "Manchild"
+   ],
+   [
+    "Which song won Song of the Year at the 2026 Grammys?",
+    "WILDFLOWER",
+    "Golden",
+    "APT.",
+    "Abracadabra"
+   ],
+   [
+    "Who won Best New Artist at the 2026 Grammys?",
+    "Olivia Dean",
+    "KATSEYE",
+    "Alex Warren",
+    "Addison Rae"
+   ],
+   [
+    "Who became the most-awarded rapper in Grammy history in 2026?",
+    "Kendrick Lamar",
+    "Jay-Z",
+    "Kanye West",
+    "Drake"
+   ],
+   [
+    "Who was the MVP of Super Bowl LX?",
+    "Kenneth Walker III",
+    "Sam Darnold",
+    "Drake Maye",
+    "Jaxon Smith-Njigba"
+   ],
+   [
+    "Which stadium hosted Super Bowl LX?",
+    "Levi's Stadium",
+    "SoFi Stadium",
+    "Caesars Superdome",
+    "Allegiant Stadium"
+   ],
+   [
+    "Which pop star made a surprise appearance in Bad Bunny's halftime show?",
+    "Lady Gaga",
+    "Taylor Swift",
+    "Rihanna",
+    "Shakira"
+   ],
+   [
+    "Who won women's figure skating gold at the 2026 Winter Olympics?",
+    "Alysa Liu",
+    "Kaori Sakamoto",
+    "Isabeau Levito",
+    "Amber Glenn"
+   ],
+   [
+    "Which Norwegian cross-country skier won a record six golds at Milano Cortina?",
+    "Johannes Høsflot Klæbo",
+    "Therese Johaug",
+    "Petter Northug",
+    "Marit Bjørgen"
+   ],
+   [
+    "How many gold medals did Team USA win at the 2026 Winter Olympics?",
+    "12",
+    "9",
+    "15",
+    "10"
+   ],
+   [
+    "Which country won 10 golds at Milano Cortina, all in speed skating?",
+    "Netherlands",
+    "Canada",
+    "South Korea",
+    "Germany"
+   ],
+   [
+    "Which team did the Knicks beat in the 2026 NBA Finals?",
+    "San Antonio Spurs",
+    "Oklahoma City Thunder",
+    "Denver Nuggets",
+    "Minnesota Timberwolves"
+   ],
+   [
+    "Who was the 2026 NBA Finals MVP?",
+    "Jalen Brunson",
+    "Karl-Anthony Towns",
+    "Victor Wembanyama",
+    "OG Anunoby"
+   ],
+   [
+    "How many years did the Knicks wait between NBA titles before 2026?",
+    "53",
+    "25",
+    "40",
+    "60"
+   ],
+   [
+    "Which team did the Brewers beat in the 2026 World Series?",
+    "Tampa Bay Rays",
+    "New York Yankees",
+    "Toronto Blue Jays",
+    "Cleveland Guardians"
+   ],
+   [
+    "In which stadium was the 2026 World Cup final played?",
+    "MetLife Stadium",
+    "SoFi Stadium",
+    "Estadio Azteca",
+    "AT&T Stadium"
+   ],
+   [
+    "How many teams played in the 2026 World Cup?",
+    "48",
+    "32",
+    "40",
+    "64"
+   ],
+   [
+    "Which song was Spotify's most-streamed song in the world in 2026?",
+    "End of Beginning",
+    "The Fate of Ophelia",
+    "Choosin' Texas",
+    "APT."
+   ],
+   [
+    "Which song topped Billboard's 2026 year-end Hot 100?",
+    "Choosin' Texas",
+    "Man I Need",
+    "I Just Might",
+    "The Fate of Ophelia"
+   ],
+   [
+    "Who was Billboard's top artist of 2026?",
+    "Taylor Swift",
+    "Drake",
+    "Bad Bunny",
+    "Morgan Wallen"
+   ],
+   [
+    "Which album was Billboard's top album of 2026?",
+    "I'm The Problem",
+    "The Life of a Showgirl",
+    "ARIRANG",
+    "DeBÍ TiRAR MáS FOToS"
+   ],
+   [
+    "Which Netflix series was the most watched in the first half of 2026?",
+    "His & Hers",
+    "Bridgerton",
+    "Stranger Things 5",
+    "Wednesday"
+   ],
+   [
+    "Which Netflix movie was the most watched in the first half of 2026?",
+    "War Machine",
+    "The Rip",
+    "KPop Demon Hunters",
+    "Apex"
+   ],
+   [
+    "Which skyscraper did Alex Honnold climb without ropes live on Netflix?",
+    "Taipei 101",
+    "Burj Khalifa",
+    "Empire State Building",
+    "Shanghai Tower"
+   ],
+   [
+    "Who commanded the Artemis II mission?",
+    "Reid Wiseman",
+    "Victor Glover",
+    "Christina Koch",
+    "Jeremy Hansen"
+   ],
+   [
+    "Which Canadian astronaut flew around the Moon on Artemis II?",
+    "Jeremy Hansen",
+    "Chris Hadfield",
+    "David Saint-Jacques",
+    "Jenni Gibbons"
+   ],
+   [
+    "Which country won Eurovision 2026?",
+    "Bulgaria",
+    "Sweden",
+    "Israel",
+    "Ukraine"
+   ],
+   [
+    "Which city hosted Eurovision 2026?",
+    "Vienna",
+    "Basel",
+    "Malmö",
+    "Liverpool"
+   ],
+   [
+    "Who directed the 2026 film Wuthering Heights?",
+    "Emerald Fennell",
+    "Greta Gerwig",
+    "Sofia Coppola",
+    "Olivia Wilde"
+   ],
+   [
+    "Who play Cathy and Heathcliff in the 2026 Wuthering Heights?",
+    "Margot Robbie and Jacob Elordi",
+    "Anya Taylor-Joy and Timothée Chalamet",
+    "Florence Pugh and Paul Mescal",
+    "Zendaya and Austin Butler"
+   ],
+   [
+    "Who plays Michael Jackson in the biopic Michael?",
+    "Jaafar Jackson",
+    "Prince Jackson",
+    "Austin Butler",
+    "Rami Malek"
+   ],
+   [
+    "Which Ryan Gosling space movie came out in 2026?",
+    "Project Hail Mary",
+    "Interstellar 2",
+    "The Fall Guy 2",
+    "Arrival 2"
+   ],
+   [
+    "Which Hunger Games prequel hit theaters in November 2026?",
+    "Sunrise on the Reaping",
+    "The Ballad of Songbirds and Snakes",
+    "Mockingjay Part 3",
+    "Catching Fire: Rebirth"
+   ],
+   [
+    "Which victor's story is told in Sunrise on the Reaping?",
+    "Haymitch Abernathy",
+    "Finnick Odair",
+    "Johanna Mason",
+    "Coriolanus Snow"
+   ],
+   [
+    "Who is directing Robert Pattinson's James Bond film?",
+    "Denis Villeneuve",
+    "Christopher Nolan",
+    "Sam Mendes",
+    "Edgar Wright"
+   ],
+   [
+    "What was Collins Dictionary's 2026 Word of the Year?",
+    "Mogging",
+    "Slopaganda",
+    "Maxxing",
+    "Rizz"
+   ],
+   [
+    "What was Oxford's 2026 Word of the Year?",
+    "Slopaganda",
+    "Rage bait",
+    "Brain rot",
+    "Mogging"
+   ],
+   [
+    "Which two stars returned for Practical Magic 2?",
+    "Sandra Bullock and Nicole Kidman",
+    "Julia Roberts and Meg Ryan",
+    "Reese Witherspoon and Jennifer Aniston",
+    "Sandra Bullock and Cate Blanchett"
+   ],
+   [
+    "Which medical drama won Best Drama at the 2026 Emmys?",
+    "The Pitt",
+    "Severance",
+    "The White Lotus",
+    "Slow Horses"
+   ],
+   [
+    "Which A24 horror hit was directed by 20-year-old YouTuber Kane Parsons?",
+    "Backrooms",
+    "Obsession",
+    "Talk to Me 2",
+    "Smile 3"
+   ],
+   [
+    "Which season of Bridgerton premiered in 2026?",
+    "Season 4",
+    "Season 3",
+    "Season 5",
+    "Season 2"
+   ]
+  ],
+  "h": [
+   [
+    "Which Brazilian skier won South America's first Winter Olympic gold?",
+    "Lucas Pinheiro Braathen",
+    "Aleksander Aamodt Kilde",
+    "Marco Odermatt",
+    "Henrik Kristoffersen"
+   ],
+   [
+    "Which country won men's ice hockey gold at Milano Cortina?",
+    "United States",
+    "Canada",
+    "Sweden",
+    "Finland"
+   ],
+   [
+    "By what series score did the Knicks win the 2026 NBA Finals?",
+    "4-1",
+    "4-3",
+    "4-2",
+    "4-0"
+   ],
+   [
+    "In how many games did the Brewers win the 2026 World Series?",
+    "5",
+    "4",
+    "6",
+    "7"
+   ],
+   [
+    "What was the final score of Super Bowl LX?",
+    "29-13",
+    "31-20",
+    "24-17",
+    "27-24"
+   ],
+   [
+    "How many Oscars did One Battle After Another win?",
+    "6",
+    "4",
+    "8",
+    "11"
+   ],
+   [
+    "Who won Best Original Screenplay at the 2026 Oscars?",
+    "Ryan Coogler",
+    "Paul Thomas Anderson",
+    "Chloé Zhao",
+    "Noah Baumbach"
+   ],
+   [
+    "Which Clipse album was nominated for Album of the Year at the 2026 Grammys?",
+    "Let God Sort Em Out",
+    "GNX",
+    "MUTT",
+    "CHROMAKOPIA"
+   ],
+   [
+    "Who co-wrote 'WILDFLOWER' with Billie Eilish?",
+    "Finneas",
+    "Max Martin",
+    "Jack Antonoff",
+    "Dan Nigro"
+   ],
+   [
+    "Which ROSÉ and Bruno Mars song was up for Record of the Year in 2026?",
+    "APT.",
+    "Die With a Smile",
+    "Golden",
+    "luther"
+   ],
+   [
+    "Which Leon Thomas album was nominated for Album of the Year in 2026?",
+    "MUTT",
+    "SWAG",
+    "MAYHEM",
+    "GNX"
+   ],
+   [
+    "Which Justin Bieber album was nominated for Album of the Year in 2026?",
+    "SWAG",
+    "Changes",
+    "Justice",
+    "Purpose"
+   ],
+   [
+    "Which Lady Gaga album was nominated for Album of the Year in 2026?",
+    "MAYHEM",
+    "Chromatica",
+    "Joanne",
+    "Harlequin"
+   ],
+   [
+    "Which Sabrina Carpenter album was nominated for Album of the Year in 2026?",
+    "Man's Best Friend",
+    "Short n' Sweet",
+    "emails i can't send",
+    "Singular"
+   ],
+   [
+    "About how many streams did Bad Bunny get on Spotify in 2026?",
+    "19.5 billion",
+    "9.5 billion",
+    "29.5 billion",
+    "12 billion"
+   ],
+   [
+    "How many times has Bad Bunny been Spotify's top global artist, as of 2026?",
+    "5",
+    "3",
+    "4",
+    "6"
+   ],
+   [
+    "Who was Spotify's second most-streamed artist globally in 2026?",
+    "Drake",
+    "Taylor Swift",
+    "The Weeknd",
+    "BTS"
+   ],
+   [
+    "Which BTS song made Spotify's 2026 global top five?",
+    "SWIM",
+    "Dynamite",
+    "Butter",
+    "Permission to Dance"
+   ],
+   [
+    "Which sombr song was in Spotify's top three songs of 2026?",
+    "back to friends",
+    "undressed",
+    "12 to 12",
+    "Babydoll"
+   ],
+   [
+    "Which Dominic Fike song was Spotify's second most-streamed song of 2026?",
+    "Babydoll",
+    "3 Nights",
+    "Ant Pile",
+    "Phone Numbers"
+   ],
+   [
+    "Which Olivia Rodrigo album was one of Spotify's top albums of 2026?",
+    "you seem pretty sad for a girl so in love",
+    "GUTS",
+    "SOUR",
+    "Daisy Chain"
+   ],
+   [
+    "Which Olivia Dean album was one of Spotify's top albums of 2026?",
+    "The Art of Loving",
+    "Messy",
+    "Man I Need",
+    "So Easy"
+   ],
+   [
+    "Which Harry Styles album came out in 2026?",
+    "Kiss All the Time, Disco Occasionally",
+    "Harry's House",
+    "Fine Line",
+    "Treat People with Kindness"
+   ],
+   [
+    "Which Drake album came out in 2026?",
+    "ICEMAN",
+    "For All the Dogs",
+    "Certified Lover Boy",
+    "Scorpion"
+   ],
+   [
+    "Which podcast was Spotify's most-streamed in 2026?",
+    "The Joe Rogan Experience",
+    "Call Her Daddy",
+    "The Diary of a CEO",
+    "Crime Junkie"
+   ],
+   [
+    "Which Amy Poehler podcast made Spotify's 2026 top ten?",
+    "Good Hang",
+    "SmartLess",
+    "Wiser Than Me",
+    "Conan O'Brien Needs a Friend"
+   ],
+   [
+    "How many weeks did 'Choosin' Texas' spend at No. 1 on Billboard's Hot Country Songs?",
+    "51",
+    "30",
+    "20",
+    "40"
+   ],
+   [
+    "Which Bruno Mars song was Billboard's No. 3 song of 2026?",
+    "I Just Might",
+    "Die With a Smile",
+    "APT.",
+    "Uptown Funk"
+   ],
+   [
+    "Which song was the top song on Billboard's 2026 Global 200 year-end chart?",
+    "The Fate of Ophelia",
+    "Choosin' Texas",
+    "End of Beginning",
+    "Golden"
+   ],
+   [
+    "Roughly how much did Spider-Man: Brand New Day make in North America by December 2026?",
+    "Nearly $1 billion",
+    "About $500 million",
+    "About $1.5 billion",
+    "About $700 million"
+   ],
+   [
+    "Which 2026 film became the highest-grossing R-rated movie ever?",
+    "The Odyssey",
+    "Deadpool & Wolverine",
+    "Joker",
+    "Oppenheimer"
+   ],
+   [
+    "Which studio released Christopher Nolan's The Odyssey?",
+    "Universal",
+    "Warner Bros.",
+    "Paramount",
+    "Sony"
+   ],
+   [
+    "Which Curry Barker horror film earned over $260 million in North America?",
+    "Obsession",
+    "Backrooms",
+    "Weapons",
+    "Smile 3"
+   ],
+   [
+    "Which original Pixar animal comedy came out in 2026?",
+    "Hoppers",
+    "Elio",
+    "Zootopia 2",
+    "Wish"
+   ],
+   [
+    "Which Steven Spielberg UFO movie came out in 2026?",
+    "Disclosure Day",
+    "Close Encounters 2",
+    "The Signal",
+    "First Contact"
+   ],
+   [
+    "Which zombie video game series got a new movie in 2026?",
+    "Resident Evil",
+    "Silent Hill",
+    "The Last of Us",
+    "Dead Island"
+   ],
+   [
+    "How many astronauts flew on Artemis II?",
+    "4",
+    "3",
+    "5",
+    "6"
+   ],
+   [
+    "Who became the first woman to travel around the Moon on Artemis II?",
+    "Christina Koch",
+    "Jessica Meir",
+    "Anne McClain",
+    "Sunita Williams"
+   ],
+   [
+    "Which Artemis II pilot became the first Black astronaut to travel around the Moon?",
+    "Victor Glover",
+    "Reid Wiseman",
+    "Jeremy Hansen",
+    "Butch Wilmore"
+   ],
+   [
+    "Before Artemis II, in what year was the last crewed trip around the Moon?",
+    "1972",
+    "1969",
+    "1975",
+    "1981"
+   ],
+   [
+    "Which song won Eurovision 2026?",
+    "Bangaranga",
+    "Tattoo",
+    "Wasted Love",
+    "Euphoria"
+   ],
+   [
+    "Which 2026 Word of the Year from Dictionary.com means doing something to the max?",
+    "Maxxing",
+    "Mogging",
+    "Slopaganda",
+    "Rizz"
+   ],
+   [
+    "What was Cambridge Dictionary's 2026 Word of the Year?",
+    "Human",
+    "Slop",
+    "Parasocial",
+    "Doomscroll"
+   ],
+   [
+    "Who won Survivor 50?",
+    "Aubry Bracco",
+    "Parvati Shallow",
+    "Cirie Fields",
+    "Rob Mariano"
+   ],
+   [
+    "Who won season 4 of the US version of The Traitors?",
+    "Rob Rausch",
+    "Maura Higgins",
+    "Dylan Efron",
+    "Lisa Rinna"
+   ],
+   [
+    "Which 2026 Netflix hit starred Tessa Thompson as Anna?",
+    "His & Hers",
+    "The Rip",
+    "War Machine",
+    "Run Away"
+   ],
+   [
+    "Who directed the Michael Jackson biopic Michael?",
+    "Antoine Fuqua",
+    "Baz Luhrmann",
+    "Bill Condon",
+    "Dexter Fletcher"
+   ],
+   [
+    "Who plays young Haymitch in Sunrise on the Reaping?",
+    "Joseph Zada",
+    "Tom Blyth",
+    "Mason Thames",
+    "Jacob Tremblay"
+   ],
+   [
+    "Which FX series about John F. Kennedy Jr. and Carolyn Bessette premiered in 2026?",
+    "Love Story",
+    "Camelot",
+    "The Kennedys",
+    "Golden Couple"
+   ],
+   [
+    "How many gold medals did Norway win at Milano Cortina?",
+    "18",
+    "12",
+    "14",
+    "22"
    ]
   ]
  }

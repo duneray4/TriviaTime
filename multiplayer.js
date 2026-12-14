@@ -43,12 +43,40 @@
     return merged;
   };
   const cats = () => Object.keys(bank());
+  /* picture and sound rounds (same sources as solo): TT_PIC items [picture, correct, w1, w2, w3, alts?, flagCode?], TT_TUNE_ITEMS [id, title, w1, w2, w3] */
+  let picMerged = null;
+  const picBank = () => {
+    if (picMerged) return picMerged;
+    const P = {}, canFlag = c => !!(c && typeof window.TT_drawFlag === 'function' && window.TT_drawFlag(c));
+    const src = window.TT_PIC && typeof window.TT_PIC === 'object' ? window.TT_PIC : {};
+    for (const c in src) for (const d of ['e', 'm', 'h']) for (const it of (src[c]?.[d] || [])) {
+      if (!Array.isArray(it) || it.length < 5) continue;
+      const code = it[6], k = code || c === 'Flags' ? 'flag' : 'emoji';
+      if (k === 'flag' && !canFlag(code)) continue;
+      ((P[c] = P[c] || { e: [], m: [], h: [] })[d]).push({ it: it.slice(0, 5).map(String), alts: Array.isArray(it[5]) ? it[5].map(String) : [], p: { k, v: String(k === 'flag' ? code : it[0]).slice(0, 40) } });
+    }
+    if (window.TT_TUNE_ITEMS && typeof window.TT_playTune === 'function') {
+      const T = { e: [], m: [], h: [] };
+      for (const d of ['e', 'm', 'h']) for (const it of (window.TT_TUNE_ITEMS[d] || [])) if (Array.isArray(it) && it.length >= 5) T[d].push({ it: ['', ...it.slice(1, 5).map(String)], alts: [], p: { k: 'tune', v: String(it[0]).slice(0, 40) } });
+      if (T.e.length + T.m.length + T.h.length) P['Name That Tune'] = T;
+    }
+    if (Object.keys(P).length) picMerged = P;
+    return P;
+  };
+  const picCats = () => Object.keys(picBank());
+  const picLead = c => ({ Flags: "Which country's flag is this?", 'Name That Tune': 'Which tune is this?', ...(window.TT_PIC_LEAD && typeof window.TT_PIC_LEAD === 'object' ? window.TT_PIC_LEAD : {}) })[c] || 'What is this?';
+  const catLabel = v => String(v).startsWith('pic:') ? String(v).slice(4) : v;
   const customs = () => { try { const c = typeof window.TT_CUSTOM === 'function' ? window.TT_CUSTOM() : []; return Array.isArray(c) ? c.filter(r => r && Array.isArray(r.qs) && r.qs.length) : []; } catch { return []; } };
   function pool(cat, d) {
     if (String(cat).startsWith('custom:')) {
       const r = customs()[+cat.slice(7)];
       const txt = r?.type === 'text';
       return (r?.qs || []).filter(it => Array.isArray(it) && it.length >= (txt ? 2 : 5) && String(it[0] || '').trim() && String(it[1] || '').trim()).map((it, i) => ({ c: String(r.name || 'Custom').slice(0, 30), d: 'm', it, txt, key: cat + '|' + i }));
+    }
+    if (String(cat).startsWith('pic:')) {
+      const c = cat.slice(4), P = picBank()[c], ds = d === 'x' ? ['e', 'm', 'h'] : [d], out = [];
+      for (const dd of ds) (P?.[dd] || []).forEach((x, i) => out.push({ c, d: dd, it: [picLead(c), ...x.it.slice(1)], alts: x.alts, p: x.p, key: cat + '|' + dd + '|' + i }));
+      return out;
     }
     const B = bank(), cs = cat === 'Random' ? Object.keys(B) : [cat], ds = d === 'x' ? ['e', 'm', 'h'] : [d];
     const out = [];
@@ -57,7 +85,7 @@
   }
   // "Type the answer" mode for the regular bank: skip questions that only make sense with choices shown
   const typeableItem = it => { const [q, a] = it.map(String); return a.length <= 24 && a.trim().split(/\s+/).length <= 3 && !/(of the above|none of|both|neither)/i.test(a) && !/(which of (these|the following)|which one of|following is|^true or false|is it true)/i.test(q); };
-  const typeable = x => x.txt || typeableItem(x.it);
+  const typeable = x => x.txt || (x.p ? String(x.it[1]).length <= 40 : typeableItem(x.it));
   // a bank question as a typed question: also accept the last word of a 2-3 word answer (e.g. "Munch" for "Edvard Munch")
   const typedForm = it => { const t = String(it[0]).slice(0, 200), ans = String(it[1]).slice(0, 200), w = ans.replace(/[!?.]+$/, '').trim().split(/\s+/), last = w[w.length - 1]; return { t, ans, alts: w.length > 1 && last.length >= 4 && !/\d/.test(last) && !/^(the|and)$/i.test(last) ? [last] : [] }; };
   function pickQuestions(cfg, used) {
@@ -69,11 +97,16 @@
     if (p.length < QPR) { used.clear(); p = pool('Random', 'x').filter(x => cfg.mode !== 'text' || typeable(x)); }
     return shuffle(p).slice(0, QPR).map(x => {
       used.add(x.key);
+      const q = mkQ(x, cfg);
+      if (x.p) { q.p = x.p; if (q.ty === 't') q.alts = [...(q.alts || []), ...(x.alts || [])].slice(0, 8); }
+      return q;
+    });
+  }
+  function mkQ(x, cfg) {
       if (!x.txt && cfg.mode === 'text') return { ...typedForm(x.it), ty: 't', c: x.c, d: x.d };
       if (x.txt) { const [t, ans, ...alts] = x.it.map(v => String(v).slice(0, 200)); return { t, ty: 't', ans, alts: alts.filter(Boolean).slice(0, 5), c: x.c, d: x.d }; }
       const [t, right, ...wrong] = x.it, o = shuffle([right, ...wrong.slice(0, 3)]);
       return { t, o, k: o.indexOf(right), c: x.c, d: x.d };
-    });
   }
 
   /* ---------- typed answers (fill in the blank): forgiving match ---------- */
@@ -371,21 +404,29 @@
   const curKey = () => H.rd + '.' + H.qi;
   function snap() {
     const q = H.qs[H.qi], st = { v: VER, code: H.code, ph: H.ph, cfg: H.cfg, rd: H.rd, qi: H.qi, n: QPR, paused: H.paused, seq: ++H.seq };
-    if (q && (H.ph === 'q' || H.ph === 'rev')) { st.q = q.ty === 't' ? { t: q.t, ty: 't', c: q.c, d: q.d } : { t: q.t, o: q.o, c: q.c, d: q.d }; if (H.ph === 'rev') { if (q.ty === 't') st.q.ans = q.ans; else st.q.k = q.k; } }
+    if (q && (H.ph === 'q' || H.ph === 'rev')) { st.q = q.ty === 't' ? { t: q.t, ty: 't', c: q.c, d: q.d } : { t: q.t, o: q.o, c: q.c, d: q.d }; if (q.p) st.q.p = q.p; if (H.ph === 'rev') { if (q.ty === 't') st.q.ans = q.ans; else st.q.k = q.k; } }
     st.left = H.ph === 'q' || H.ph === 'tb' || H.ph === 'wg' ? Math.max(0, H.paused ? H.left : H.dl - Date.now()) : 0;
     if (H.ph === 'tb') st.tot = TB_SECS * 1000;
     if (H.ph === 'wg') { st.tot = WAGER_MS; st.wg = { d: Object.keys(H.wg || {}), c: H.qs[QPR - 1]?.c || '' }; }
     if (st.q && H.wgQ) st.q.wg = 1;
     if (H.ph === 'q' && bzOn()) st.q.bz = { cur: H.bz.cur, cl: H.bz.cur ? Math.max(0, H.bz.dl - Date.now()) : 0, lk: Object.keys(H.ans[curKey()] || {}) };
     if (H.ph === 'q' && H.cfg.rtype === 'buzzer' && st.q) st.q.bzr = 1;
+    if ((H.ph === 'q' || H.ph === 'rev') && st.q && hotOn()) st.q.hs = H.seat;
     if (H.tb && (H.ph === 'tb' || H.ph === 'tbrev' || H.ph === 'final')) {
       st.tb = { t: H.tb.t, ids: H.tb.ids, gd: Object.keys(H.tb.g) };
       if (H.ph !== 'tb') { st.tb.k = H.tb.k; st.tb.g = H.tb.g; st.tb.w = H.tb.w || []; }
     }
     const A = H.ans[curKey()] || {};
-    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, ...((H.ph === 'rev' || H.ph === 'q') && H.wgQ && H.wg?.[id] != null ? { w: H.wg[id] } : {}), on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}) }));
+    if (H.cfg.teams) assignTeams();
+    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, ...((H.ph === 'rev' || H.ph === 'q') && H.wgQ && H.wg?.[id] != null ? { w: H.wg[id] } : {}), on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}), ...(H.cfg.teams ? { t: H.tm[id] } : {}) }));
     return st;
   }
+  function assignTeams() { // newcomers join the smaller team; the host can tap names in the lobby to switch
+    H.tm = H.tm || {};
+    for (const id in H.pl) if (H.tm[id] !== 0 && H.tm[id] !== 1) { const n1 = Object.keys(H.pl).filter(i => H.tm[i] === 1).length, n0 = Object.keys(H.pl).filter(i => H.tm[i] === 0).length; H.tm[id] = n1 < n0 ? 1 : 0; }
+  }
+  const TEAMS = ['Red team', 'Blue team'];
+  function teamTotals(pl) { return [0, 1].map(t => ({ t, n: TEAMS[t], sc: pl.filter(p => p.t === t).reduce((a, p) => a + p.sc, 0), m: pl.filter(p => p.t === t) })); }
   function submitSeason() {
     const list = Object.values(H.pl);
     if (typeof window.TT_SEASON?.submit === 'function' && !String(H.cfg.cat).startsWith('custom:')) for (const p of list) { try { window.TT_SEASON.submit({ name: p.n, avatar: p.v || '', score: p.sc, mode: 'live' }); } catch (e) { console.warn('[TTMP] season', e); } }
@@ -404,17 +445,25 @@
   function hostStartRound() {
     H.rd++; H.qi = 0; H.qs = pickQuestions(H.cfg, H.used); hostAsk();
   }
-  const RTYPES = [['classic', 'Classic (everyone answers)'], ['buzzer', 'Buzzer (first to buzz answers)']];
+  const RTYPES = [['classic', 'Classic (everyone answers)'], ['buzzer', 'Buzzer (first to buzz answers)'], ['hot', 'Hot seat (one player per question, double points)']];
   const rtypeOk = k => true;
   const BUZZ_MS = 7000, WAGER_MS = 25000;
   const isWagerQ = () => H.cfg.wager && H.rd >= H.cfg.rounds && H.qi === QPR - 1;
   const bzOn = () => H.cfg.rtype === 'buzzer' && !H.wgQ;
+  const hotOn = () => H.cfg.rtype === 'hot' && !H.wgQ && !!H.seat;
+  function pickSeat() { // takes turns through the players who are here, in join order
+    const live = Object.keys(H.pl).filter(id => H.pl[id].on);
+    if (!live.length) return null;
+    const n = H.seatN || 0; H.seatN = n + 1;
+    return live[n % live.length];
+  }
   const baseOf = q => ({ e: 100, m: 200, h: 300 }[q?.d] || 200);
   function hostAsk() {
     if (isWagerQ() && !H.wgDone) { H.ph = 'wg'; H.wg = {}; H.paused = false; H.dl = Date.now() + WAGER_MS; broadcast(); armTick(); return; }
     H.wgQ = isWagerQ() && H.wgDone;
     H.ph = 'q'; H.paused = false; H.dl = Date.now() + H.cfg.secs * 1000; H.ans[curKey()] = {};
     H.bz = { cur: null, dl: 0, queue: [] };
+    H.seat = H.cfg.rtype === 'hot' && !H.wgQ ? pickSeat() : null;
     broadcast(); armTick();
   }
   const wagerMax = id => Math.max(H.pl[id]?.sc || 0, 500);
@@ -466,7 +515,13 @@
   }
   function hostTieOrFinal() {
     const live = Object.entries(H.pl).filter(([, p]) => p.on), best = Math.max(...live.map(([, p]) => p.sc), 0);
-    const tied = live.filter(([, p]) => p.sc === best).map(([id]) => id);
+    let tied = live.filter(([, p]) => p.sc === best).map(([id]) => id);
+    if (H.cfg.teams) { // teams tie: everyone here guesses, the closest player wins it for their team
+      assignTeams();
+      const tot = [0, 1].map(t => Object.entries(H.pl).filter(([id]) => H.tm[id] === t).reduce((a, [, p]) => a + p.sc, 0));
+      const both = [0, 1].every(t => live.some(([id]) => H.tm[id] === t));
+      tied = tot[0] === tot[1] && both ? live.map(([id]) => id) : [];
+    }
     if (tied.length < 2 || best === 0 && !live.length) { H.ph = 'final'; return broadcast(); }
     const [t, k] = tbBank()[Math.random() * tbBank().length | 0];
     H.tb = { t, k, ids: tied, g: {} }; H.ph = 'tb'; H.dl = Date.now() + TB_SECS * 1000;
@@ -485,7 +540,7 @@
     if (!H) return;
     clearInterval(tickT); clearTimeout(revealT);
     for (const id in H.pl) { H.pl[id].sc = 0; H.pl[id].last = null; H.pl[id].used = ''; }
-    H.rd = 0; H.qi = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; H.paused = false; H.wgDone = 0; H.wgQ = false; H.wg = {};
+    H.rd = 0; H.qi = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; H.paused = false; H.wgDone = 0; H.wgQ = false; H.wg = {}; H.seat = null; H.seatN = 0;
     broadcast();
   }
   function hostAdvance() { // host "Skip / Next" button
@@ -504,7 +559,7 @@
   }
   function hostPowerUp(id, k, f) {
     const P = H?.pl[id];
-    if (!H || !H.cfg.pu || H.ph !== 'q' || H.paused || k !== curKey() || !P || (P.used || '').includes(f) || H.ans[k]?.[id]) return false;
+    if (!H || !H.cfg.pu || H.ph !== 'q' || H.paused || k !== curKey() || !P || (P.used || '').includes(f) || H.ans[k]?.[id] || (hotOn() && H.seat !== id)) return false;
     P.used = (P.used || '') + f;
     const st = (H.pu[k] = H.pu[k] || {})[id] = H.pu[k]?.[id] || {};
     if (f === 'd') st.d = 1;
@@ -522,6 +577,7 @@
     }
     if (!H || H.ph !== 'q' || H.paused || k !== curKey() || !H.pl[id]) return false;
     if (bzOn() && H.bz?.cur !== id) return false;
+    if (hotOn() && H.seat !== id) return false;
     const q = H.qs[H.qi], A = H.ans[k];
     if (A[id] || (q.ty === 't' ? !(typeof c === 'string' && c.trim()) : !(c >= 0 && c < 4))) return false;
     if (q.ty === 't') c = c.trim().slice(0, 60);
@@ -531,7 +587,9 @@
     let pts = ok && dbl ? pt * 2 : pt;
     if (H.wgQ) pts = ok ? (H.wg?.[id] || 0) : -(H.wg?.[id] || 0);
     else if (bzOn()) pts = ok ? base * (dbl ? 2 : 1) : -Math.round(base / 2);
+    else if (hotOn()) pts *= 2;
     A[id] = { c, ok, pt: pts }; H.pl[id].sc += pts;
+    if (hotOn()) { setTimeout(hostReveal, 600); return true; }
     if (bzOn()) { H.bz.cur = null; if (ok) setTimeout(hostReveal, 600); else hostAfterBuzzWrong(); return true; }
     const live = Object.entries(H.pl).filter(([, p]) => p.on);
     if (live.length && live.every(([i]) => A[i])) setTimeout(hostReveal, 600);
@@ -828,6 +886,8 @@
 .ttmp .av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;vertical-align:middle;flex:none;color:#fff;font-weight:800}.ttmp .av svg{width:100%;height:100%;display:block}
 .ttmp .chip{display:inline-flex;align-items:center;gap:6px}.ttmp .who{display:flex;align-items:center;gap:8px}
 .ttmp .avp{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.ttmp .avp legend{font-weight:600;margin-bottom:6px;padding:0}.ttmp .avp label{display:block;cursor:pointer}.ttmp .avp input{position:absolute;opacity:0;width:1px;height:1px}.ttmp .avp .av{border:3px solid transparent}.ttmp .avp input:checked+.av{border-color:var(--tt-accent,#ffcf33)}.ttmp .avp input:focus-visible+.av{outline:3px solid #fff}
+.ttmp .team{padding:8px 10px;border-radius:12px;margin:6px 0}.ttmp .team.t0,.ttmp .row.team.t0{background:rgba(232,74,95,.22)}.ttmp .team.t1,.ttmp .row.team.t1{background:rgba(74,144,232,.25)}.ttmp button.chip{cursor:pointer;font:inherit;color:inherit}
+.ttmp .pic{text-align:center;margin:10px 0}.ttmp .pic.emoji{font-size:clamp(52px,16vw,104px);line-height:1.15;letter-spacing:.05em}.ttmp .pic.flag svg{display:block;width:min(340px,86%);height:auto;margin:0 auto;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .ttmp .pu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.ttmp .pu:empty{display:none}
 .ttmp .opt.gone{visibility:hidden}
 .ttmp .whoans{gap:10px}.ttmp .wa{display:grid;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}.ttmp .wa.ok{background:rgba(47,191,113,.25)}
@@ -874,8 +934,8 @@
     ui.addEventListener('change', e => {
       const k = e.target?.dataset?.cfg; if (!k || !H || H.ph !== 'lobby' || mode !== 'host') return;
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, cfg = { ...H.cfg };
-      if (k === 'cat') { const cr = v.startsWith('custom:') ? customs()[+v.slice(7)] : null; cfg.cat = v; cfg.catName = cr ? String(cr.name || 'Custom round').slice(0, 30) : v; }
-      else if (k === 'speed' || k === 'pu' || k === 'wager') { cfg[k] = !!v; store.set(k, !!v); }
+      if (k === 'cat') { const cr = v.startsWith('custom:') ? customs()[+v.slice(7)] : null; cfg.cat = v; cfg.catName = cr ? String(cr.name || 'Custom round').slice(0, 30) : catLabel(v); }
+      else if (k === 'speed' || k === 'pu' || k === 'wager' || k === 'teams') { cfg[k] = !!v; store.set(k, !!v); }
       else if (k === 'season') { cfg.season = String(v).trim().slice(0, 30); store.set('season', cfg.season); }
       else cfg[k] = k === 'diff' || k === 'mode' || k === 'rtype' ? v : +v;
       if (k === 'rtype') store.set('rtype', v);
@@ -926,7 +986,7 @@
 <form class="card" data-f="host"><h3>Host a game</h3>
 <label>Your name<input name="name" maxlength="16" value="${esc(me.n)}" autocomplete="nickname"></label>
 <fieldset class="avp"><legend>Avatar</legend>${localImg() ? `<label title="My drawing or photo"><input type="radio" name="av" value="custom"${myAv() === 'custom' ? ' checked' : ''}>${avatarHTML('custom', '', 40)}</label>` : ''}${avatars().filter(a => String(a.id) !== 'custom').map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}<button type="button" class="ghost avedit" data-a="avedit">${localImg() ? 'Redraw' : 'Draw or photo'}</button></fieldset>
-<label>Category<select name="cat"><option>Random</option>${customs().length ? `<optgroup label="Custom rounds">${customs().map((r, i) => `<option value="custom:${i}">${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (${r.type === 'text' ? 'type the answer, ' : ''}${r.qs.length} questions)</option>`).join('')}</optgroup><optgroup label="Categories">` : ''}${cats().map(c => `<option>${esc(c)}</option>`).join('')}${customs().length ? '</optgroup>' : ''}</select></label>
+<label>Category<select name="cat"><option>Random</option>${customs().length ? `<optgroup label="Custom rounds">${customs().map((r, i) => `<option value="custom:${i}">${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (${r.type === 'text' ? 'type the answer, ' : ''}${r.qs.length} questions)</option>`).join('')}</optgroup><optgroup label="Categories">` : ''}${cats().map(c => `<option>${esc(c)}</option>`).join('')}${customs().length ? '</optgroup>' : ''}${picCats().length ? `<optgroup label="Picture and sound rounds">${picCats().map(c => `<option value="pic:${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>` : ''}</select></label>
 <div class="two" style="gap:10px"><label>Difficulty<select name="diff"><option value="x">Mixed</option><option value="e">Easy</option><option value="m" selected>Medium</option><option value="h">Hard</option></select></label>
 <label>Rounds<select name="rounds">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
 <label>Answer style<select name="mode"><option value="mc">Multiple choice</option><option value="text"${store.get('mode') === 'text' ? ' selected' : ''}>Type the answer (fill in the blank)</option></select></label>
@@ -977,7 +1037,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
       store.set('speed', !!d.speed);
       store.set('pu', !!d.pu); store.set('mode', d.mode === 'text' ? 'text' : 'mc'); if (d.season != null) store.set('season', String(d.season).trim().slice(0, 30));
       const cat = String(d.cat), cr = cat.startsWith('custom:') ? customs()[+cat.slice(7)] : null;
-      host({ cat, catName: cr ? String(cr.name || 'Custom round').slice(0, 30) : cat, diff: String(d.diff), rounds: +d.rounds || 3, secs: +d.secs || 20, theme: typeof window.TT_getTheme === 'function' ? String(window.TT_getTheme() || '') : '', rtype: store.get('rtype') || 'classic', wager: !!store.get('wager'), speed: !!d.speed, pu: !!d.pu, mode: d.mode === 'text' ? 'text' : 'mc', season: String(d.season || '').trim().slice(0, 30) }, !!d.play);
+      host({ cat, catName: cr ? String(cr.name || 'Custom round').slice(0, 30) : catLabel(cat), diff: String(d.diff), rounds: +d.rounds || 3, secs: +d.secs || 20, theme: typeof window.TT_getTheme === 'function' ? String(window.TT_getTheme() || '') : '', rtype: store.get('rtype') || 'classic', wager: !!store.get('wager'), teams: !!store.get('teams'), speed: !!d.speed, pu: !!d.pu, mode: d.mode === 'text' ? 'text' : 'mc', season: String(d.season || '').trim().slice(0, 30) }, !!d.play);
     }
   }
   function onClick(e) {
@@ -1000,6 +1060,8 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     else if (a === 'again') hostToLobby();
     else if (a === 'avedit') { editAvatar(u => { if (u && ui && !mode) screen('menu'); }); }
     else if (b.dataset.rx) sendReaction(b.dataset.rx);
+    else if (a === 'tune') playTune(view?.q?.p);
+    else if (a === 'swap') { const id = b.dataset.id; if (H && mode === 'host' && H.ph === 'lobby' && H.cfg.teams && H.pl[id]) { assignTeams(); H.tm[id] = 1 - H.tm[id]; broadcast(); } }
     else if (a === 'buzz') {
       if (!view || view.ph !== 'q' || !view.q?.bz || view.paused) return;
       const k = view.rd + '.' + view.qi; sfx('pick'); b.disabled = true;
@@ -1023,7 +1085,8 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
   const $$ = s => [...ui.querySelectorAll(s)];
 
   function board(pl, withGain) {
-    return `<div class="board">${pl.map((p, i) => `<div class="row${p.id === myId ? ' me' : ''}" style="animation-delay:${i * .06}s"><b>${i + 1}</b><span class="who">${avatarHTML(p.v, p.n, 30, p.id)} ${esc(p.n)}${p.on ? '' : ' <span class="muted">(away)</span>'}${p.id === myId ? ' <span class="muted">(you)</span>' : ''}</span><b>${p.sc.toLocaleString()}${withGain && p.pt ? `<span class="gain${p.pt < 0 ? ' neg' : ''}">${p.pt > 0 ? '+' : ''}${p.pt}</span>` : ''}</b></div>`).join('')}</div>`;
+    const tt = view?.cfg?.teams && pl.some(p => p.t === 0 || p.t === 1) ? teamTotals(pl).sort((a, b) => b.sc - a.sc) : null;
+    return `${tt ? `<div class="board teams">${tt.map(t => `<div class="row team t${t.t}"><b></b><span class="who">${t.n} <span class="muted">(${t.m.map(p => esc(p.n)).join(', ') || 'nobody'})</span></span><b>${t.sc.toLocaleString()}</b></div>`).join('')}</div>` : ''}<div class="board">${pl.map((p, i) => `<div class="row${p.id === myId ? ' me' : ''}" style="animation-delay:${i * .06}s"><b>${i + 1}</b><span class="who">${avatarHTML(p.v, p.n, 30, p.id)} ${esc(p.n)}${p.on ? '' : ' <span class="muted">(away)</span>'}${p.id === myId ? ' <span class="muted">(you)</span>' : ''}</span><b>${p.sc.toLocaleString()}${withGain && p.pt ? `<span class="gain${p.pt < 0 ? ' neg' : ''}">${p.pt > 0 ? '+' : ''}${p.pt}</span>` : ''}</b></div>`).join('')}</div>`;
   }
 
   /* render: the only function that draws a game state (host and players alike) */
@@ -1045,26 +1108,28 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     $('#tt-home', ui).textContent = mode ? 'Leave room' : 'Home';
     $('#tt-rx', ui).hidden = !mode;
     hostBar(s);
-    if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); }
+    if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); if (s.q?.p?.k === 'tune') setTimeout(() => view && view.ph === 'q' && playTune(view.q?.p), 400); }
+    if (newPhase && s.ph !== 'q') { try { window.TT_stopTune?.(); } catch { } }
     const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
 
     if (s.ph === 'lobby') {
       const others = (s.pl || []), cj = JSON.stringify(s.cfg);
-      const playersHTML = `<h3>Players (${others.length})</h3><div class="chips">${others.map(p => `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}</span>`).join('') || '<span class="muted">Nobody yet…</span>'}</div>`;
+      const chip = p => mode === 'host' && s.cfg.teams ? `<button type="button" class="chip${p.on ? '' : ' off'}" data-a="swap" data-id="${esc(p.id)}">${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}</button>` : `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}</span>`;
+      const playersHTML = `<h3>Players (${others.length})</h3>${s.cfg.teams && others.length ? `${[0, 1].map(t => `<div class="team t${t}"><b>${TEAMS[t]}</b><div class="chips">${others.filter(p => p.t === t).map(chip).join('') || '<span class="muted">nobody yet</span>'}</div></div>`).join('')}${mode === 'host' ? '<p class="muted center">Tap a name to move them to the other team.</p>' : ''}` : `<div class="chips">${others.map(chip).join('') || '<span class="muted">Nobody yet…</span>'}</div>`}`;
       if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { $('#tt-players', m).innerHTML = playersHTML; return; }
       m.dataset.cj = cj; me.wgk = null; me.wgv = null;
       const chk = (k, label) => `<label class="tog"><input type="checkbox" data-cfg="${k}"${s.cfg[k] ? ' checked' : ''}> ${label}</label>`;
-      const summary = `${esc(s.cfg.catName || s.cfg.cat)} · ${String(s.cfg.cat).startsWith('custom:') ? 'Custom' : DIFF[s.cfg.diff]} · ${s.cfg.rounds} round${s.cfg.rounds > 1 ? 's' : ''} of ${s.n} questions · ${s.cfg.mode === 'text' ? 'Type the answer' : 'Multiple choice'} · ${s.cfg.secs}s each · Speed bonus ${s.cfg.speed ? 'on' : 'off'} · Power-ups ${s.cfg.pu ? 'on' : 'off'}${s.cfg.rtype && s.cfg.rtype !== 'classic' ? ' · ' + esc((RTYPES.find(r => r[0] === s.cfg.rtype) || [, ''])[1].replace(/ \(.*/, '')) + ' round' : ''}${s.cfg.wager ? ' · Wager final' : ''}`;
+      const summary = `${esc(s.cfg.catName || s.cfg.cat)} · ${String(s.cfg.cat).startsWith('custom:') ? 'Custom' : DIFF[s.cfg.diff]} · ${s.cfg.rounds} round${s.cfg.rounds > 1 ? 's' : ''} of ${s.n} questions · ${s.cfg.mode === 'text' ? 'Type the answer' : 'Multiple choice'} · ${s.cfg.secs}s each · Speed bonus ${s.cfg.speed ? 'on' : 'off'} · Power-ups ${s.cfg.pu ? 'on' : 'off'}${s.cfg.rtype && s.cfg.rtype !== 'classic' ? ' · ' + esc((RTYPES.find(r => r[0] === s.cfg.rtype) || [, ''])[1].replace(/ \(.*/, '')) + ' round' : ''}${s.cfg.wager ? ' · Wager final' : ''}${s.cfg.teams ? ' · Teams' : ''}`;
       const settings = mode !== 'host' ? '' : `
 <div class="card"><h3>Game settings</h3><div class="two" style="gap:10px">
-<label>Category<select data-cfg="cat"><option${s.cfg.cat === 'Random' ? ' selected' : ''}>Random</option>${customs().map((r, i) => `<option value="custom:${i}"${s.cfg.cat === 'custom:' + i ? ' selected' : ''}>${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (custom${r.type === 'text' ? ', typed' : ''})</option>`).join('')}${cats().map(c => `<option${s.cfg.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+<label>Category<select data-cfg="cat"><option${s.cfg.cat === 'Random' ? ' selected' : ''}>Random</option>${customs().map((r, i) => `<option value="custom:${i}"${s.cfg.cat === 'custom:' + i ? ' selected' : ''}>${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (custom${r.type === 'text' ? ', typed' : ''})</option>`).join('')}${cats().map(c => `<option${s.cfg.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}${picCats().length ? `<optgroup label="Picture and sound rounds">${picCats().map(c => `<option value="pic:${esc(c)}"${s.cfg.cat === 'pic:' + c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</optgroup>` : ''}</select></label>
 <label>Difficulty<select data-cfg="diff">${Object.entries(DIFF).map(([k, v]) => `<option value="${k}"${s.cfg.diff === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
 <label>Rounds<select data-cfg="rounds">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === s.cfg.rounds ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 <label>Round type<select data-cfg="rtype">${RTYPES.filter(([k]) => rtypeOk(k)).map(([k, v]) => `<option value="${k}"${(s.cfg.rtype || 'classic') === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
 <label>Answer style<select data-cfg="mode"><option value="mc">Multiple choice</option><option value="text"${s.cfg.mode === 'text' ? ' selected' : ''}>Type the answer</option></select></label>
 <label>Seconds per question<select data-cfg="secs">${[10, 15, 20, 30, 45].map(n => `<option${n === s.cfg.secs ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 ${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" maxlength="30" value="${esc(s.cfg.season || '')}" placeholder="e.g. Friday night crew"></label>` : ''}</div>
-${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
+${chk('teams', 'Team mode: two teams, points shared')}${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
 ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
 <button data-a="start" style="min-height:60px;font-size:20px">Start game</button>`;
       m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
@@ -1078,18 +1143,18 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
     if ((s.ph === 'q' || s.ph === 'rev') && s.q?.ty === 't') {
       const rev = s.ph === 'rev', k = s.rd + '.' + s.qi, mine = me.a && me.a.k === k ? me.a.c : null, playingMe = mode !== 'host' || H?.playing, pw = meP?.pw || {};
       if (newPhase || !m.querySelector('#tt-ta')) {
-        m.innerHTML = `${sub}<div class="timer"><i id="tt-bar"></i></div><div class="q">${esc(s.q.t)}</div><div id="tt-ta"></div><div id="tt-pu" class="pu"></div><p id="tt-st" class="center"></p><div id="tt-x"></div>`;
+        m.innerHTML = `${sub}<div class="timer"><i id="tt-bar"></i></div><div class="q">${esc(s.q.t)}</div>${picHTML(s.q.p)}<div id="tt-ta"></div><div id="tt-pu" class="pu"></div><p id="tt-st" class="center"></p><div id="tt-x"></div>`;
       }
       const box = $('#tt-ta', m), st = $('#tt-st', m), x = $('#tt-x', m), puBox = $('#tt-pu', m);
       if (!m.querySelector('#tt-bz')) box.insertAdjacentHTML('beforebegin', '<div id="tt-bz"></div>');
       { const bzh = rev ? '' : buzzPanel(s, playingMe, mine != null), el = $('#tt-bz', m); if (el.dataset.h !== bzh) { el.innerHTML = bzh; el.dataset.h = bzh; } }
-      const bzBlock = !rev && s.q.bz && s.q.bz.cur !== myId;
+      const bzBlock = !rev && ((s.q.bz && s.q.bz.cur !== myId) || (s.q.hs && s.q.hs !== myId));
       if (!rev && bzBlock && mine == null) { box.innerHTML = ''; }
       else if (!rev) {
         if (playingMe && mine == null && !s.paused) { if (!box.querySelector('form')) box.innerHTML = `<form class="card" data-f="ta"><label>Your answer<input name="t" maxlength="60" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>Lock in</button></form>`; }
         else if (mine != null) box.innerHTML = `<p class="big">You answered: ${esc(mine)}</p>`;
         else if (s.paused) box.innerHTML = '';
-        if (s.cfg.pu && playingMe) { const used = meP?.u || '', h = `<button class="ghost" data-a="pd"${used.includes('d') || mine != null ? ' disabled' : ''}>Double points${pw.d ? ' (on!)' : used.includes('d') ? ' (used)' : ''}</button>`; if (puBox.innerHTML !== h) puBox.innerHTML = h; } else puBox.innerHTML = '';
+        if (s.cfg.pu && playingMe && !(s.q.hs && s.q.hs !== myId)) { const used = meP?.u || '', h = `<button class="ghost" data-a="pd"${used.includes('d') || mine != null ? ' disabled' : ''}>Double points${pw.d ? ' (on!)' : used.includes('d') ? ' (used)' : ''}</button>`; if (puBox.innerHTML !== h) puBox.innerHTML = h; } else puBox.innerHTML = '';
         st.textContent = s.paused ? 'Paused by the host' : mine != null ? 'Answer locked in. Waiting for the others…' : playingMe ? 'Type your answer. Small typos are OK.' : '';
         const answered = s.pl.filter(p => p.an).length, total = s.pl.filter(p => p.on).length;
         x.innerHTML = `<div class="chips" style="justify-content:center">${s.pl.filter(p => p.on).map(p => `<span class="chip${p.an ? ' done' : ''}">${avatarHTML(p.v, p.n, 22, p.id)} ${esc(p.n)}</span>`).join('')}</div><p class="center muted">${answered} of ${total} answered</p>`;
@@ -1097,7 +1162,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
       } else {
         puBox.innerHTML = '';
         box.innerHTML = `<p class="center muted">Answer</p><div class="code" style="font-size:clamp(30px,9vw,56px);letter-spacing:.02em">${esc(s.q.ans)}</div>`;
-        const r = meP && playingMe ? (meP.ok ? `Correct! +${meP.pt}` : mine == null ? 'Too slow!' : 'Not quite.') : '';
+        const r = meP && playingMe && !(s.q.hs && s.q.hs !== myId) ? (meP.ok ? `Correct! +${meP.pt}` : mine == null ? 'Too slow!' : 'Not quite.') : s.q.hs && s.q.hs !== myId ? hotResult(s) : '';
         st.innerHTML = `<span class="big">${esc(r)}</span>`;
         if (newPhase) sfx(meP?.ok ? 'right' : playingMe ? 'wrong' : 'reveal');
         const last = s.qi >= s.n - 1;
@@ -1112,16 +1177,16 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
       const rev = s.ph === 'rev', myC = me.a && me.a.k === s.rd + '.' + s.qi ? me.a.c : null;
       const answered = (s.pl || []).filter(p => p.an).length, total = (s.pl || []).filter(p => p.on).length;
       if (newPhase || !m.querySelector('.opts')) {
-        m.innerHTML = `${sub}<div class="timer"><i id="tt-bar"></i></div><div class="q">${esc(s.q.t)}</div>
+        m.innerHTML = `${sub}<div class="timer"><i id="tt-bar"></i></div><div class="q">${esc(s.q.t)}</div>${picHTML(s.q.p)}
 <div class="opts${rev ? ' rev' : ''}${myC != null ? ' locked' : ''}">${s.q.o.map((o, i) => `<button class="opt" data-c="${i}">${esc(o)}</button>`).join('')}</div>
 <div id="tt-pu" class="pu"></div><p id="tt-st" class="center"></p><div id="tt-x"></div>`;
         m.querySelector('.opts').insertAdjacentHTML('beforebegin', '<div id="tt-bz"></div>');
       }
       const playingMe = mode !== 'host' || H?.playing, pw = meP?.pw || {};
-      const bzBlock = !rev && s.q.bz && s.q.bz.cur !== myId;
+      const bzBlock = !rev && ((s.q.bz && s.q.bz.cur !== myId) || (s.q.hs && s.q.hs !== myId));
       { const bzh = rev ? '' : buzzPanel(s, playingMe, myC != null), el = $('#tt-bz', m); if (el && el.dataset.h !== bzh) { el.innerHTML = bzh; el.dataset.h = bzh; } }
       const puBox = $('#tt-pu', m);
-      if (s.cfg.pu && playingMe && !rev) {
+      if (s.cfg.pu && playingMe && !rev && !(s.q.hs && s.q.hs !== myId)) {
         const used = meP?.u || '', locked = myC != null || s.paused;
         const h = `<button class="ghost" data-a="pf"${used.includes('f') || locked ? ' disabled' : ''}>50/50${used.includes('f') ? ' (used)' : ''}</button><button class="ghost" data-a="pd"${used.includes('d') || locked ? ' disabled' : ''}>Double points${pw.d ? ' (on!)' : used.includes('d') ? ' (used)' : ''}</button>`;
         if (puBox.innerHTML !== h) puBox.innerHTML = h;
@@ -1131,7 +1196,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
       $$('.opt').forEach(o => { const i = +o.dataset.c; o.classList.toggle('picked', i === myC); o.classList.toggle('right', rev && i === s.q.k); o.classList.toggle('wrongp', rev && i === myC && i !== s.q.k); o.classList.toggle('gone', !rev && !!pw.ff?.includes(i)); o.disabled = bzBlock || (!rev && !!pw.ff?.includes(i)) || rev || myC != null || s.paused || (mode === 'host' && !H?.playing); });
       const st = $('#tt-st', m), x = $('#tt-x', m);
       if (rev) {
-        const r = meP && (mode !== 'host' || H?.playing) ? (meP.ok ? `Correct! +${meP.pt}` : myC == null ? 'Too slow!' : 'Not quite.') : '';
+        const r = s.q.hs && s.q.hs !== myId ? hotResult(s) : meP && (mode !== 'host' || H?.playing) ? (meP.ok ? `Correct! +${meP.pt}` : myC == null ? 'Too slow!' : 'Not quite.') : '';
         st.innerHTML = `<span class="big">${esc(r)}</span>`;
         if (newPhase) sfx(meP?.ok ? 'right' : myC == null && !(mode === 'host' && !H?.playing) ? 'wrong' : meP ? 'wrong' : 'reveal');
         const by = s.q.o.map((o, i) => ({ o, i, who: s.pl.filter(p => p.c === i && p.an) }));
@@ -1142,7 +1207,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
         nextCountdown(s, last ? (s.rd >= s.cfg.rounds ? 'Final results' : 'Leaderboard') : 'Next question');
         setBar(0, s);
       } else {
-        st.textContent = s.paused ? 'Paused by the host' : myC != null ? 'Answer locked in. Waiting for the others…' : mode === 'host' && !H?.playing ? '' : 'Pick an answer!';
+        st.textContent = s.paused ? 'Paused by the host' : myC != null ? 'Answer locked in. Waiting for the others…' : (mode === 'host' && !H?.playing) || bzBlock ? '' : 'Pick an answer!';
         x.innerHTML = `<div class="chips" style="justify-content:center">${(s.pl || []).filter(p => p.on).map(p => `<span class="chip${p.an ? ' done' : ''}">${avatarHTML(p.v, p.n, 22, p.id)} ${esc(p.n)}</span>`).join('')}</div><p class="center muted">${answered} of ${total} answered</p>`;
         startCountdown(s);
       }
@@ -1191,7 +1256,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
       if (!newPhase && m.querySelector('.board')) { /* refresh names/online only */ }
       const fin = s.ph === 'final', top = s.pl.slice(0, 3);
       m.innerHTML = fin
-        ? `<h2 class="center">${top[0] ? esc(top[0].n) + ' wins!' : 'Game over'}</h2>${s.tb?.w?.length === 1 ? '<p class="center muted">Won on the tie breaker</p>' : s.tb?.w?.length > 1 ? '<p class="center muted">Shared win after a tied tie breaker</p>' : ''}
+        ? `<h2 class="center">${s.cfg.teams && s.pl.some(p => p.t === 0 || p.t === 1) ? teamHeadline(s) : top[0] ? esc(top[0].n) + ' wins!' : 'Game over'}</h2>${s.tb?.w?.length === 1 ? '<p class="center muted">Won on the tie breaker</p>' : s.tb?.w?.length > 1 ? '<p class="center muted">Shared win after a tied tie breaker</p>' : ''}
 <div class="podium">${[top[1], top[0], top[2]].map((p, i) => p ? `<div class="p${[2, 1, 3][i]}"><b>${[2, 1, 3][i]}</b><br>${esc(p.n)}<br>${p.sc.toLocaleString()}</div>` : '<div style="visibility:hidden"></div>').join('')}</div>${board(s.pl)}
 <div id="tt-season"></div>${mode === 'host' ? '' : '<p class="center muted">Thanks for playing! The host can start another game in this room.</p>'}`
         : `<h2>Round ${s.rd} leaderboard</h2><p class="muted">${s.cfg.rounds - s.rd} round${s.cfg.rounds - s.rd === 1 ? '' : 's'} to go.</p>${board(s.pl)}${mode === 'host' ? '' : '<p class="center muted">Waiting for the host to start the next round…</p>'}`;
@@ -1213,7 +1278,26 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
     if (mode === 'host') { if (H.playing && hostPowerUp(myId, k, f)) broadcast(); }
     else presence({ pu: me.pu });
   }
+  function teamHeadline(s) {
+    const tt = teamTotals(s.pl);
+    if (tt[0].sc !== tt[1].sc) return (tt[0].sc > tt[1].sc ? TEAMS[0] : TEAMS[1]) + ' wins!';
+    const wt = [...new Set((s.tb?.w || []).map(id => s.pl.find(p => p.id === id)?.t).filter(t => t === 0 || t === 1))];
+    return wt.length === 1 ? TEAMS[wt[0]] + ' wins the tie breaker!' : 'The teams are tied!';
+  }
+  function hotResult(s) { const p = s.pl.find(x => x.id === s.q.hs); return p ? (p.ok ? `${p.n} got it! +${p.pt}` : `${p.n} missed this one`) : ''; }
+  function picHTML(p) {
+    if (!p || typeof p !== 'object') return '';
+    if (p.k === 'emoji') return `<div class="pic emoji">${esc(p.v)}</div>`;
+    if (p.k === 'flag') { const svg = typeof window.TT_drawFlag === 'function' ? window.TT_drawFlag(String(p.v)) : ''; return svg ? `<div class="pic flag">${svg}</div>` : ''; } // drawn by flags.js from its own table; unknown codes give ''
+    if (p.k === 'tune') return `<div class="pic"><button type="button" class="ghost" data-a="tune">\u25B6 Play the tune again</button></div>`;
+    return '';
+  }
+  function playTune(p) { if (p?.k === 'tune' && !store.get('mute') && typeof window.TT_playTune === 'function' && window.TT_TUNES?.[p.v]) { try { window.TT_stopTune?.(); window.TT_playTune(p.v); } catch (e) { console.warn('[TTMP] tune', e); } } }
   function buzzPanel(s, playingMe, answered) {
+    if (s.q?.hs) {
+      const who = esc(s.pl.find(p => p.id === s.q.hs)?.n || 'Someone');
+      return s.q.hs === myId ? `<p class="center big buzzme">You\u2019re in the hot seat! Double points</p>` : `<p class="center big">\u{1F525} ${who} is in the hot seat</p><p class="center muted">Only ${who} answers this one. Cheer them on!</p>`;
+    }
     const bz = s.q?.bz; if (!bz) return s.q?.wg ? `<p class="center big">Final wager question${(s.pl.find(p => p.id === myId)?.w != null) ? `: you bet ${Number(s.pl.find(p => p.id === myId).w).toLocaleString()}` : ''}</p>` : '';
     const nm = id => esc(s.pl.find(p => p.id === id)?.n || 'Someone');
     if (bz.cur === myId) return `<p class="center big buzzme">Your turn! Answer now (${Math.ceil(bz.cl / 1000)}s)</p>`;
