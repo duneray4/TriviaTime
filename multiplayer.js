@@ -450,11 +450,19 @@
 
   /* ---------- video chat (website/Firebase version only: WebRTC mesh, Firebase for signalling) ---------- */
   const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
-  const VID = { on: false, stream: null, sess: null, pcs: new Map(), base: null, offs: [], mic: true, cam: true };
+  let iceP = null;
+  function iceServers() { // optional TURN relay (window.TT_TURN = {url}) for players on strict/mobile networks; STUN-only otherwise
+    if (iceP) return iceP;
+    const t = window.TT_TURN;
+    iceP = !t?.url ? Promise.resolve(ICE) : fetch(t.url).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(list => Array.isArray(list) && list.length ? ICE.concat(list) : ICE).catch(e => { console.warn('[TTMP] TURN', e); iceP = null; return ICE; });
+    return iceP;
+  }
+  const VID = { on: false, early: new Map(), stream: null, sess: null, pcs: new Map(), base: null, offs: [], mic: true, cam: true };
   const canVideo = () => !!(room && room._fb && navigator.mediaDevices?.getUserMedia && window.RTCPeerConnection);
   async function videoStart() {
     if (VID.on || !canVideo()) return;
-    VID.base = room._fb; VID.sess = rid(8); VID.on = true; VID.mic = true; VID.cam = true;
+    VID.base = room._fb; VID.sess = rid(8); VID.on = true; VID.mic = true; VID.cam = true; VID.early = new Map();
+    VID.ice = await iceServers();
     try { VID.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 }, facingMode: 'user' } }); }
     catch (e) {
       try { VID.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); VID.cam = false; }
@@ -479,29 +487,40 @@
     const onSig = sigRef.on('child_added', async v => {
       const m = v.val(); v.ref.remove().catch(() => { });
       if (!m || m.ts !== VID.sess) return;
-      const P = VID.pcs.get(m.f); if (!P || P.s !== m.fs) return;
+      const P = VID.pcs.get(m.f);
+      if (!P || P.s !== m.fs) { const q = VID.early.get(m.f) || []; q.push(m); VID.early.set(m.f, q.slice(-60)); return; }
+      handleSig(P, m);
+    });
+    VID.offs = [() => camsRef.off('value', onCams), () => sigRef.off('child_added', onSig)];
+    videoBar();
+  }
+  async function handleSig(P, m) {
       try {
         const d = JSON.parse(m.d);
         if (m.t === 'offer') { await P.pc.setRemoteDescription(d); await P.pc.setLocalDescription(await P.pc.createAnswer()); send(m.f, P, 'answer', P.pc.localDescription); flushIce(P); }
         else if (m.t === 'answer') { await P.pc.setRemoteDescription(d); flushIce(P); }
         else if (m.t === 'ice') { if (P.pc.remoteDescription) await P.pc.addIceCandidate(d); else P.q.push(d); }
       } catch (e) { console.warn('[TTMP] video signal', e); }
-    });
-    VID.offs = [() => camsRef.off('value', onCams), () => sigRef.off('child_added', onSig)];
-    videoBar();
   }
   function send(to, P, t, d) { VID.base.child('sig/' + to).push({ f: myId, fs: VID.sess, ts: P.s, t, d: JSON.stringify(d) }).catch(e => console.warn('[TTMP] signal', e)); }
   function flushIce(P) { const q = P.q.splice(0); q.forEach(c => P.pc.addIceCandidate(c).catch(() => { })); }
   function openPeer(pid, s, n, initiator) {
-    const pc = new RTCPeerConnection({ iceServers: ICE }), P = { pc, s, n, q: [] };
+    const pc = new RTCPeerConnection({ iceServers: VID.ice || ICE }), P = { pc, s, n, q: [], chain: Promise.resolve() };
     VID.pcs.set(pid, P);
+    const replay = () => { const early = (VID.early.get(pid) || []).filter(m => m.fs === s); VID.early.delete(pid); early.forEach(m => { P.chain = P.chain.then(() => handleSig(P, m)); }); };
     VID.stream?.getTracks().forEach(t => pc.addTrack(t, VID.stream));
     if (!VID.stream || !VID.cam) pc.addTransceiver('video', { direction: 'recvonly' });
     if (!VID.stream) pc.addTransceiver('audio', { direction: 'recvonly' });
     pc.onicecandidate = e => e.candidate && send(pid, P, 'ice', e.candidate);
     pc.ontrack = e => tile(pid, n, e.streams[0] || new MediaStream([e.track]), false);
-    pc.onconnectionstatechange = () => { const t = ui && ui.querySelector(`[data-v="${window.CSS.escape(pid)}"]`); if (t) t.classList.toggle('bad', pc.connectionState === 'failed'); };
+    pc.onconnectionstatechange = () => {
+      const t = ui && ui.querySelector(`[data-v="${window.CSS.escape(pid)}"]`); if (!t) return;
+      const st = pc.connectionState; t.classList.toggle('bad', st === 'failed');
+      const em = t.querySelector('em'); if (em) em.textContent = st === 'connected' ? '' : st === 'failed' ? 'Couldn\u2019t connect' : 'Connecting\u2026';
+      if (st === 'failed' && !P.retried && initiator) { P.retried = 1; (async () => { try { await pc.setLocalDescription(await pc.createOffer({ iceRestart: true })); send(pid, P, 'offer', pc.localDescription); } catch { } })(); }
+    };
     tile(pid, n, null, false);
+    replay();
     if (initiator) (async () => { try { await pc.setLocalDescription(await pc.createOffer()); send(pid, P, 'offer', pc.localDescription); } catch (e) { console.warn('[TTMP] offer', e); } })();
   }
   function closePeer(pid) { const P = VID.pcs.get(pid); if (!P) return; try { P.pc.close(); } catch { } VID.pcs.delete(pid); ui?.querySelector(`[data-v="${window.CSS.escape(pid)}"]`)?.remove(); }
@@ -521,9 +540,19 @@
       t = document.createElement('div'); t.className = 'vt'; t.dataset.v = id;
       const v = document.createElement('video'); v.autoplay = true; v.playsInline = true; v.muted = !!self; if (self) v.style.transform = 'scaleX(-1)';
       const l = document.createElement('span'); l.textContent = self ? n + ' (you)' : n;
-      t.append(v, l); self ? box.prepend(t) : box.append(t);
+      const em = document.createElement('em'); em.textContent = self ? '' : 'Connecting\u2026';
+      t.append(v, l, em); self ? box.prepend(t) : box.append(t);
     }
-    if (stream) { const v = t.querySelector('video'); if (v.srcObject !== stream) { v.srcObject = stream; v.play().catch(() => { }); } }
+    if (stream) {
+      const v = t.querySelector('video');
+      if (v.srcObject !== stream) {
+        v.srcObject = stream;
+        v.play().catch(() => { // phone browsers can block sound until a tap: play muted and offer a tap to unmute
+          v.muted = true; v.play().catch(() => { });
+          if (!t.querySelector('button')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'unm'; b.textContent = 'Tap for sound'; b.onclick = () => { v.muted = false; v.play().catch(() => { }); b.remove(); }; t.append(b); }
+        });
+      }
+    }
   }
   function videoBar() {
     const vb = ui && $('#tt-vb', ui); if (!vb) return;
@@ -578,7 +607,7 @@
 .ttmp .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:200px}
 .ttmp .podium div{flex:1;max-width:160px;text-align:center;border-radius:14px 14px 0 0;padding:10px 6px;background:rgba(255,255,255,.14);animation:ttgrow .8s backwards;transform-origin:bottom;overflow-wrap:anywhere}
 .ttmp .podium .p1{background:var(--tt-accent,#ffcf33);color:#1b1440;height:180px}.ttmp .podium .p2{height:130px;animation-delay:.3s}.ttmp .podium .p3{height:95px;animation-delay:.6s}
-.ttmp #tt-vids{display:flex;gap:8px;overflow-x:auto;padding:0 16px}.ttmp #tt-vids:empty{display:none}.ttmp .vt{position:relative;flex:none;width:136px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#000}.ttmp .vt video{width:100%;height:100%;object-fit:cover}.ttmp .vt span{position:absolute;left:6px;bottom:4px;font-size:13px;background:rgba(0,0,0,.55);padding:0 6px;border-radius:6px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ttmp .vt.bad{outline:2px solid #e84a5f}#tt-vb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 16px}#tt-vb:empty{display:none}.ttmp #tt-vb button{min-height:38px;padding:4px 12px;font-size:14px}@media(max-width:500px){.ttmp .vt{width:104px}}
+.ttmp #tt-vids{display:flex;gap:8px;overflow-x:auto;padding:0 16px}.ttmp #tt-vids:empty{display:none}.ttmp .vt{position:relative;flex:none;width:136px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#000}.ttmp .vt video{width:100%;height:100%;object-fit:cover}.ttmp .vt span{position:absolute;left:6px;bottom:4px;font-size:13px;background:rgba(0,0,0,.55);padding:0 6px;border-radius:6px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ttmp .vt.bad{outline:2px solid #e84a5f}.ttmp .vt em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:12px;text-align:center;pointer-events:none}.ttmp .vt em:empty{display:none}.ttmp .vt .unm{position:absolute;top:4px;left:4px;right:4px;min-height:30px;font-size:12px;padding:2px 6px}#tt-vb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 16px}#tt-vb:empty{display:none}.ttmp #tt-vb button{min-height:38px;padding:4px 12px;font-size:14px}@media(max-width:500px){.ttmp .vt{width:104px}}
 .ttmp .av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;vertical-align:middle;flex:none;color:#fff;font-weight:800}.ttmp .av svg{width:100%;height:100%;display:block}
 .ttmp .chip{display:inline-flex;align-items:center;gap:6px}.ttmp .who{display:flex;align-items:center;gap:8px}
 .ttmp .avp{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.ttmp .avp legend{font-weight:600;margin-bottom:6px;padding:0}.ttmp .avp label{display:block;cursor:pointer}.ttmp .avp input{position:absolute;opacity:0;width:1px;height:1px}.ttmp .avp .av{border:3px solid transparent}.ttmp .avp input:checked+.av{border-color:var(--tt-accent,#ffcf33)}.ttmp .avp input:focus-visible+.av{outline:3px solid #fff}
