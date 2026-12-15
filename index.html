@@ -87,6 +87,52 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{colo
 .newb{background:var(--sun);color:#2a1a00;border-radius:16px;padding:12px 16px;font-weight:900;margin-top:12px;animation:pop .5s}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .avs button img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+/* ---------- home ---------- */
+html{overflow-x:clip}
+.home{gap:22px}
+@media(min-width:900px){#app:has(.home){max-width:1180px}.home{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:40px;min-height:calc(100vh - 56px)}}
+.hero{position:relative;text-align:center;padding:clamp(40px,9vw,90px) 0 clamp(26px,5vw,50px);isolation:isolate}
+.rays{position:absolute;left:50%;top:50%;width:min(150vw,900px);aspect-ratio:1;translate:-50% -50%;z-index:-2;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,#ffffff14 0 9deg,transparent 9deg 22.5deg);mask:radial-gradient(closest-side,#000 25%,transparent 72%);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 72%);animation:spin 80s linear infinite}
+.hero::before{content:"";position:absolute;inset:8% 10%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--frame,#ff5a4e) 45%,transparent),transparent);border-radius:50%}
+@keyframes spin{to{rotate:360deg}}
+.mega{font-family:"Lilita One",sans-serif;font-weight:400;line-height:.86;font-size:clamp(76px,22vw,150px);margin:0;letter-spacing:.005em}
+.mega span{display:block}
+.mega .w1{color:#ffd54a;text-shadow:0 2px 0 #f4b400,0 4px 0 #d99a00,0 6px 0 #b87f00,0 8px 0 #8f6200,0 14px 22px #0009}
+.mega .w2{color:#5fd8ee;text-shadow:0 2px 0 #2fb8d2,0 4px 0 #1b9ab3,0 6px 0 #127b90,0 8px 0 #0b5d6c,0 14px 22px #0009;margin-top:-.04em;transform:rotate(-3deg)}
+.mega .w1{transform:rotate(-3deg) translateX(-.08em)}
+.sub{margin-top:18px;font-weight:900;font-size:clamp(17px,4.4vw,22px);color:var(--ink);opacity:.92;letter-spacing:.01em}
+.floaters{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.fc{position:absolute;width:clamp(58px,15vw,96px);aspect-ratio:1;border-radius:18px;background:var(--card);box-shadow:0 8px 0 #0003,0 18px 30px #0006;display:grid;place-items:center;padding:12px;animation:bob 6s ease-in-out infinite}
+.fc svg{width:100%;height:auto;display:block;border-radius:4px}
+.fc span{font-family:"Lilita One";font-size:clamp(40px,10vw,64px);color:var(--coral);line-height:1}
+.f1{left:2%;top:10%;rotate:-14deg;width:clamp(74px,19vw,120px);aspect-ratio:3/2;padding:7px}
+.f2{right:3%;top:6%;rotate:12deg;animation-delay:-2s;background:#ffc83d}
+.f3{left:6%;bottom:0;rotate:9deg;animation-delay:-4s}
+.f4{right:5%;bottom:4%;rotate:-10deg;animation-delay:-1s;background:#5fd8ee}
+@keyframes bob{50%{translate:0 -10px}}
+.panel{position:relative;z-index:1;display:grid;gap:12px;background:#0000005e;border:1px solid #ffffff1f;border-radius:28px;padding:clamp(16px,4vw,26px);box-shadow:0 30px 60px #0006}
+.cta{font-size:30px;min-height:66px;border-radius:20px;background:linear-gradient(#ffd54a,#ffb800);box-shadow:0 6px 0 #c48d00,0 12px 26px #ffb80044}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.alt{font-size:19px;min-height:58px;padding:10px 12px;border-radius:18px;color:#062a34}
+.alt.host{background:#5fd8ee;box-shadow:0 6px 0 #1b9ab3}
+.alt.join{background:#ff8a7a;box-shadow:0 6px 0 #c4483b}
+.alt:active,.cta:active{transform:translateY(4px);box-shadow:0 2px 0 #0004}
+.ticket{position:relative;display:flex;align-items:stretch;justify-content:space-between;text-align:left;padding:0;border-radius:18px;background:var(--card);color:var(--cardink);overflow:hidden;box-shadow:0 6px 0 #0003;min-height:76px}
+.ticket::before,.ticket::after{content:"";position:absolute;left:calc(64% - 9px);width:18px;height:18px;border-radius:50%;background:#0b2f3a}
+.ticket::before{top:-9px}.ticket::after{bottom:-9px}
+.tk-l,.tk-r{display:flex;flex-direction:column;justify-content:center;padding:12px 16px}
+.tk-l{flex:0 0 64%;border-right:2px dashed #14262c33}
+.tk-l b{font-family:"Lilita One";font-weight:400;font-size:24px;color:#b8382f;line-height:1.05}
+.tk-r{flex:1;align-items:center;text-align:center;background:#ffc83d}
+.tk-r b{font-family:"Lilita One";font-weight:400;font-size:26px;line-height:1}
+.ticket small{font-weight:800;font-size:13px;opacity:.75;margin-top:3px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:#00000052;border:1px solid #ffffff24;border-radius:18px;padding:12px 6px;line-height:1.15;text-align:center}
+.tile svg{width:28px;height:28px;fill:var(--sun);margin-bottom:4px}
+.tile b{font-weight:900;font-size:15px}.tile small{font-size:12.5px;color:var(--mute);font-weight:700}
+.home .best{margin:0;width:100%}.home .lbl{margin:10px 0 2px}
+@media(prefers-reduced-motion:reduce){.rays,.fc{animation:none}}
 /* setup */
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seg button{background:#00000052;border:3px solid #ffffff30;font-weight:900}
@@ -157,17 +203,17 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{colo
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1797317763"></script>
-<script src="questions-extra.js?v=1797317763"></script>
-<script src="flags.js?v=1797317763"></script>
-<script src="tunes.js?v=1797317763"></script>
-<script src="questions-picture.js?v=1797317763"></script>
-<script src="questions-daily.js?v=1797317763"></script>
-<script src="themes.js?v=1797317763"></script>
-<script src="avatars.js?v=1797317763"></script>
-<script src="firebase-config.js?v=1797317763"></script>
-<script src="multiplayer.js?v=1797317763"></script>
-<script src="feedback.js?v=1797317763"></script>
+<script src="questions.js?v=1797318859"></script>
+<script src="questions-extra.js?v=1797318859"></script>
+<script src="flags.js?v=1797318859"></script>
+<script src="tunes.js?v=1797318859"></script>
+<script src="questions-picture.js?v=1797318859"></script>
+<script src="questions-daily.js?v=1797318859"></script>
+<script src="themes.js?v=1797318859"></script>
+<script src="avatars.js?v=1797318859"></script>
+<script src="firebase-config.js?v=1797318859"></script>
+<script src="multiplayer.js?v=1797318859"></script>
+<script src="feedback.js?v=1797318859"></script>
 <script>
 {
 const Q = {};
@@ -415,21 +461,45 @@ function bestList(){ return store.get('tt_best', []); }
 
 const view = {
   home(){
-    const best = bestList();
-    return `<section class="screen">
-      <div class="marquee">${bulbs()}<div class="inner">
-        <span class="qmark" style="left:6%;top:-8%">?</span><span class="qmark" style="right:4%;bottom:-20%;transform:rotate(14deg)">?</span>
-        <div><div class="logo">Trivia<span>Time</span></div><p class="tag">Solo or live with friends</p></div>
-      </div></div>
-      <div class="home-actions">
-        <button class="big" data-go="setup">Play solo</button>
-        <button class="big" style="background:var(--sky);box-shadow:0 6px 0 #13798b" data-act="mp">Play with friends</button>
-        <button class="big" style="background:var(--coral);color:#fff;box-shadow:0 6px 0 #b8382f" data-act="daily">Daily challenge</button>
-        <div class="row" style="justify-content:center"><button class="ghost" data-act="season">Season leaderboard</button><button class="ghost" data-go="custom">My custom rounds</button><button class="ghost" data-go="badges">Badges (${earnedBadges().length})</button></div>
+    const best = bestList(), dm = store.get('tt_daily', {}), dPlayed = dm.date === today();
+    const dLabel = new Date().toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'});
+    const ic = {
+      trophy: '<svg viewBox="0 0 24 24"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.7V18h3v3H8v-3h3v-2.3A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3zm0 5V8H6a3 3 0 0 0 1 2.2zm10 0v2.2A3 3 0 0 0 18 8z"/></svg>',
+      pen: '<svg viewBox="0 0 24 24"><path d="M15.2 4.2l4.6 4.6L9 19.6 3.5 21l1.4-5.5zM17 2.5l1.6-1.6 4.5 4.5L21.5 7z"/></svg>',
+      medal: '<svg viewBox="0 0 24 24"><path d="M6 2h4l2 4 2-4h4l-3.6 7.2A7 7 0 1 1 9.6 9.2zm6 9a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 1.6l1.1 2.2 2.4.3-1.8 1.7.5 2.4L12 18l-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/></svg>'
+    };
+    const note = '<svg viewBox="0 0 64 64"><path d="M24 12l28-6v36a8 8 0 1 1-4-7V16l-20 4v26a8 8 0 1 1-4-7z" fill="#14262c"/></svg>';
+    const clap = '<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="30" rx="4" fill="#14262c"/><path d="M8 18l46-10 2 10-46 10z" fill="#14262c"/><path d="M16 16l6 9M28 13l6 9M40 11l6 9" stroke="#fff7ea" stroke-width="4"/></svg>';
+    return `<section class="screen home">
+      <div class="hero">
+        <div class="rays" aria-hidden="true"></div>
+        <div class="floaters" aria-hidden="true">
+          <div class="fc f1">${window.TT_drawFlag ? TT_drawFlag('br') : ''}</div>
+          <div class="fc f2">${note}</div>
+          <div class="fc f3"><span>?</span></div>
+          <div class="fc f4">${clap}</div>
+        </div>
+        <h1 class="mega"><span class="w1">Trivia</span><span class="w2">Time</span></h1>
+        <p class="sub">Solo or live with friends</p>
       </div>
-      <div class="how">${[['Pick','a category and Easy, Medium or Hard'],['Answer','5 questions, 20 seconds each'],['Score','more points for harder questions']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
-      ${window.TT_THEMES ? `<div class="best"><p class="lbl">Background</p><div class="themes">${TT_THEMES.map(t=>`<button data-th="${t.id}" aria-pressed="${TT_getTheme()===t.id}"><i style="--sw:${t.swatch}"></i>${t.label}</button>`).join('')}</div></div>` : ''}
-      ${best.length ? `<div class="best"><p class="lbl">Top scores on this device</p><ol>${best.slice(0,5).map((b,i)=>`<li><span>${i+1}. ${b.avatar ? av(b.avatar) + ' ' : ''}${esc(b.name)}</span><span>${b.score.toLocaleString()}</span></li>`).join('')}</ol></div>` : ''}
+      <div class="panel">
+        <button class="big cta" data-go="setup">Play solo</button>
+        <div class="duo">
+          <button class="big alt host" data-act="mp" data-mode="host">Host a game</button>
+          <button class="big alt join" data-act="mp" data-mode="join">Join with a code</button>
+        </div>
+        <button class="ticket" data-act="daily">
+          <span class="tk-l"><b>Daily challenge</b><small>${esc(dLabel)}</small></span>
+          <span class="tk-r">${dPlayed ? `<b>${(+dm.score || 0).toLocaleString()}</b><small>${+dm.right || 0} of 5 · see the board</small>` : '<b>Play</b><small>5 questions · 1 try</small>'}</span>
+        </button>
+        <div class="tiles">
+          <button class="tile" data-act="season">${ic.trophy}<b>Season</b><small>${esc(SEASON_NAME)}</small></button>
+          <button class="tile" data-go="custom">${ic.pen}<b>Custom rounds</b><small>Write your own</small></button>
+          <button class="tile" data-go="badges">${ic.medal}<b>Badges</b><small>${earnedBadges().length} earned</small></button>
+        </div>
+        ${window.TT_THEMES ? `<p class="lbl">Background</p><div class="themes">${TT_THEMES.map(t=>`<button data-th="${t.id}" aria-pressed="${TT_getTheme()===t.id}"><i style="--sw:${t.swatch}"></i>${t.label}</button>`).join('')}</div>` : ''}
+        ${best.length ? `<div class="best"><p class="lbl">Top scores on this device</p><ol>${best.slice(0,5).map((b,i)=>`<li><span>${i+1}. ${b.avatar ? av(b.avatar) + ' ' : ''}${esc(b.name)}</span><span>${b.score.toLocaleString()}</span></li>`).join('')}</ol></div>` : ''}
+      </div>
     </section>`;
   },
   setup(){
@@ -804,7 +874,7 @@ function act(a, b){
       ['rounds','diff','style','speed','power','wager'].forEach(k => { const el = document.getElementById('opt-' + k); if (el) { let v = el.value; if (['speed','power','wager'].includes(k)) v = v === '1'; if (k === 'rounds') v = +v || 3; S[k] = v; store.set('tt_' + k, v); } });
       Object.assign(S, {round:0, score:0, rounds_log:[], correct:0, asked:0, used:{}, log:[], usedCustom:false, seasonSaved:null, daily:null, final:false, pendingWager:false, wagerDone:false, newBadges:[], pu: S.power ? {fifty:1, time:1, dbl:1} : null});
       sfx.round(); go('cats'); break;
-    case 'mp': sfx.click(); if (window.TTMP) TTMP.open(); break;
+    case 'mp': sfx.click(); if (window.TTMP) TTMP.open(b?.dataset.mode); break;
     case 'next': next(); break;
     case 'nextround': sfx.click(); go('cats'); break;
     case 'again': { const keep = {name:S.name, rounds:S.rounds, diff:S.diff, speed:S.speed, power:S.power, avatar:S.avatar, style:S.style, wager:S.wager}; S = Object.assign(fresh(), keep); go('setup'); break; }

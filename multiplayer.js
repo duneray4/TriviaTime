@@ -109,6 +109,135 @@
       return { t, o, k: o.indexOf(right), c: x.c, d: x.d };
   }
 
+  /* ---------- lobby mini games: rules (host checks every move; players use the same code to show legal moves) ---------- */
+  const MG = (() => {
+    const rc = i => [i >> 3, i & 7], on = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8, ix = (r, c) => r * 8 + c;
+    const ttt = {
+      name: 'Tic tac toe', marks: ['X', 'O'],
+      init: () => ({ b: '.........' }),
+      win(b) { for (const [a, x, y] of [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]) if (b[a] !== '.' && b[a] === b[x] && b[a] === b[y]) return [a, x, y]; return null; },
+      move(st, m) {
+        const i = +m; if (!(i >= 0 && i < 9) || st.b[i] !== '.') return null;
+        const b = st.b.slice(0, i) + 'XO'[st.t] + st.b.slice(i + 1), wl = ttt.win(b);
+        return { b, lm: [i], w: wl ? st.t : b.includes('.') ? null : 'd', wl };
+      }
+    };
+    const c4 = {
+      name: 'Connect Four', marks: ['Red', 'Yellow'],
+      init: () => ({ b: '.'.repeat(42) }),
+      win(b, i) {
+        const ch = b[i], r = Math.floor(i / 7), c = i % 7;
+        for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+          const line = [i];
+          for (const s of [1, -1]) { let rr = r + dr * s, cc = c + dc * s; while (rr >= 0 && rr < 6 && cc >= 0 && cc < 7 && b[rr * 7 + cc] === ch) { line.push(rr * 7 + cc); rr += dr * s; cc += dc * s; } }
+          if (line.length >= 4) return line;
+        }
+        return null;
+      },
+      move(st, m) {
+        const c = +m % 7; if (!(c >= 0 && c < 7)) return null;
+        let r = 5; while (r >= 0 && st.b[r * 7 + c] !== '.') r--;
+        if (r < 0) return null;
+        const i = r * 7 + c, b = st.b.slice(0, i) + 'RY'[st.t] + st.b.slice(i + 1), wl = c4.win(b, i);
+        return { b, lm: [i], w: wl ? st.t : b.includes('.') ? null : 'd', wl };
+      }
+    };
+    // checkers: player 0 = red 'r' (bottom, moves up), player 1 = black 'k' (top, moves down); kings are upper case
+    const ck = {
+      name: 'Checkers', marks: ['Red', 'Black'],
+      init() { let b = ''; for (let i = 0; i < 64; i++) { const [r, c] = rc(i); b += (r + c) % 2 ? (r < 3 ? 'k' : r > 4 ? 'r' : '.') : '.'; } return { b, j: -1 }; },
+      own: (ch, t) => ch !== '.' && (t === 0 ? ch.toLowerCase() === 'r' : ch.toLowerCase() === 'k'),
+      steps(b, i, t, jumpsOnly) {
+        const ch = b[i], [r, c] = rc(i), king = ch === ch.toUpperCase(), out = [];
+        const dirs = king ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : t === 0 ? [[-1, -1], [-1, 1]] : [[1, -1], [1, 1]];
+        for (const [dr, dc] of dirs) {
+          const r1 = r + dr, c1 = c + dc, r2 = r + 2 * dr, c2 = c + 2 * dc;
+          if (!jumpsOnly && on(r1, c1) && b[ix(r1, c1)] === '.') out.push([i, ix(r1, c1)]);
+          if (on(r2, c2) && b[ix(r2, c2)] === '.' && b[ix(r1, c1)] !== '.' && !ck.own(b[ix(r1, c1)], t)) out.push([i, ix(r2, c2), ix(r1, c1)]);
+        }
+        return out;
+      },
+      legal(st, t) {
+        if (st.j >= 0) return ck.steps(st.b, st.j, t, true);
+        const out = []; for (let i = 0; i < 64; i++) if (ck.own(st.b[i], t)) out.push(...ck.steps(st.b, i, t, false));
+        return out;
+      },
+      move(st, m) {
+        if (!Array.isArray(m)) return null;
+        const mv = ck.legal(st, st.t).find(x => x[0] === +m[0] && x[1] === +m[1]); if (!mv) return null;
+        const a = st.b.split(''), [f, to, cap] = mv; let p = a[f]; a[f] = '.';
+        if (cap != null) a[cap] = '.';
+        const [tr] = rc(to), promo = p === p.toLowerCase() && ((st.t === 0 && tr === 0) || (st.t === 1 && tr === 7));
+        if (promo) p = p.toUpperCase();
+        a[to] = p; const b = a.join('');
+        if (cap != null && !promo && ck.steps(b, to, st.t, true).length) return { b, j: to, lm: [f, to], same: 1 };
+        const nt = 1 - st.t, left = ck.legal({ b, j: -1 }, nt).length;
+        return { b, j: -1, lm: [f, to], w: left ? null : st.t };
+      }
+    };
+    // chess: player 0 = white (upper case, bottom), player 1 = black. Castling and promotion to a queen; no en passant.
+    const ch = {
+      name: 'Chess', marks: ['White', 'Black'],
+      init: () => ({ b: 'rnbqkbnrpppppppp' + '.'.repeat(32) + 'PPPPPPPPRNBQKBNR', cr: 'KQkq' }),
+      white: x => x !== '.' && x === x.toUpperCase(),
+      own: (x, t) => x !== '.' && (t === 0) === (x === x.toUpperCase()),
+      attacks(b, i) { // squares the piece at i attacks (pawns: diagonals only)
+        const x = b[i], p = x.toLowerCase(), w = ch.white(x), [r, c] = rc(i), out = [];
+        const ray = (dr, dc, many) => { let rr = r + dr, cc = c + dc; while (on(rr, cc)) { out.push(ix(rr, cc)); if (!many || b[ix(rr, cc)] !== '.') break; rr += dr; cc += dc; } };
+        if (p === 'p') { const d = w ? -1 : 1; for (const dc of [-1, 1]) if (on(r + d, c + dc)) out.push(ix(r + d, c + dc)); }
+        else if (p === 'n') for (const [dr, dc] of [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]) { if (on(r + dr, c + dc)) out.push(ix(r + dr, c + dc)); }
+        else if (p === 'k') for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) { if ((dr || dc) && on(r + dr, c + dc)) out.push(ix(r + dr, c + dc)); }
+        else { const D = p === 'r' ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : p === 'b' ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]; for (const [dr, dc] of D) ray(dr, dc, true); }
+        return out;
+      },
+      attacked(b, sq, byT) { for (let i = 0; i < 64; i++) if (ch.own(b[i], byT) && ch.attacks(b, i).includes(sq)) return true; return false; },
+      pseudo(b, cr, i, t) {
+        const x = b[i], p = x.toLowerCase(), [r, c] = rc(i), out = [];
+        if (p === 'p') {
+          const d = t === 0 ? -1 : 1, start = t === 0 ? 6 : 1;
+          if (on(r + d, c) && b[ix(r + d, c)] === '.') { out.push(ix(r + d, c)); if (r === start && b[ix(r + 2 * d, c)] === '.') out.push(ix(r + 2 * d, c)); }
+          for (const dc of [-1, 1]) if (on(r + d, c + dc)) { const y = b[ix(r + d, c + dc)]; if (y !== '.' && !ch.own(y, t)) out.push(ix(r + d, c + dc)); }
+          return out;
+        }
+        for (const to of ch.attacks(b, i)) if (!ch.own(b[to], t)) out.push(to);
+        if (p === 'k') {
+          const home = t === 0 ? 60 : 4, [K, Q] = t === 0 ? ['K', 'Q'] : ['k', 'q'], R = t === 0 ? 'R' : 'r';
+          if (i === home && !ch.attacked(b, home, 1 - t)) {
+            if (cr.includes(K) && b[home + 1] === '.' && b[home + 2] === '.' && b[home + 3] === R && !ch.attacked(b, home + 1, 1 - t) && !ch.attacked(b, home + 2, 1 - t)) out.push(home + 2);
+            if (cr.includes(Q) && b[home - 1] === '.' && b[home - 2] === '.' && b[home - 3] === '.' && b[home - 4] === R && !ch.attacked(b, home - 1, 1 - t) && !ch.attacked(b, home - 2, 1 - t)) out.push(home - 2);
+          }
+        }
+        return out;
+      },
+      apply(b, cr, f, to) {
+        const a = b.split(''), x = a[f], p = x.toLowerCase();
+        a[to] = x; a[f] = '.';
+        if (p === 'p' && (to < 8 || to >= 56)) a[to] = ch.white(x) ? 'Q' : 'q';
+        if (p === 'k' && Math.abs(to - f) === 2) { if (to > f) { a[f + 1] = a[f + 3]; a[f + 3] = '.'; } else { a[f - 1] = a[f - 4]; a[f - 4] = '.'; } }
+        let r = cr;
+        if (x === 'K') r = r.replace(/[KQ]/g, ''); if (x === 'k') r = r.replace(/[kq]/g, '');
+        for (const [sq, k] of [[63, 'K'], [56, 'Q'], [7, 'k'], [0, 'q']]) if (f === sq || to === sq) r = r.replace(k, '');
+        return { b: a.join(''), cr: r };
+      },
+      king: (b, t) => b.indexOf(t === 0 ? 'K' : 'k'),
+      legal(st, t) {
+        const out = [];
+        for (let i = 0; i < 64; i++) if (ch.own(st.b[i], t)) for (const to of ch.pseudo(st.b, st.cr, i, t)) { const n = ch.apply(st.b, st.cr, i, to); if (!ch.attacked(n.b, ch.king(n.b, t), 1 - t)) out.push([i, to]); }
+        return out;
+      },
+      move(st, m) {
+        if (!Array.isArray(m)) return null;
+        const f = +m[0], to = +m[1];
+        if (!ch.legal(st, st.t).some(x => x[0] === f && x[1] === to)) return null;
+        const n = ch.apply(st.b, st.cr, f, to), nt = 1 - st.t, check = ch.attacked(n.b, ch.king(n.b, nt), st.t);
+        const any = ch.legal({ b: n.b, cr: n.cr }, nt).length;
+        return { b: n.b, cr: n.cr, lm: [f, to], w: any ? null : check ? st.t : 'd', chk: check && any ? 1 : 0 };
+      }
+    };
+    return { ttt, c4, ck, ch };
+  })();
+  const MG_KEYS = ['ttt', 'c4', 'ck', 'ch'];
+
   /* ---------- typed answers (fill in the blank): forgiving match ---------- */
   const norm = v => String(v ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').replace(/^\s*(the|a|an)\s+/, '').replace(/\s+/g, ' ').trim();
   function lev(a, b) {
@@ -369,7 +498,7 @@
           const out = [];
           if (hostRaw && hostRaw.s) { const st = { ...hostRaw.s, pl: hostRaw.s.pl || [] }; out.push(mk('host', { r: 'h', s: st, rx: hostRaw.rx || null }, mine.r === 'h')); }
           let avChanged = false;
-          for (const pid in playersRaw) { const v = playersRaw[pid] || {}; if (okImg(v.img)) { if (AVIMG[pid] !== v.img) avChanged = true; AVIMG[pid] = v.img; } else if (pid !== myId && AVIMG[pid]) { delete AVIMG[pid]; avChanged = true; } if (v.ho) continue; out.push(mk('p-' + pid, { r: 'p', id: pid, n: v.n, v: v.v || '', a: v.a || null, pu: v.pu || null, bz: v.bz || null, wg: v.wg || null, rx: v.rx || null, tp: v.tp || null, ti: v.ti || null, cp: v.cp || null }, mine.r === 'p' && pid === myId)); }
+          for (const pid in playersRaw) { const v = playersRaw[pid] || {}; if (okImg(v.img)) { if (AVIMG[pid] !== v.img) avChanged = true; AVIMG[pid] = v.img; } else if (pid !== myId && AVIMG[pid]) { delete AVIMG[pid]; avChanged = true; } if (v.ho) continue; out.push(mk('p-' + pid, { r: 'p', id: pid, n: v.n, v: v.v || '', a: v.a || null, pu: v.pu || null, bz: v.bz || null, wg: v.wg || null, rx: v.rx || null, tp: v.tp || null, ti: v.ti || null, cp: v.cp || null, mg: v.mg || null }, mine.r === 'p' && pid === myId)); }
           list = Object.freeze(out);
           fns.forEach(f => { try { f({ peers: list, joined: [], left: [], updated: [] }); } catch (e) { console.error(e); } });
           if (avChanged) setTimeout(() => { if (view) render(view.raw, view.recv, true); });
@@ -386,7 +515,7 @@
               await myRef.set({ s: JSON.parse(JSON.stringify(mine.s)), at: firebase.database.ServerValue.TIMESTAMP, rx: mine.rx || null });
             } else if (mine.r === 'p') {
               if (!myRef) { myRef = base.child('players/' + myId); myRef.onDisconnect().remove(); }
-              await myRef.set({ img: okImg(mine.img) ? mine.img : null, n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null, bz: mine.bz || null, wg: mine.wg || null, rx: mine.rx || null, tp: mine.tp || null, ti: mine.ti || null, cp: mine.cp || null });
+              await myRef.set({ img: okImg(mine.img) ? mine.img : null, n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null, bz: mine.bz || null, wg: mine.wg || null, rx: mine.rx || null, tp: mine.tp || null, ti: mine.ti || null, cp: mine.cp || null, mg: mine.mg || null });
             }
           },
           async hostAvatar(n, img) { const r = base.child('players/' + myId); if (!img) return r.remove(); r.onDisconnect().remove(); return r.set({ n: String(n || 'Host').slice(0, 16), img, ho: 1 }); },
@@ -458,6 +587,7 @@
     if (H.cfg.teams) assignTeams();
     if (H.mu?.length) st.mu = H.mu.slice(0, MAXP);
     if (H.kk?.length) st.kk = H.kk.slice(-6);
+    if (H.ph === 'lobby' && H.mg) { const mg = {}; for (const g of MG_KEYS) if (H.mg[g] && (H.mg[g].p[0] || H.mg[g].p[1])) mg[g] = H.mg[g]; if (Object.keys(mg).length) st.mg = mg; }
     if (H.ph === 'lobby') { st.lb = H.lb; const tp = Object.entries(H.taps || {}).filter(([id, c]) => c > 0 && H.pl[id]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (tp.length) st.tp = tp.map(([id, c]) => [String(H.pl[id].n).slice(0, 16), c]); }
     if (H.ph === 'q' && H.lc) st.lc = H.lc;
     if (H.ph === 'final') { st.aw = awards(); const w = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0))[0]; if (w && w[1].cp && w[1].sc > 0 && !H.cfg.teams) st.cp = [String(w[1].n).slice(0, 16), w[1].cp]; }
@@ -479,9 +609,46 @@
     r = top(x => x.a ? x.c / x.a : 0, x => x.a >= 3); if (r && r[1].a) out.push(['Best accuracy', nm(r[0]), `${Math.round(100 * r[1].c / r[1].a)}%`]);
     return out;
   }
+  /* lobby mini games, host side. Empty seats are '' (Firebase drops nulls inside arrays). */
+  const mgFresh = g => ({ ...MG[g].init(), t: 0, w: null, n: 0, lm: null, wl: null, chk: 0, rs: [0, 0], lft: 0 });
+  function mgState(g) { H.mg = H.mg || {}; return H.mg[g] = H.mg[g] || { p: ['', ''], nm: ['', ''], ...mgFresh(g) }; }
+  const mgName = id => id === myId ? String(me.n || 'Host').slice(0, 16) : String(H.pl[id]?.n || 'Player').slice(0, 16);
+  function hostMg(id, a) {
+    if (!H || H.ph !== 'lobby' || !a || !MG_KEYS.includes(a.g)) return false;
+    const g = a.g, st = mgState(g), seat = st.p.indexOf(id);
+    if (a.a === 'sit') { // one game at a time: sitting here leaves any other game
+      if (seat >= 0) return false;
+      const free = st.p.indexOf(''); if (free < 0) return false;
+      for (const o of MG_KEYS) if (o !== g && H.mg[o]?.p.includes(id)) mgLeave(o, id);
+      if (st.w != null || (!st.p[0] && !st.p[1])) Object.assign(st, mgFresh(g)); // a finished or empty game starts fresh; otherwise the newcomer carries on
+      st.p[free] = id; st.nm[free] = mgName(id); st.rs = [0, 0];
+      return true;
+    }
+    if (a.a === 'up') { if (seat < 0) return false; mgLeave(g, id); return true; }
+    if (a.a === 're' || a.a === 'rs') { // reset mid-game or rematch at the end: both players have to tap it
+      if (seat < 0 || !st.p[0] || !st.p[1] || (a.a === 're') !== (st.w != null)) return false;
+      st.rs = st.rs || [0, 0]; st.rs[seat] = st.rs[seat] ? 0 : 1;
+      if (st.rs[0] && st.rs[1]) { if (a.a === 're') { st.p.reverse(); st.nm.reverse(); } Object.assign(st, mgFresh(g)); }
+      return true;
+    }
+    if (a.a === 'mv') {
+      if (st.w != null || !st.p[0] || !st.p[1] || st.p[st.t] !== id) return false;
+      const r = MG[g].move(st, a.m); if (!r) return false;
+      const same = r.same; delete r.same;
+      Object.assign(st, { wl: null, chk: 0 }, r); if (!same) st.t = 1 - st.t; st.n++;
+      return true;
+    }
+    return false;
+  }
+  function mgLeave(g, id) { // the seat frees up and the board stays, so someone else can take over; an empty game resets
+    const st = H.mg[g], i = st.p.indexOf(id); if (i < 0) return;
+    st.p[i] = ''; st.nm[i] = ''; st.rs = [0, 0];
+    if ((!st.p[0] && !st.p[1]) || st.w != null) Object.assign(st, mgFresh(g)); else st.lft = st.n + 1;
+  }
+  function mgFree(id) { let ch = false; for (const g in (H?.mg || {})) if (H.mg[g].p.includes(id)) { mgLeave(g, id); ch = true; } return ch; }
   function hostKick(id) {
     if (!H || mode !== 'host' || id === myId || !H.pl[id]) return;
-    H.kk = [...(H.kk || []), id].slice(-20); delete H.pl[id]; delete H.taps?.[id]; if (H.tm) delete H.tm[id];
+    H.kk = [...(H.kk || []), id].slice(-20); mgFree(id); delete H.pl[id]; delete H.taps?.[id]; if (H.tm) delete H.tm[id];
     broadcast();
   }
   function hostMute(id) {
@@ -512,6 +679,7 @@
     render(s);
   }
   function hostStartRound() {
+    if (H.ph === 'lobby') H.mg = {}; // mini games end when the trivia starts
     H.rd++; H.qi = 0; H.qs = pickQuestions(H.cfg, H.used); hostAsk();
   }
   const RTYPES = [['classic', 'Classic (everyone answers)'], ['buzzer', 'Buzzer (first to buzz answers)'], ['hot', 'Hot seat (one player per question, double points)']];
@@ -698,6 +866,7 @@
       else if (!H.pl[id].on || H.pl[id].n !== n || H.pl[id].v !== v) { H.pl[id].on = true; H.pl[id].n = n; H.pl[id].v = v; changed = true; }
       { const ti = typeof pr.ti === 'string' ? pr.ti.slice(0, 24) : null, cp = typeof pr.cp === 'string' ? pr.cp.trim().slice(0, 40) || null : null, P = H.pl[id]; if (P && (P.ti !== ti || P.cp !== cp)) { P.ti = ti; P.cp = cp; changed = true; } }
       if (H.ph === 'lobby' && pr.tp && pr.tp.k === H.lb) { const c = Math.max(0, Math.min(9999, Number(pr.tp.c) | 0)); if ((H.taps[id] || 0) !== c) { H.taps[id] = c; changed = true; } }
+      if (pr.mg && typeof pr.mg.k === 'string' && (H.mgK = H.mgK || {})[id] !== pr.mg.k) { H.mgK[id] = pr.mg.k; if (hostMg(id, pr.mg)) changed = true; }
       if (pr.bz && pr.bz.k === curKey() && hostBuzz(id)) changed = true;
       if (pr.wg && H.ph === 'wg' && pr.wg.k === 'wg' + H.rd && hostRecordWager(id, pr.wg.v)) changed = true;
       const pu = pr.pu;
@@ -705,7 +874,7 @@
       const a = pr.a;
       if (a && typeof a.k === 'string' && hostRecord(id, a.k, a.k === 'tb' ? Number(a.c) : typeof a.c === 'string' ? a.c : a.c | 0)) changed = true;
     }
-    for (const id in H.pl) if (id !== myId && H.pl[id].on && !seen.has(id)) { H.pl[id].on = false; changed = true; }
+    for (const id in H.pl) if (id !== myId && H.pl[id].on && !seen.has(id)) { H.pl[id].on = false; mgFree(id); changed = true; }
     if (changed) broadcast();
   }
 
@@ -991,6 +1160,13 @@
 .ttmp .avp{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.ttmp .avp legend{font-weight:600;margin-bottom:6px;padding:0}.ttmp .avp label{display:block;cursor:pointer}.ttmp .avp input{position:absolute;opacity:0;width:1px;height:1px}.ttmp .avp .av{border:3px solid transparent}.ttmp .avp input:checked+.av{border-color:var(--tt-accent,#ffcf33)}.ttmp .avp input:focus-visible+.av{outline:3px solid #fff}
 .ttmp .team{padding:8px 10px;border-radius:12px;margin:6px 0}.ttmp .team.t0,.ttmp .row.team.t0{background:rgba(232,74,95,.22)}.ttmp .team.t1,.ttmp .row.team.t1{background:rgba(74,144,232,.25)}.ttmp button.chip{cursor:pointer;font:inherit;color:inherit}
 .ttmp .ttl{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(255,200,60,.22);margin-left:4px}.ttmp .taprace{margin-top:10px;font-size:14px}.ttmp .taprace ol{margin:4px 0 0 18px;padding:0}.ttmp .tapbtn{display:block;width:100%;min-height:56px;font-size:22px;font-weight:900;margin:8px 0;touch-action:manipulation}.ttmp .manage{margin-top:10px}.ttmp .manage summary{cursor:pointer;font-weight:700}.ttmp .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ttmp .mrow>span:first-child{flex:1}.ttmp .catch{text-align:center}.ttmp .rxsep{width:10px}
+.ttmp .mgts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ttmp .mgt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;min-height:84px;background:rgba(255,255,255,.08);color:inherit;border-radius:14px;font:inherit}.ttmp .mgt.on{outline:3px solid var(--tt-accent,#ffcf33)}.ttmp .mgt .ic{font-size:22px}.ttmp .mgt small{opacity:.8;font-size:12px;line-height:1.25;text-align:center}
+.ttmp .mgp{margin-top:12px}.ttmp .mgh{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:14px}.ttmp .mgs{font-weight:700;margin:6px 0}.ttmp .mgs.go{color:var(--tt-accent,#ffcf33)}
+.ttmp .mgb{display:grid;gap:3px;margin:0 auto 10px;width:min(100%,360px);touch-action:manipulation}.ttmp .mgb.ttt{grid-template-columns:repeat(3,1fr);width:min(100%,240px)}.ttmp .mgb.c4{grid-template-columns:repeat(7,1fr);background:#1f4fd1;padding:6px;border-radius:12px}.ttmp .mgb.ck,.ttmp .mgb.ch{grid-template-columns:repeat(8,1fr);gap:0;border:4px solid #6b4423;border-radius:6px;overflow:hidden}
+.ttmp .mc{aspect-ratio:1;min-height:0;padding:0;border-radius:0;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:inherit;font:inherit;box-shadow:none}.ttmp .mgb.ttt .mc{border-radius:10px;font-size:40px;font-weight:900}.ttmp .mx{color:#ff6b6b}.ttmp .mo{color:#4dabf7}
+.ttmp .mgb.c4 .mc{border-radius:50%;background:#0b2a80}.ttmp .disc{display:block;width:84%;height:84%;border-radius:50%;font-style:normal;display:flex;align-items:center;justify-content:center;color:#ffd43b;font-size:14px}.ttmp .disc.red{background:#e03131;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}.ttmp .disc.yel{background:#fcc419;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.ttmp .disc.blk{background:#212529;border:2px solid #868e96;box-sizing:border-box}
+.ttmp .mgb.ck .mc,.ttmp .mgb.ch .mc{background:#f0d9b5}.ttmp .mgb.ck .mc.dk,.ttmp .mgb.ch .mc.dk{background:#b58863}.ttmp .mgb.ch .mc b{font-size:clamp(22px,8vw,36px);line-height:1}.ttmp .pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000}.ttmp .pb{color:#111;text-shadow:0 0 1px #fff}
+.ttmp .mgwarn{color:#ffa94d;font-weight:700}.ttmp .mc.last{box-shadow:inset 0 0 0 3px rgba(255,212,59,.75)}.ttmp .mc.sel{box-shadow:inset 0 0 0 4px #37b24d}.ttmp .mc.tgt{background-image:radial-gradient(circle,rgba(55,178,77,.85) 22%,transparent 24%)}.ttmp .mc.win{box-shadow:inset 0 0 0 4px #ffd43b}
 .ttmp .pic{text-align:center;margin:10px 0}.ttmp .pic.emoji{font-size:clamp(52px,16vw,104px);line-height:1.15;letter-spacing:.05em}.ttmp .pic.flag svg{display:block;width:min(340px,86%);height:auto;margin:0 auto;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .ttmp .pu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.ttmp .pu:empty{display:none}
 .ttmp .opt.gone{visibility:hidden}
@@ -1169,6 +1345,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     else if (b.dataset.rx) sendReaction(b.dataset.rx);
     else if (a === 'tune') playTune(view?.q?.p);
     else if (a === 'tap') tapRace();
+    else if (a && a.startsWith('mg')) mgClick(a, b);
     else if (a === 'lastcall') hostLastCall();
     else if (a === 'mute') hostMute(b.dataset.id);
     else if (a === 'kick') { if (b.dataset.sure) hostKick(b.dataset.id); else { b.dataset.sure = 1; b.textContent = 'Tap again to remove'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove'; } }, 4000); } }
@@ -1180,6 +1357,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     }
     else if (a === 'wgall' || a === 'wghalf' || a === 'wgzero') { const inp = ui.querySelector('form[data-f=wg] input[name=v]'); if (inp) inp.value = a === 'wgzero' ? 0 : a === 'wgall' ? inp.max : Math.round(inp.max / 2); }
     else if (a === 'endgame') { if (!ui.dataset.sure) { ui.dataset.sure = 1; b.textContent = 'Tap again to end'; setTimeout(() => { if (ui) delete ui.dataset.sure; }, 4000); } else { delete ui.dataset.sure; hostToLobby(); } }
+    else if (a === 'menuboth') { ui.querySelectorAll('form[data-f=host], form[data-f=join]').forEach(f => f.hidden = false); b.remove(); }
     else if (a === 'menu') { leaveRoom().then(() => screen('menu')); }
     else if (b.dataset.c != null) pick(+b.dataset.c);
   }
@@ -1235,7 +1413,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
       const tapHTML = `<div class="taprace"><b>Waiting-room tap race</b> <span class="muted">Tap as fast as you can!</span>${s.tp ? `<ol>${s.tp.map(([n, c]) => `<li>${esc(n)} <b>${Number(c) | 0}</b></li>`).join('')}</ol>` : ''}</div>`;
       const manage = mode === 'host' && others.some(p => p.id !== myId) ? `<details class="manage"><summary>Manage players</summary>${others.filter(p => p.id !== myId).map(p => `<div class="mrow"><span>${esc(p.n)}</span><button type="button" class="ghost" data-a="mute" data-id="${esc(p.id)}">${(s.mu || []).includes(p.id) ? 'Unmute sounds' : 'Mute sounds'}</button><button type="button" class="ghost" data-a="kick" data-id="${esc(p.id)}">Remove</button></div>`).join('')}</details>` : '';
       const playersHTML = `<h3>Players (${others.length})</h3>${s.cfg.teams && others.length ? `${[0, 1].map(t => `<div class="team t${t}"><b>${TEAMS[t]}</b><div class="chips">${others.filter(p => p.t === t).map(chip).join('') || '<span class="muted">nobody yet</span>'}</div></div>`).join('')}${mode === 'host' ? '<p class="muted center">Tap a name to move them to the other team.</p>' : ''}` : `<div class="chips">${others.map(chip).join('') || '<span class="muted">Nobody yet…</span>'}</div>`}${tapHTML}${manage}`;
-      if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { const pe = $('#tt-players', m), open = pe.querySelector('details.manage')?.open; if (pe.dataset.h !== playersHTML) { pe.innerHTML = playersHTML; pe.dataset.h = playersHTML; if (open) pe.querySelector('details.manage')?.setAttribute('open', ''); } return; }
+      if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { const pe = $('#tt-players', m), open = pe.querySelector('details.manage')?.open; if (pe.dataset.h !== playersHTML) { pe.innerHTML = playersHTML; pe.dataset.h = playersHTML; if (open) pe.querySelector('details.manage')?.setAttribute('open', ''); } mgRender(s); return; }
       m.dataset.cj = cj; me.wgk = null; me.wgv = null;
       if (newPhase || me.tapK !== s.lb) { me.tapK = s.lb; me.tap = 0; }
       const chk = (k, label) => `<label class="tog"><input type="checkbox" data-cfg="${k}"${s.cfg[k] ? ' checked' : ''}> ${label}</label>`;
@@ -1256,8 +1434,10 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
 <p class="center">${mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
 <div class="card" id="tt-players">${playersHTML}</div>
 ${mode === 'host' && !H?.playing ? '' : `<button type="button" class="tapbtn" data-a="tap">TAP! <span id="tt-tapn">${me.tap || 0}</span></button>`}
+<div class="card" id="tt-mg"></div>
 <p class="center muted">${summary}</p>${settings}`;
       m.querySelectorAll('.th').forEach(b => { const t = window.TT_THEMES.find(x => x.id === b.dataset.id); if (t?.swatch) b.style.background = t.swatch; });
+      mgRender(s);
       if (newPhase) sfx('join');
       return;
     }
@@ -1390,6 +1570,86 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
       if (s.ph === 'ended') { offPeers?.(); room?.leave().catch(() => { }); room = null; mode = null; }
     }
   }
+  /* lobby mini games, player side */
+  const MG_ICON = { ttt: '\u274C\u2B55', c4: '\u{1F534}\u{1F7E1}', ck: '\u26AB\u{1F534}', ch: '\u265E' };
+  const CH_GLYPH = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F' };
+  function mgSend(a) {
+    if (mode === 'host') { if (hostMg(myId, a)) broadcast(); }
+    else presence({ mg: { k: rid(6), ...a } });
+  }
+  function mgCellHTML(g, st, i, sel, targets) {
+    const x = st.b[i], last = (st.lm || []).includes(i), win = (st.wl || []).includes(i), tgt = targets.includes(i);
+    let inner = '';
+    if (g === 'ttt') inner = x === '.' ? '' : `<b class="${x === 'X' ? 'mx' : 'mo'}">${x}</b>`;
+    else if (g === 'c4') inner = x === '.' ? '' : `<i class="disc ${x === 'R' ? 'red' : 'yel'}"></i>`;
+    else if (g === 'ck') inner = x === '.' ? '' : `<i class="disc ${x.toLowerCase() === 'r' ? 'red' : 'blk'}">${x === x.toUpperCase() ? '\u2605' : ''}</i>`;
+    else inner = x === '.' ? '' : `<b class="${x === x.toUpperCase() ? 'pw' : 'pb'}">${CH_GLYPH[x.toLowerCase()]}</b>`;
+    const dark = (g === 'ck' || g === 'ch') && ((i >> 3) + (i & 7)) % 2 ? ' dk' : '';
+    return `<button type="button" class="mc${dark}${last ? ' last' : ''}${win ? ' win' : ''}${sel === i ? ' sel' : ''}${tgt ? ' tgt' : ''}" data-a="mgc" data-i="${i}">${inner}</button>`;
+  }
+  function mgHTML(s) {
+    const G = s.mg || {}, nmOf = (st, i) => esc(st?.nm?.[i] || '');
+    const tiles = MG_KEYS.map(g => {
+      const st = G[g], p = st?.p || ['', ''], mine = p.indexOf(myId), n = p.filter(Boolean).length;
+      const status = !n ? 'Tap to play' : n === 1 ? (mine >= 0 ? 'Waiting for someone\u2026' : `${nmOf(st, p[0] ? 0 : 1)} is waiting. Tap to join!`) : `${nmOf(st, 0)} vs ${nmOf(st, 1)}${st.w != null ? ' (done)' : ''}`;
+      return `<button type="button" class="mgt${me.mgOpen === g ? ' on' : ''}" data-a="mgopen" data-g="${g}"><span class="ic">${MG_ICON[g]}</span><b>${MG[g].name}</b><small>${status}</small></button>`;
+    }).join('');
+    let panel = '';
+    const g = me.mgOpen;
+    if (g && MG[g]) {
+      const st = G[g] || { p: ['', ''], nm: ['', ''], ...MG[g].init(), t: 0, n: 0 }, seat = st.p.indexOf(myId), full = st.p[0] && st.p[1];
+      if (me.mgN !== g + st.n) { me.mgN = g + st.n; me.mgSel = null; }
+      const myTurn = full && st.w == null && seat === st.t;
+      let sel = me.mgSel, targets = [];
+      if (myTurn && g === 'ck' && st.j >= 0) sel = st.j;
+      if (myTurn && sel != null && (g === 'ck' || g === 'ch')) targets = MG[g].legal(st, st.t).filter(m => m[0] === sel).map(m => m[1]);
+      const marks = MG[g].marks, who = i => st.p[i] ? `${nmOf(st, i)}${st.p[i] === myId ? ' (you)' : ''}` : '<span class="muted">empty seat</span>';
+      const elsewhere = MG_KEYS.find(o => o !== g && G[o]?.p?.includes(myId)), rs = st.rs || [0, 0], other = seat >= 0 ? 1 - seat : -1;
+      const status = !full ? (seat >= 0 ? (st.lft && st.n > 0 && st.w == null ? 'Your opponent left. Waiting for someone to take their seat and carry on.' : 'Waiting for an opponent. Anyone can tap this game to join.') : st.n > 0 && st.w == null ? 'A player left. Take the seat to carry on their game!' : 'A seat is free.')
+        : st.w === 'd' ? 'It\u2019s a draw!' : st.w != null ? `${nmOf(st, st.w)} wins!${st.p[st.w] === myId ? ' \u{1F389}' : ''}`
+        : myTurn ? `Your turn${st.chk ? ' (you\u2019re in check!)' : ''}${g === 'ck' && st.j >= 0 ? '. Keep jumping!' : ''}` : `${nmOf(st, st.t)}\u2019s turn${st.chk ? ' (in check)' : ''}`;
+      const size = g === 'ttt' ? 9 : g === 'c4' ? 42 : 64, flip = (g === 'ck' || g === 'ch') && seat === 1;
+      const order = Array.from({ length: size }, (_, i) => flip ? size - 1 - i : i);
+      panel = `<div class="mgp"><div class="mgh"><b>${MG[g].name}</b><span class="muted">${marks[0]}: ${who(0)} \u00B7 ${marks[1]}: ${who(1)}</span></div>
+<p class="center mgs${myTurn ? ' go' : ''}">${status}</p>
+<div class="mgb ${g}">${order.map(i => mgCellHTML(g, st, i, sel, targets)).join('')}</div>
+<div class="pu">${seat < 0 && st.p.includes('') ? `<button type="button" data-a="mgsit">${elsewhere ? 'Switch to this game' : 'Take the seat'}</button>` : ''}${seat >= 0 && full && st.w != null ? `<button type="button" data-a="mgre">${rs[seat] ? 'Waiting for ' + nmOf(st, other) + '\u2026 (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants a rematch! Tap to play again' : 'Rematch'}</button>` : ''}${seat >= 0 && full && st.w == null && st.n > 0 ? `<button type="button" class="ghost" data-a="mgrs">${rs[seat] ? 'Reset asked. Waiting for ' + nmOf(st, other) + ' (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants to reset. Tap to agree' : 'Reset board'}</button>` : ''}${seat >= 0 ? '<button type="button" class="ghost" data-a="mgup">Leave this game</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
+${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
+${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</div>`;
+      if (st.w != null && me.mgW !== g + st.n) { me.mgW = g + st.n; sfx(st.w !== 'd' && st.p[st.w] === myId ? 'win' : 'reveal'); }
+    }
+    return `<h3>Mini games while you wait</h3><p class="muted">The first two people to tap a game play it. Everyone else can watch.</p><div class="mgts">${tiles}</div>${panel}`;
+  }
+  function mgRender(s) {
+    const el = ui && $('#tt-mg', ui); if (!el || !s || s.ph !== 'lobby') return;
+    const h = mgHTML(s); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+  }
+  function mgClick(a, b) {
+    const s = view; if (!s || s.ph !== 'lobby') return;
+    const g = a === 'mgopen' ? b.dataset.g : me.mgOpen; if (!MG[g]) return;
+    const st = s.mg?.[g], p = st?.p || ['', ''];
+    const playing = MG_KEYS.find(o => s.mg?.[o]?.p?.includes(myId)), pst = playing && s.mg[playing], live = pst && pst.p[0] && pst.p[1] && pst.w == null;
+    const warn = (key, text) => { if (me.mgSure === key) { me.mgSure = null; me.mgWarn = null; return true; } me.mgSure = key; me.mgWarn = text; clearTimeout(me.mgSureT); me.mgSureT = setTimeout(() => { me.mgSure = null; me.mgWarn = null; mgRender(view); }, 5000); return false; };
+    if (a !== 'mgsit' && a !== 'mgup') { me.mgSure = null; me.mgWarn = null; }
+    if (a === 'mgopen') { me.mgOpen = g; me.mgSel = null; if (!playing && !p.includes(myId) && p.includes('')) mgSend({ g, a: 'sit' }); sfx('pick'); }
+    else if (a === 'mgsit') { if (!playing || !live || warn('sit' + g, `You\u2019re in the middle of ${MG[playing].name}. Tap again to leave it and switch.`)) mgSend({ g, a: 'sit' }); }
+    else if (a === 'mgup') { if (!live || warn('up' + g, 'Leave this game? Someone else can take your seat and carry on. Tap again to leave.')) { mgSend({ g, a: 'up' }); } }
+    else if (a === 'mgre') mgSend({ g, a: 're' });
+    else if (a === 'mgrs') mgSend({ g, a: 'rs' });
+    else if (a === 'mgclose') { me.mgOpen = null; }
+    else if (a === 'mgc' && st) {
+      const i = +b.dataset.i, seat = p.indexOf(myId);
+      if (!(p[0] && p[1]) || st.w != null || seat !== st.t) return;
+      if (g === 'ttt' || g === 'c4') { mgSend({ g, a: 'mv', m: i }); sfx('pick'); }
+      else {
+        const L = MG[g].legal(st, st.t), from = g === 'ck' && st.j >= 0 ? st.j : me.mgSel;
+        if (from != null && L.some(m => m[0] === from && m[1] === i)) { mgSend({ g, a: 'mv', m: [from, i] }); me.mgSel = null; sfx('pick'); }
+        else if (L.some(m => m[0] === i)) me.mgSel = i;
+        else me.mgSel = null;
+      }
+    }
+    mgRender(view);
+  }
   function tapRace() {
     if (!view || view.ph !== 'lobby' || !mode) return;
     me.tapK = view.lb; me.tap = Math.min(9999, (me.tap || 0) + 1);
@@ -1464,7 +1724,13 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
   window.TTMP = {
     version: VER,
     onClose: null,
-    open() { mount(); screen('menu'); getRoomNs(); },
+    open(m) { // m: 'host' or 'join' jumps straight to that form; anything else shows both
+      mount(); screen('menu'); getRoomNs();
+      if (m === 'host' || m === 'join') {
+        const keep = ui.querySelector(`form[data-f=${m}]`), other = ui.querySelector(`form[data-f=${m === 'host' ? 'join' : 'host'}]`);
+        if (keep && other) { other.hidden = true; keep.insertAdjacentHTML('afterend', `<button type="button" class="ghost" data-a="menuboth">${m === 'host' ? 'Joining a friend\u2019s game instead?' : 'Hosting instead?'}</button>`); const f = keep.querySelector(m === 'join' ? 'input[name=code]' : 'input[name=name]'); if (f && (m === 'join' || !f.value)) setTimeout(() => f.focus(), 50); keep.scrollIntoView({ block: 'start' }); }
+      }
+    },
     get active() { return !!ui; },
     matchAnswer, typeable: typeableItem, typedForm, editAvatar, confetti,
     avatarHTML: (id, n, size) => avatarHTML(id, n, size)
