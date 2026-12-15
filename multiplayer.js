@@ -892,16 +892,19 @@
         const hv = base.child('host').on('value', v => { hostRaw = v.val(); rebuild(); });
         const pv = base.child('players').on('value', v => { playersRaw = v.val() || {}; rebuild(); });
         offs.push(() => base.child('host').off('value', hv), () => base.child('players').off('value', pv));
+        let lastVal = null, dropped = false; // a phone that locks or loses signal gets its record removed by the server; put it back on reconnect so the score and seat carry on
+        const reconn = c => { if (!c) { dropped = true; return; } if (dropped && myRef && lastVal) { dropped = false; myRef.onDisconnect().remove(); myRef.set(lastVal).catch(e => console.warn('[TTMP] rejoin', e)); } };
+        connFns.add(reconn); offs.push(() => connFns.delete(reconn));
         return {
           name, _fb: base,
           async presence(patch) {
             mine = { ...mine }; for (const k in patch) patch[k] === null ? delete mine[k] : mine[k] = patch[k];
             if (mine.r === 'h') {
               if (!myRef) { myRef = base.child('host'); myRef.onDisconnect().remove(); }
-              await myRef.set({ s: JSON.parse(JSON.stringify(mine.s)), at: firebase.database.ServerValue.TIMESTAMP, rx: mine.rx || null });
+              await myRef.set(lastVal = { s: JSON.parse(JSON.stringify(mine.s)), at: firebase.database.ServerValue.TIMESTAMP, rx: mine.rx || null });
             } else if (mine.r === 'p') {
               if (!myRef) { myRef = base.child('players/' + myId); myRef.onDisconnect().remove(); }
-              await myRef.set({ img: okImg(mine.img) ? mine.img : null, n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null, bz: mine.bz || null, wg: mine.wg || null, rx: mine.rx || null, tp: mine.tp || null, ti: mine.ti || null, cp: mine.cp || null, mg: mine.mg || null });
+              await myRef.set(lastVal = { img: okImg(mine.img) ? mine.img : null, n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null, bz: mine.bz || null, wg: mine.wg || null, rx: mine.rx || null, tp: mine.tp || null, ti: mine.ti || null, cp: mine.cp || null, mg: mine.mg || null });
             }
           },
           async hostAvatar(n, img) { const r = base.child('players/' + myId); if (!img) return r.remove(); r.onDisconnect().remove(); return r.set({ n: String(n || 'Host').slice(0, 16), img, ho: 1 }); },
@@ -1479,7 +1482,7 @@
     await videoStop(); await avLeave();
     try { offPeers?.(); } catch { }
     try { await room?.leave(); } catch { }
-    room = null; offPeers = null; H = null; view = null; mode = null; me.a = null; lastPhaseKey = '';
+    room = null; offPeers = null; H = null; view = null; mode = null; me.a = null; lastPhaseKey = ''; me.tv = false; ui?.classList.remove('tv');
     if (shownTheme && typeof window.TT_restoreTheme === 'function') { try { window.TT_restoreTheme(); } catch { } } shownTheme = null;
   }
 
@@ -1517,6 +1520,17 @@
       presence({ r: 'p', id: myId, n: name, v: me.v, a: null, pu: null, ti: myTitle(), cp: myCatch() });
       store.set('last', { code, at: Date.now() });
       setTimeout(() => { if (mode === 'player' && !view) { leaveRoom(); screen('menu'); showErr('No game found with code ' + esc(code) + '. Check the code with your host.'); } }, 9000);
+    } catch (e) { noRoom(e); }
+  }
+  async function tvJoin(code) { // watch-only: big questions, answers and scores; never counts as a player
+    code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    if (code.length !== 4) return showErr('Type the 4-letter room code first, then tap Show on a TV.');
+    screen('wait', 'Connecting the TV to room ' + esc(code) + '\u2026');
+    try {
+      mode = 'player'; me.tv = true; ui.classList.add('tv'); view = null; hostPeerSeen = 0;
+      await enterRoom(code);
+      presence({ r: 'v', id: myId });
+      setTimeout(() => { if (me.tv && !view) { leaveRoom(); screen('menu'); showErr('No game found with code ' + esc(code) + '.'); } }, 9000);
     } catch (e) { noRoom(e); }
   }
   function noRoom() {
@@ -1814,7 +1828,15 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .opt:nth-child(1){background:#e84a5f}.ttmp .opt:nth-child(2){background:#2a7de1;animation-delay:.05s}.ttmp .opt:nth-child(3){background:#e8a317;animation-delay:.1s}.ttmp .opt:nth-child(4){background:#22a06b;animation-delay:.15s}
 .ttmp .opt.picked{outline:4px solid #fff;outline-offset:2px}
 .ttmp .opts.locked:not(.rev) .opt:not(.picked){opacity:.45}.ttmp .rev .opt.right{opacity:1}
-.ttmp .opt.right{outline:4px solid #fff;animation:ttpulse .6s 2}.ttmp .opt.wrongp{opacity:.35;text-decoration:line-through}.ttmp .rev .opt:not(.right):not(.wrongp){opacity:.35}
+.ttmp .opt.right{outline:4px solid #fff;animation:ttpulse .6s 2,ttflash .9s}.ttmp .opt.wrongp{animation:ttshake .45s}
+@keyframes ttflash{0%{box-shadow:0 0 0 0 rgba(140,233,154,.9)}100%{box-shadow:0 0 0 22px rgba(140,233,154,0)}}@keyframes ttshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.ttmp .q{animation:ttqin .45s ease-out}@keyframes ttqin{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.ttmp #tt-bar.hurry{animation:tthurry .5s infinite alternate}@keyframes tthurry{from{opacity:1}to{opacity:.45}}
+.ttintro{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,rgba(20,16,51,.85),rgba(20,16,51,0) 70%);animation:ttintro 1.5s ease-in-out forwards}.ttintro b{font-size:clamp(44px,13vw,110px);font-weight:900;color:var(--tt-accent,#ffcf33);text-shadow:0 4px 0 #1b1440,0 0 30px rgba(255,207,51,.6)}.ttintro small{font-size:22px;color:#fff;font-weight:700}
+@keyframes ttintro{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.05)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+.ttmp .rejoin{text-align:center;border:2px solid var(--tt-accent,#ffcf33)}
+.ttmp.tv main{max-width:min(1400px,96vw)}.ttmp.tv{font-size:22px}.ttmp.tv .q{font-size:clamp(30px,4.2vw,64px);line-height:1.2}.ttmp.tv .opt{font-size:clamp(22px,2.6vw,40px);min-height:90px}.ttmp.tv .opts{grid-template-columns:1fr 1fr}.ttmp.tv .code{font-size:clamp(80px,14vw,200px)}.ttmp.tv .big{font-size:clamp(28px,3vw,48px)}
+.ttmp.tv .taprace,.ttmp.tv #tt-mg,.ttmp.tv #tt-rx,.ttmp.tv #tt-vb,.ttmp.tv .tapbtn,.ttmp.tv #tt-vids{display:none!important}.ttmp.tv .pic.emoji{font-size:clamp(80px,12vw,180px)}.ttmp.tv .pic.photo img{max-height:50vh;max-width:min(900px,94%)}.ttmp .opt.wrongp{opacity:.35;text-decoration:line-through}.ttmp .rev .opt:not(.right):not(.wrongp){opacity:.35}
 .ttmp .timer{height:10px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
 .ttmp .timer i{display:block;height:100%;background:var(--tt-accent,#ffcf33);border-radius:9px}
 .ttmp .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;opacity:.85}
@@ -1825,7 +1847,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .row b{font-variant-numeric:tabular-nums}
 .ttmp .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:200px}
 .ttmp .podium div{flex:1;max-width:160px;text-align:center;border-radius:14px 14px 0 0;padding:10px 6px;background:rgba(255,255,255,.14);animation:ttgrow .8s backwards;transform-origin:bottom;overflow-wrap:anywhere}
-.ttmp .podium .p1{background:var(--tt-accent,#ffcf33);color:#1b1440;height:180px}.ttmp .podium .p2{height:130px;animation-delay:.3s}.ttmp .podium .p3{height:95px;animation-delay:.6s}
+.ttmp .podium .p1{background:var(--tt-accent,#ffcf33);color:#1b1440;height:180px}.ttmp .podium .p2{height:130px;animation-delay:.6s}.ttmp .podium .p3{height:95px;animation-delay:0s}.ttmp .podium .p1{animation-delay:1.2s;animation-duration:1s}
 .ttmp>*{flex-shrink:0}.ttmp #tt-vids{display:flex;gap:8px;overflow-x:auto;padding:0 16px}.ttmp #tt-vids:empty{display:none}.ttmp .vt{position:relative;flex:none;width:136px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#000}.ttmp .vt video{width:100%;height:100%;object-fit:cover}.ttmp .vt span{position:absolute;left:6px;bottom:4px;font-size:13px;background:rgba(0,0,0,.55);padding:0 6px;border-radius:6px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ttmp .vt.bad{outline:2px solid #e84a5f}.ttmp .vt em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:12px;text-align:center;pointer-events:none}.ttmp .vt em:empty{display:none}.ttmp .vt .unm{position:absolute;top:4px;left:4px;right:4px;min-height:30px;font-size:12px;padding:2px 6px}#tt-vb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 16px}#tt-vb:empty{display:none}.ttmp #tt-vb button{min-height:38px;padding:4px 12px;font-size:14px}@media(max-width:500px){.ttmp .vt{width:104px}}
 .ttmp .av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;vertical-align:middle;flex:none;color:#fff;font-weight:800}.ttmp .av svg{width:100%;height:100%;display:block}
 .ttmp .chip{display:inline-flex;align-items:center;gap:6px}.ttmp .who{display:flex;align-items:center;gap:8px}
@@ -1954,15 +1976,15 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
     if (name === 'wait') { m.innerHTML = `<div class="spin"></div><p class="big">${arg}</p>`; return; }
     if (name === 'menu') {
       const saved = store.get('host'), resumable = saved && Date.now() - saved.at < 3 * 3600e3 && saved.H.ph !== 'ended' && saved.H.ph !== 'final';
-      const last = store.get('last');
-      m.innerHTML = `<h2>Play live with friends</h2><p class="muted">One person hosts and gets a 4-letter room code. Everyone else types it in and plays at the same time on their own phone.</p>
+      const last = store.get('last'), canRejoin = last && Date.now() - last.at < 3 * 3600e3 && !resumable && (me.n || store.get('name'));
+      m.innerHTML = `${canRejoin ? `<div class="card rejoin"><p>You were just in room <b>${esc(last.code)}</b>.</p><button type="button" data-a="rejoin">Rejoin room ${esc(last.code)}</button></div>` : ''}<h2>Play live with friends</h2><p class="muted">One person hosts and gets a 4-letter room code. Everyone else types it in and plays at the same time on their own phone.</p>
 <div class="two">
 <form class="card" data-f="join"><h3>Join a game</h3>
 <label>Room code<input name="code" class="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" required value="${esc(last && Date.now() - last.at < 3 * 3600e3 ? last.code : '')}"></label>
 <label>Your name<input name="name" maxlength="16" required value="${esc(me.n)}" autocomplete="nickname"></label>
 <fieldset class="avp"><legend>Avatar</legend>${localImg() ? `<label title="My drawing or photo"><input type="radio" name="av" value="custom"${myAv() === 'custom' ? ' checked' : ''}>${avatarHTML('custom', '', 40)}</label>` : ''}${avatars().filter(a => String(a.id) !== 'custom').map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}<button type="button" class="ghost avedit" data-a="avedit">${localImg() ? 'Redraw' : 'Draw or photo'}</button></fieldset>
 <label>Winning catchphrase (optional)<input name="cp" maxlength="40" value="${esc(myCatch() || '')}" placeholder="e.g. Too easy!"></label>
-<button>Join</button></form>
+<button>Join</button><button type="button" class="ghost" data-a="tvjoin">\u{1F4FA} Show this room on a TV instead</button></form>
 <form class="card" data-f="host"><h3>Host a game</h3>
 <label>Your name<input name="name" maxlength="16" value="${esc(me.n)}" autocomplete="nickname"></label>
 <fieldset class="avp"><legend>Avatar</legend>${localImg() ? `<label title="My drawing or photo"><input type="radio" name="av" value="custom"${myAv() === 'custom' ? ' checked' : ''}>${avatarHTML('custom', '', 40)}</label>` : ''}${avatars().filter(a => String(a.id) !== 'custom').map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}<button type="button" class="ghost avedit" data-a="avedit">${localImg() ? 'Redraw' : 'Draw or photo'}</button></fieldset>
@@ -2092,11 +2114,14 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     }
     else if (a === 'wgall' || a === 'wghalf' || a === 'wgzero') { const inp = ui.querySelector('form[data-f=wg] input[name=v]'); if (inp) inp.value = a === 'wgzero' ? 0 : a === 'wgall' ? inp.max : Math.round(inp.max / 2); }
     else if (a === 'endgame') { if (!ui.dataset.sure) { ui.dataset.sure = 1; b.textContent = 'Tap again to end'; setTimeout(() => { if (ui) delete ui.dataset.sure; }, 4000); } else { delete ui.dataset.sure; hostToLobby(); } }
+    else if (a === 'rejoin') { const l = store.get('last'); if (l?.code) join(l.code, me.n || store.get('name') || 'Player'); }
+    else if (a === 'tvjoin') { const f = ui.querySelector('form[data-f=join]'), code = f?.querySelector('input[name=code]')?.value || ''; tvJoin(code); }
     else if (a === 'menuboth') { ui.querySelectorAll('form[data-f=host], form[data-f=join]').forEach(f => f.hidden = false); b.remove(); }
     else if (a === 'menu') { leaveRoom().then(() => screen('menu')); }
     else if (b.dataset.c != null) pick(+b.dataset.c);
   }
   function pick(c) {
+    if (me.tv) return;
     if (!view || view.ph !== 'q' || view.paused || me.a) return;
     const k = view.rd + '.' + view.qi;
     me.a = { k, c }; sfx('pick');
@@ -2142,6 +2167,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     }
     if (s.ph === 'q' && s.lc && s.lc !== lastLc) { lastLc = s.lc; floatEmoji('\u23F0', 'Last call! 5 seconds', null); sfx('tick'); }
     if (VID.on && !!s.stage !== !!VID.stage && !VID.switching) { VID.switching = 1; videoStop().then(() => videoStart()).finally(() => { VID.switching = 0; }); }
+    if (newPhase && s.ph === 'q' && s.qi === 0) showIntro(s.cfg.rounds > 1 ? `Round ${s.rd}` : 'Let\u2019s play!', s.cfg.catName || '');
     if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); if (s.q?.p?.k === 'tune') setTimeout(() => view && view.ph === 'q' && playTune(view.q?.p), 400); }
     if (newPhase && s.ph !== 'q') { try { window.TT_stopTune?.(); } catch { } }
     const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
@@ -2180,10 +2206,10 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
 <button data-a="start" style="min-height:60px;font-size:20px">Start game</button>
 <div class="card spkopen"><h3>\u{1F3B7} The Speakeasy</h3><p class="muted">Fancy a break from trivia? Turn the room into a knockout tournament. Everyone gets paired up, all the matches play at the same time and winners move on until there\u2019s a champion.</p><div class="two" style="gap:10px;align-items:end"><label>Game<select data-spkg>${SPK_KEYS.map(k => `<option value="${k}"${k === 'c4' ? ' selected' : ''}>${MG[k].name}</option>`).join('')}</select></label><button type="button" data-a="spk">Open the Speakeasy</button></div></div>`;
       m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
-<p class="center">${mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
+<p class="center">${me.tv ? `Join on your phone: go to <b>${esc(location.host || 'TriviaTime')}</b>, tap <b>Join</b> and type this code.` : mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
 <div class="card" id="tt-players">${playersHTML}</div>
 ${mode === 'host' ? `<div id="tt-party">${partyHTML(s)}</div>` : ''}
-${mode === 'host' && !H?.playing ? '' : `<button type="button" class="tapbtn" data-a="tap">TAP! <span id="tt-tapn">${me.tap || 0}</span></button>`}
+${(mode === 'host' && !H?.playing) || me.tv ? '' : `<button type="button" class="tapbtn" data-a="tap">TAP! <span id="tt-tapn">${me.tap || 0}</span></button>`}
 <div class="card" id="tt-mg"></div>
 <p class="center muted">${summary}</p>${settings}`;
       m.querySelectorAll('.th').forEach(b => { const t = window.TT_THEMES.find(x => x.id === b.dataset.id); if (t?.swatch) b.style.background = t.swatch; });
@@ -2237,7 +2263,7 @@ ${mode === 'host' && !H?.playing ? '' : `<button type="button" class="tapbtn" da
       const bzBlock = !rev && ((s.q.bz && s.q.bz.cur !== myId) || (s.q.hs && s.q.hs !== myId));
       { const bzh = rev ? '' : buzzPanel(s, playingMe, myC != null), el = $('#tt-bz', m); if (el && el.dataset.h !== bzh) { el.innerHTML = bzh; el.dataset.h = bzh; } }
       const puBox = $('#tt-pu', m);
-      if (s.cfg.pu && playingMe && !rev && !(s.q.hs && s.q.hs !== myId)) {
+      if (s.cfg.pu && playingMe && !me.tv && !rev && !(s.q.hs && s.q.hs !== myId)) {
         const used = meP?.u || '', locked = myC != null || s.paused;
         const h = `<button class="ghost" data-a="pf"${used.includes('f') || locked ? ' disabled' : ''}>50/50${used.includes('f') ? ' (used)' : ''}</button><button class="ghost" data-a="pd"${used.includes('d') || locked ? ' disabled' : ''}>Double points${pw.d ? ' (on!)' : used.includes('d') ? ' (used)' : ''}</button>`;
         if (puBox.innerHTML !== h) puBox.innerHTML = h;
@@ -2258,7 +2284,7 @@ ${mode === 'host' && !H?.playing ? '' : `<button type="button" class="tapbtn" da
         nextCountdown(s, last ? (s.rd >= s.cfg.rounds ? 'Final results' : 'Leaderboard') : 'Next question');
         setBar(0, s);
       } else {
-        st.textContent = s.paused ? 'Paused by the host' : myC != null ? 'Answer locked in. Waiting for the others…' : (mode === 'host' && !H?.playing) || bzBlock ? '' : 'Pick an answer!';
+        st.textContent = s.paused ? 'Paused by the host' : myC != null ? 'Answer locked in. Waiting for the others…' : me.tv ? 'Answer on your phones!' : (mode === 'host' && !H?.playing) || bzBlock ? '' : 'Pick an answer!';
         x.innerHTML = `<div class="chips" style="justify-content:center">${(s.pl || []).filter(p => p.on).map(p => `<span class="chip${p.an ? ' done' : ''}">${avatarHTML(p.v, p.n, 22, p.id)} ${esc(p.n)}</span>`).join('')}</div><p class="center muted">${answered} of ${total} answered</p>`;
         startCountdown(s);
       }
@@ -2311,7 +2337,7 @@ ${mode === 'host' && !H?.playing ? '' : `<button type="button" class="tapbtn" da
 <div class="podium">${[top[1], top[0], top[2]].map((p, i) => p ? `<div class="p${[2, 1, 3][i]}"><b>${[2, 1, 3][i]}</b><br>${esc(p.n)}<br>${p.sc.toLocaleString()}</div>` : '<div style="visibility:hidden"></div>').join('')}</div>${board(s.pl)}
 ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p class="big">\u201C${esc(s.cp[1])}\u201D</p></div>` : ''}${Array.isArray(s.aw) && s.aw.length ? `<div class="card"><h3>Game stats</h3>${s.aw.map(a => `<div class="mrow"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><span class="muted">${esc(a[2])}</span></div>`).join('')}</div>` : ''}<div id="tt-season"></div>${mode === 'host' ? '' : '<p class="center muted">Thanks for playing! The host can start another game in this room.</p>'}`
         : `<h2>Round ${s.rd} leaderboard</h2><p class="muted">${s.cfg.rounds - s.rd} round${s.cfg.rounds - s.rd === 1 ? '' : 's'} to go.</p>${board(s.pl)}${mode === 'host' ? '' : '<p class="center muted">Waiting for the host to start the next round…</p>'}`;
-      if (newPhase) { sfx(fin ? 'win' : 'board'); if (fin) confetti(140); }
+      if (newPhase) { sfx(fin ? 'win' : 'board'); if (fin) setTimeout(() => confetti(160), 1500); }
       if (fin && s.cfg.season) { rememberCrew(s.cfg.season); setTimeout(() => fbSeasonShow(s.cfg.season), 1500); }
       return;
     }
@@ -2576,7 +2602,12 @@ ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
     };
     step();
   }
-  function setBar(f, s) { const b = $('#tt-bar', ui); if (b) { b.style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; b.style.background = f < .25 && s.ph === 'q' ? '#e84a5f' : ''; } }
+  function showIntro(big, small) { // a quick game-show splash at the start of each round (it doesn't cover the question for long)
+    if (!ui) return; ui.querySelector('.ttintro')?.remove();
+    const d = document.createElement('div'); d.className = 'ttintro'; d.innerHTML = `<b>${esc(big)}</b>${small ? `<small>${esc(small)}</small>` : ''}`;
+    ui.appendChild(d); setTimeout(() => d.remove(), 1500);
+  }
+  function setBar(f, s) { const b = $('#tt-bar', ui); if (b) { b.style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; b.style.background = f < .25 && s.ph === 'q' ? '#e84a5f' : ''; b.classList.toggle('hurry', f < .25 && f > 0 && s.ph === 'q'); } }
 
   if (location.hash === '#mock') window.__TTH = () => H; // local test hook only
   window.TTMP = {
