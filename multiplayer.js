@@ -260,17 +260,320 @@
     };
     return { ttt, c4, ck, ch };
   })();
-  const MG_KEYS = ['ttt', 'c4', 'ck', 'ch'];
+  /* ---------- more lobby mini games (Daniel 2026-12-15): each one works against a friend or the computer ---------- */
+  const MG2 = (() => {
+    const rnd = n => Math.random() * n | 0, pickR = a => a[rnd(a.length)];
+    const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const setAt = (s, i, ch) => s.slice(0, i) + ch + s.slice(i + 1);
+    const winBy = sc => sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : 'd';
+    const nmx = (st, i) => esc(st.nm?.[i] || ['Player 1', 'Player 2'][i]);
+    const score = (st, sc, pre) => `<p class="center mgsc">${pre || ''}<b class="t0">${nmx(st, 0)} ${sc[0]}</b> · <b class="t1">${nmx(st, 1)} ${sc[1]}</b></p>`;
+    const go = (ok, m) => ok ? `data-a="mgm" data-m="${m}"` : 'disabled';
+
+    /* Dots and Boxes: 4x4 boxes. Edges 0-19 are horizontal (row*4+col), 20-39 vertical (20+row*5+col). Finishing a box means you go again. */
+    const dbEdges = (r, c) => [r * 4 + c, (r + 1) * 4 + c, 20 + r * 5 + c, 20 + r * 5 + c + 1];
+    const dbBoxes = e => { const o = []; if (e < 20) { const r = e / 4 | 0, c = e % 4; if (r > 0) o.push([r - 1, c]); if (r < 4) o.push([r, c]); } else { const k = e - 20, r = k / 5 | 0, c = k % 5; if (c > 0) o.push([r, c - 1]); if (c < 4) o.push([r, c]); } return o; };
+    const dbSides = (e, r, c) => dbEdges(r, c).filter(x => e[x] !== '.').length;
+    const dbScore = o => [0, 1].map(k => [...o].filter(x => x === String(k)).length);
+    const db = {
+      name: 'Dots and Boxes', marks: ['Red', 'Blue'],
+      init: () => ({ e: '.'.repeat(40), o: '.'.repeat(16) }),
+      move(st, m) {
+        const i = +m; if (!(i >= 0 && i < 40) || st.e[i] !== '.') return null;
+        const e = setAt(st.e, i, '1'); let o = st.o, got = 0;
+        for (const [r, c] of dbBoxes(i)) if (dbSides(e, r, c) === 4 && o[r * 4 + c] === '.') { o = setAt(o, r * 4 + c, String(st.t)); got++; }
+        return { e, o, lm: [i], same: got > 0, w: o.includes('.') ? null : winBy(dbScore(o)) };
+      },
+      cpu(st, seat, lv) {
+        const free = []; for (let i = 0; i < 40; i++) if (st.e[i] === '.') free.push(i);
+        const takes = (e, i) => dbBoxes(i).filter(([r, c]) => dbSides(e, r, c) === 3).length;
+        const gives = (e, i) => dbBoxes(i).filter(([r, c]) => dbSides(e, r, c) === 2).length;
+        const comp = free.filter(i => takes(st.e, i)), safe = free.filter(i => !takes(st.e, i) && !gives(st.e, i));
+        if (lv === 'e') return comp.length && Math.random() < .5 ? pickR(comp) : pickR(free);
+        if (comp.length) return pickR(comp);
+        if (safe.length) return pickR(safe);
+        if (lv === 'm') return pickR(free);
+        let best = [], bv = 99; // hard: give away the shortest chain
+        for (const i of free) {
+          let e = setAt(st.e, i, '1'), n = 0, more = true;
+          while (more) { more = false; for (let j = 0; j < 40; j++) if (e[j] === '.' && takes(e, j)) { n += takes(e, j); e = setAt(e, j, '1'); more = true; } }
+          if (n < bv) { bv = n; best = [i]; } else if (n === bv) best.push(i);
+        }
+        return pickR(best);
+      },
+      view(st, seat, myTurn) {
+        const lm = st.lm || [], cells = [];
+        const edge = (i, d) => `<button type="button" class="ed ${d}${st.e[i] !== '.' ? ' on' : ''}${lm.includes(i) ? ' last' : ''}" ${go(myTurn && st.e[i] === '.', i)}></button>`;
+        for (let R = 0; R < 9; R++) for (let C = 0; C < 9; C++) {
+          if (R % 2 === 0 && C % 2 === 0) cells.push('<i class="dot"></i>');
+          else if (R % 2 === 0) cells.push(edge(R / 2 * 4 + (C - 1) / 2, 'h'));
+          else if (C % 2 === 0) cells.push(edge(20 + (R - 1) / 2 * 5 + C / 2, 'v'));
+          else { const k = st.o[(R - 1) / 2 * 4 + (C - 1) / 2]; cells.push(`<i class="box${k === '0' ? ' p0' : k === '1' ? ' p1' : ''}"></i>`); }
+        }
+        return `${score(st, dbScore(st.o))}<div class="dbg">${cells.join('')}</div><p class="center muted">Draw a line. Close a box to claim it and go again.</p>`;
+      }
+    };
+
+    /* Mancala (Kalah): pits 0-5 + store 6 are player 1's, pits 7-12 + store 13 are player 2's */
+    const sum = a => a.reduce((x, y) => x + y, 0);
+    const man = {
+      name: 'Mancala', marks: ['Player 1', 'Player 2'],
+      init: () => ({ a: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0] }),
+      moves: st => [0, 1, 2, 3, 4, 5].filter(k => st.a[st.t * 7 + k] > 0),
+      eval: (st, me) => (st.a[me * 7 + 6] - st.a[(1 - me) * 7 + 6]) * 10 + sum(st.a.slice(me * 7, me * 7 + 6)) - sum(st.a.slice((1 - me) * 7, (1 - me) * 7 + 6)),
+      move(st, m) {
+        const k = +m, t = st.t, a = st.a.slice(), start = t * 7 + k;
+        if (!(k >= 0 && k < 6) || !a[start]) return null;
+        let n = a[start], i = start; a[start] = 0;
+        const skip = t === 0 ? 13 : 6, store = t * 7 + 6;
+        while (n) { i = (i + 1) % 14; if (i === skip) continue; a[i]++; n--; }
+        const lm = [i];
+        if (i !== store && i >= t * 7 && i < t * 7 + 6 && a[i] === 1 && a[12 - i] > 0) { a[store] += a[i] + a[12 - i]; a[i] = 0; a[12 - i] = 0; lm.push(12 - i); }
+        let w = null;
+        if (a.slice(0, 6).every(x => !x) || a.slice(7, 13).every(x => !x)) { for (const s of [0, 1]) for (let j = s * 7; j < s * 7 + 6; j++) { a[s * 7 + 6] += a[j]; a[j] = 0; } w = winBy([a[6], a[13]]); }
+        return { a, lm, same: i === store && w == null, w };
+      },
+      view(st, seat, myTurn) {
+        const me = seat === 1 ? 1 : 0, op = 1 - me, a = st.a, lm = st.lm || [];
+        const pit = (i, mine) => `<button type="button" class="pit${lm.includes(i) ? ' last' : ''}" ${go(mine && myTurn && a[i] > 0, i - me * 7)}>${a[i]}</button>`;
+        const top = [5, 4, 3, 2, 1, 0].map(k => pit(op * 7 + k, false)).join(''), bot = [0, 1, 2, 3, 4, 5].map(k => pit(me * 7 + k, true)).join('');
+        return `${score(st, [a[6], a[13]])}<p class="center muted">${seat >= 0 ? 'Top: ' + nmx(st, op) : nmx(st, op)}</p><div class="manb"><div class="store">${a[op * 7 + 6]}</div><div class="pits">${top}${bot}</div><div class="store">${a[me * 7 + 6]}</div></div><p class="center muted">${seat >= 0 ? 'Your pits are the bottom row and your store is on the right. Land in your store to go again; land in an empty pit of yours to capture.' : 'Bottom: ' + nmx(st, me)}</p>`;
+      }
+    };
+
+    /* Sink the Fleet: 6x6 waters, ships of 3, 2 and 2 placed at random */
+    const SHIPS = [3, 2, 2];
+    function bsPlace() {
+      for (;;) {
+        let g = '.'.repeat(36), ok = true;
+        SHIPS.forEach((L, si) => {
+          if (!ok) return;
+          for (let n = 0; n < 80; n++) {
+            const hz = Math.random() < .5, r = rnd(hz ? 6 : 7 - L), c = rnd(hz ? 7 - L : 6), cells = Array.from({ length: L }, (_, k) => hz ? r * 6 + c + k : (r + k) * 6 + c);
+            if (cells.every(x => g[x] === '.')) { for (const x of cells) g = setAt(g, x, String(si + 1)); return; }
+          }
+          ok = false;
+        });
+        if (ok) return g;
+      }
+    }
+    const bsSunk = (s, h, id) => [...s].every((x, i) => x !== id || h[i] === 'x');
+    const bsNb = i => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dr, dc]) => [(i / 6 | 0) + dr, i % 6 + dc]).filter(([r, c]) => r >= 0 && r < 6 && c >= 0 && c < 6).map(([r, c]) => r * 6 + c);
+    const bs = {
+      name: 'Sink the Fleet', marks: ['Fleet 1', 'Fleet 2'],
+      init: () => ({ s: [bsPlace(), bsPlace()], h: ['.'.repeat(36), '.'.repeat(36)], lk: -1, hit: 0 }),
+      move(st, m) {
+        const i = +m, k = 1 - st.t; if (!(i >= 0 && i < 36) || st.h[k][i] !== '.') return null;
+        const hit = st.s[k][i] !== '.', h = st.h.slice(); h[k] = setAt(h[k], i, hit ? 'x' : 'o');
+        const all = [...st.s[k]].every((x, j) => x === '.' || h[k][j] === 'x');
+        return { h, lm: [i], lk: k, hit: hit ? bsSunk(st.s[k], h[k], st.s[k][i]) ? 2 : 1 : 0, w: all ? st.t : null };
+      },
+      cpu(st, seat, lv) {
+        const k = 1 - seat, h = st.h[k], s = st.s[k], free = [...Array(36).keys()].filter(i => h[i] === '.');
+        if (lv === 'e') return pickR(free);
+        const open = [...Array(36).keys()].filter(i => h[i] === 'x' && !bsSunk(s, h, s[i])); // hits on ships that are still afloat (sunk ships are shown to everyone)
+        if (open.length) {
+          const near = [...new Set(open.flatMap(bsNb))].filter(i => h[i] === '.');
+          if (lv === 'h') { const line = near.filter(c => bsNb(c).some(a => open.includes(a) && open.includes(2 * a - c) && bsNb(a).includes(2 * a - c))); if (line.length) return pickR(line); }
+          if (near.length) return pickR(near);
+        }
+        const par = lv === 'h' ? free.filter(i => ((i / 6 | 0) + i % 6) % 2 === 0) : [];
+        return pickR(par.length ? par : free);
+      },
+      view(st, seat, myTurn) {
+        const done = st.w != null;
+        const grid = (k, ships, click) => `<div class="bsg">${[...st.h[k]].map((x, i) => {
+          const ship = st.s[k][i] !== '.', sunk = ship && x === 'x' && bsSunk(st.s[k], st.h[k], st.s[k][i]);
+          const cls = x === 'x' ? sunk ? ' sunk' : ' hit' : x === 'o' ? ' miss' : (ships || done) && ship ? ' ship' : '';
+          return `<button type="button" class="bc${cls}${st.lk === k && (st.lm || []).includes(i) ? ' last' : ''}" ${go(click && x === '.', i)}>${x === 'x' ? '\u{1F4A5}' : x === 'o' ? '•' : ''}</button>`;
+        }).join('')}</div>`;
+        const shot = st.lk >= 0 && st.lm ? `<p class="center">${nmx(st, 1 - st.lk)} ${st.hit === 2 ? 'sank a ship! \u{1F6A2}' : st.hit ? 'hit!' : 'missed.'}</p>` : '';
+        if (seat < 0) return `${shot}<p class="center muted">${nmx(st, 0)}’s fleet</p>${grid(0, false, false)}<p class="center muted">${nmx(st, 1)}’s fleet</p>${grid(1, false, false)}`;
+        return `${shot}<p class="center muted">Their waters${myTurn ? ': tap a square to fire' : ''}</p>${grid(1 - seat, false, myTurn)}<p class="center muted">Your fleet (ships of 3, 2 and 2)</p>${grid(seat, true, false)}`;
+      }
+    };
+
+    /* Memory Match: 8 pairs. A match scores and you go again; a miss stays face up until the next flip. */
+    const MM_SET = ['\u{1F436}', '\u{1F431}', '\u{1F98A}', '\u{1F438}', '\u{1F435}', '\u{1F981}', '\u{1F43C}', '\u{1F419}', '\u{1F355}', '\u{1F369}', '\u{1F680}', '⚽', '\u{1F3B8}', '\u{1F308}', '\u{1F349}', '\u{1F3B2}'];
+    const mmOpen = st => st.o ? String(st.o).split(',').map(Number) : [];
+    const mmScore = f => [0, 1].map(k => [...f].filter(z => z === String(k)).length / 2);
+    const mm = {
+      name: 'Memory Match', marks: ['Player 1', 'Player 2'],
+      init: () => { const e = shuf(MM_SET).slice(0, 8); return { c: shuf([...e, ...e]), f: '.'.repeat(16), o: '', sn: '0'.repeat(16) }; },
+      move(st, m) {
+        const i = +m; if (!(i >= 0 && i < 16) || st.f[i] !== '.') return null;
+        let open = mmOpen(st); if (open.length === 2) open = [];
+        if (open.includes(i)) return null;
+        open.push(i); const sn = setAt(st.sn, i, '1');
+        if (open.length === 1) return { o: String(i), sn, lm: [i], same: true };
+        const [x, y] = open;
+        if (st.c[x] === st.c[y]) { const f = setAt(setAt(st.f, x, String(st.t)), y, String(st.t)); return { f, o: '', sn, lm: [x, y], same: true, w: f.includes('.') ? null : winBy(mmScore(f)) }; }
+        return { o: open.join(','), sn, lm: [i] };
+      },
+      cpuDelay: () => 750 + Math.random() * 400,
+      cpu(st, seat, lv) {
+        const mem = { e: .15, m: .55, h: 1 }[lv] ?? .55, open = mmOpen(st), cur = open.length === 1 ? open[0] : -1;
+        const idx = f => [...Array(16).keys()].filter(i => st.f[i] === '.' && i !== cur && f(i));
+        const known = idx(i => st.sn[i] === '1' && Math.random() < mem), unseen = idx(i => st.sn[i] === '0'), any = idx(() => true);
+        if (cur >= 0) { const j = known.find(k => st.c[k] === st.c[cur]); return j != null ? j : pickR(unseen.length ? unseen : any); }
+        for (const a of known) if (known.some(k => k !== a && st.c[k] === st.c[a])) return a;
+        return pickR(unseen.length ? unseen : any);
+      },
+      view(st, seat, myTurn) {
+        const open = mmOpen(st), fresh = open.length === 2 ? [] : open;
+        return `${score(st, mmScore(st.f), 'Pairs: ')}<div class="mmg">${st.c.map((e, i) => { const up = st.f[i] !== '.' || open.includes(i); return `<button type="button" class="mmc${up ? ' up' : ''}${st.f[i] === '0' ? ' p0' : st.f[i] === '1' ? ' p1' : ''}" ${go(myTurn && st.f[i] === '.' && !fresh.includes(i), i)}>${up ? e : '?'}</button>`; }).join('')}</div>`;
+      }
+    };
+
+    /* Rock Paper Scissors, best of 3 (both pick at the same time) */
+    const RPS_E = { r: '✊', p: '✋', s: '✌️' }, RPS_N = { r: 'Rock', p: 'Paper', s: 'Scissors' }, BEATS = { r: 's', p: 'r', s: 'p' };
+    const rps = {
+      name: 'Rock Paper Scissors', marks: ['Player 1', 'Player 2'], simul: true,
+      init: () => ({ ch: ['', ''], sc: [0, 0], ls: '', hi: ['', ''] }),
+      wants: (st, seat) => !st.ch[seat],
+      cpuDelay: () => 700 + Math.random() * 900,
+      move(st, m, seat) {
+        if (!BEATS[m] || st.ch[seat]) return null;
+        const ch = st.ch.slice(); ch[seat] = m;
+        if (!ch[0] || !ch[1]) return { ch };
+        const r = ch[0] === ch[1] ? 'd' : BEATS[ch[0]] === ch[1] ? 0 : 1, sc = st.sc.slice(); if (r !== 'd') sc[r]++;
+        const hi = [0, 1].map(k => ((st.hi?.[k] || '') + ch[k]).slice(-12));
+        return { ch: ['', ''], sc, ls: ch[0] + ch[1] + r, hi, w: sc[0] >= 2 ? 0 : sc[1] >= 2 ? 1 : null };
+      },
+      cpu(st, seat, lv) {
+        const keys = ['r', 'p', 's'], op = st.hi?.[1 - seat] || '';
+        if (lv === 'h' && op.length >= 2 && Math.random() < .6) { const cnt = k => [...op].filter(x => x === k).length, fav = keys.slice().sort((a, b) => cnt(b) - cnt(a))[0]; return keys.find(k => BEATS[k] === fav); }
+        return pickR(keys);
+      },
+      status: (st, seat) => seat < 0 ? 'Both players pick at the same time.' : st.ch[seat] ? 'Locked in!' : 'Pick one!',
+      view(st, seat) {
+        const ls = st.ls ? `<p class="center big">${RPS_E[st.ls[0]]} vs ${RPS_E[st.ls[1]]}</p><p class="center">${st.ls[2] === 'd' ? 'Tie! Go again.' : nmx(st, +st.ls[2]) + ' takes the round.'}</p>` : '';
+        const mine = seat >= 0 && st.w == null ? st.ch[seat] ? `<p class="center muted">You picked ${RPS_N[st.ch[seat]]}. Waiting for ${nmx(st, 1 - seat)}…</p>` : `<div class="pu rpsb">${['r', 'p', 's'].map(k => `<button type="button" data-a="mgm" data-m="${k}">${RPS_E[k]} ${RPS_N[k]}</button>`).join('')}</div>` : '';
+        return `${score(st, st.sc, 'Best of 3: ')}${ls}${mine}`;
+      }
+    };
+
+    /* Higher or Lower: take turns guessing the next card. First to 5. */
+    const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUITS = ['♠', '♥', '♦', '♣'];
+    const cardHTML = (v, s, big) => `<span class="card${s === 1 || s === 2 ? ' red' : ''}${big ? ' big' : ''}">${RANKS[v]}${SUITS[s]}</span>`;
+    const hl = {
+      name: 'Higher or Lower', marks: ['Player 1', 'Player 2'],
+      init: () => ({ cv: 1 + rnd(13), cs: rnd(4), sc: [0, 0], ls: '' }),
+      move(st, m) {
+        if (m !== 'h' && m !== 'l') return null;
+        const v = 1 + rnd(13), s = rnd(4), ok = v === st.cv ? 'p' : (m === 'h') === (v > st.cv) ? 'y' : 'n', sc = st.sc.slice(); if (ok === 'y') sc[st.t]++;
+        return { cv: v, cs: s, sc, ls: [st.t, m, st.cv, st.cs, ok].join(','), w: sc[st.t] >= 5 ? st.t : null };
+      },
+      cpuDelay: () => 900 + Math.random() * 500,
+      cpu(st, seat, lv) { const best = st.cv < 7 ? 'h' : st.cv > 7 ? 'l' : pickR(['h', 'l']); return lv === 'e' || (lv === 'm' && Math.random() < .25) ? pickR(['h', 'l']) : best; },
+      view(st, seat, myTurn) {
+        let ls = '';
+        if (st.ls) { const [t, m, pv, ps, ok] = String(st.ls).split(','); ls = `<p class="center">${nmx(st, +t)} said ${m === 'h' ? 'higher' : 'lower'} than ${cardHTML(+pv, +ps)}: ${ok === 'y' ? '✅ right!' : ok === 'p' ? 'same value, no point' : '❌ wrong'}</p>`; }
+        return `${score(st, st.sc, 'First to 5: ')}<p class="center">${cardHTML(st.cv, st.cs, true)}</p>${ls}${myTurn ? '<div class="pu"><button type="button" data-a="mgm" data-m="h">⬆️ Higher</button><button type="button" data-a="mgm" data-m="l">⬇️ Lower</button></div>' : ''}`;
+      }
+    };
+
+    /* Hangman with trivia answers: take turns picking letters */
+    const HM_FALLBACK = [['Planets', 'JUPITER'], ['Animals', 'GIRAFFE'], ['Countries', 'PORTUGAL'], ['Food', 'SPAGHETTI'], ['Music', 'GUITAR'], ['Sports', 'BASKETBALL'], ['Science', 'GRAVITY'], ['Geography', 'SAHARA'], ['Movies', 'TITANIC'], ['History', 'PYRAMIDS'], ['Animals', 'PENGUIN'], ['Space', 'ASTRONAUT'], ['Food', 'AVOCADO'], ['Geography', 'EVEREST'], ['Music', 'TRUMPET'], ['Sports', 'MARATHON'], ['Nature', 'VOLCANO'], ['Countries', 'ICELAND'], ['Movies', 'JAWS'], ['Science', 'OXYGEN']];
+    let hmPool = null;
+    function hmWords() {
+      if (hmPool) return hmPool;
+      const out = [];
+      try { const B = bank(); for (const c in B) for (const d of ['e', 'm', 'h']) for (const it of (B[c]?.[d] || [])) { const a = String(it?.[1] || '').trim(); if (/^[A-Za-z][A-Za-z ]{3,13}$/.test(a) && a.split(' ').length <= 2 && !/^(true|false|none|both|neither|yes|no)\b/i.test(a)) out.push([c, a.toUpperCase()]); } } catch { }
+      hmPool = out.length >= 20 ? out : HM_FALLBACK; return hmPool;
+    }
+    const FREQ = 'ETAOINSRHLDCUMFPGWYBVKXJQZ';
+    const hm = {
+      name: 'Hangman', marks: ['Player 1', 'Player 2'],
+      init: () => { const [cat, wd] = pickR(hmWords()); return { wd, cat, gl: '', x: 0, sc: [0, 0] }; },
+      move(st, m) {
+        const L = String(m || '').toUpperCase(); if (!/^[A-Z]$/.test(L) || st.gl.includes(L)) return null;
+        const gl = st.gl + L, hits = [...st.wd].filter(ch => ch === L).length, sc = st.sc.slice();
+        if (hits) { sc[st.t] += hits; const done = [...st.wd].every(ch => ch === ' ' || gl.includes(ch)); if (done) sc[st.t] += 3; return { gl, sc, same: !done, w: done ? winBy(sc) : null }; }
+        const x = st.x + 1; return { gl, x, w: x >= 6 ? winBy(sc) : null };
+      },
+      cpuDelay: () => 900 + Math.random() * 600,
+      cpu(st, seat, lv) {
+        const left = [...FREQ].filter(c => !st.gl.includes(c));
+        if (lv === 'e' || (lv === 'm' && Math.random() < .3)) return pickR(left);
+        if (lv === 'h') {
+          const W = st.wd, fits = w => w.length === W.length && [...w].every((ch, i) => W[i] === ' ' ? ch === ' ' : ch !== ' ' && (st.gl.includes(W[i]) ? ch === W[i] : !st.gl.includes(ch)));
+          const cands = hmWords().map(x => x[1]).filter(fits);
+          if (cands.length) { const cnt = {}; for (const w of cands) for (const ch of new Set(w)) if (ch !== ' ' && !st.gl.includes(ch)) cnt[ch] = (cnt[ch] || 0) + 1; const best = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; if (best) return best; }
+        }
+        return left[0];
+      },
+      view(st, seat, myTurn) {
+        const shown = [...st.wd].map(ch => ch === ' ' ? '<i class="sp"></i>' : `<b>${st.gl.includes(ch) || st.w != null ? ch : ' '}</b>`).join('');
+        const keys = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => { const used = st.gl.includes(L); return `<button type="button" class="key${used ? st.wd.includes(L) ? ' good' : ' bad' : ''}" ${go(myTurn && !used, L)}>${L}</button>`; }).join('');
+        return `${score(st, st.sc)}<p class="center muted">Category: ${esc(st.cat)} · Misses: ${st.x} of 6 ${'\u{1F480}'.repeat(st.x)}</p><div class="hmw">${shown}</div><div class="keys">${keys}</div><p class="center muted">A right letter scores 1 point each time it appears, and you go again. Finishing the word scores 3 more.</p>`;
+      }
+    };
+
+    /* Word Scramble race: first to unscramble 3 words wins */
+    const WS_WORDS = ['PLANET', 'GUITAR', 'CASTLE', 'PIRATE', 'JUNGLE', 'ROCKET', 'WINTER', 'SUMMER', 'PUZZLE', 'DRAGON', 'BUTTER', 'CANDLE', 'FOREST', 'GARDEN', 'HAMMER', 'ISLAND', 'JACKET', 'KITTEN', 'LADDER', 'MARKET', 'NAPKIN', 'ORANGE', 'PEPPER', 'RABBIT', 'SILVER', 'TICKET', 'TURTLE', 'VIOLIN', 'WALRUS', 'YELLOW', 'ANCHOR', 'BANANA', 'BREEZE', 'CACTUS', 'COOKIE', 'DONKEY', 'FLOWER', 'GOBLIN', 'HELMET', 'JIGSAW', 'KETTLE', 'LEMON', 'MAGNET', 'NOODLE', 'OYSTER', 'PENCIL', 'RIDDLE', 'SADDLE', 'TOMATO', 'UMPIRE', 'VELVET', 'WIZARD', 'ZIPPER', 'TROPHY', 'BASKET', 'CHERRY', 'DINNER', 'FAMILY', 'PARROT', 'POCKET', 'SPIDER', 'STREAM', 'TRAVEL', 'UNICORN', 'VOLCANO', 'PICNIC', 'MUFFIN', 'PILLOW', 'SHADOW', 'SPRING', 'SUNDAE', 'TEACUP', 'THRONE', 'WALLET', 'MONKEY', 'BUCKET', 'PRINCE', 'CIRCUS', 'TIGER', 'PIZZA'];
+    const wsMix = w => { for (let k = 0; k < 20; k++) { const s = shuf([...w]).join(''); if (s !== w) return s; } return w; };
+    const wsNew = old => { const wd = pickR(WS_WORDS.filter(x => x !== old)); return { wd, sh: wsMix(wd) }; };
+    const ws = {
+      name: 'Word Scramble', marks: ['Player 1', 'Player 2'], simul: true,
+      init: () => ({ ...wsNew(''), sc: [0, 0], ls: '' }),
+      wants: () => true,
+      cpuDelay: lv => (lv === 'h' ? 4000 : lv === 'm' ? 8000 : 13000) + Math.random() * 5000,
+      move(st, m, seat) {
+        if (m === '?skip') return { ...wsNew(st.wd), ls: 's,' + st.wd };
+        if (String(m || '').toUpperCase().replace(/[^A-Z]/g, '') !== st.wd) return null;
+        const sc = st.sc.slice(); sc[seat]++;
+        return { ...wsNew(st.wd), sc, ls: seat + ',' + st.wd, w: sc[seat] >= 3 ? seat : null };
+      },
+      cpu: st => st.wd,
+      status: () => 'Race! Type the word.',
+      view(st, seat) {
+        let ls = ''; if (st.ls) { const [who, w] = String(st.ls).split(','); ls = `<p class="center muted">${who === 's' ? `Skipped. It was ${esc(w)}.` : `${nmx(st, +who)} got it: ${esc(w)}`}</p>`; }
+        return `${score(st, st.sc, 'First to 3: ')}<div class="wsw">${[...st.sh].map(c => `<b>${c}</b>`).join('')}</div>${ls}${seat >= 0 && st.w == null ? '<form data-f="mgws" class="two" style="gap:8px;align-items:end"><label>Unscramble it<input name="w" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" data-mgin="1"></label><button>Go</button></form><p class="center"><button type="button" class="ghost" data-a="mgm" data-m="?skip">Skip this word</button></p>' : ''}`;
+      }
+    };
+
+    /* Reaction Duel: tap first when the pad turns green; tap early and your opponent scores. First to 3. */
+    const rd = {
+      name: 'Reaction Duel', marks: ['Player 1', 'Player 2'], simul: true,
+      init: () => ({ go: 0, due: 0, cool: 0, sc: [0, 0], ls: '' }),
+      wants: st => st.go === 1,
+      cpuDelay: lv => lv === 'h' ? 270 + Math.random() * 110 : lv === 'm' ? 400 + Math.random() * 200 : 620 + Math.random() * 350,
+      tick(st, now) { // runs on the host only
+        if (st.go === 1) return false;
+        if (!st.due) { st.due = now + 2200 + Math.random() * 3000; return true; }
+        if (now >= st.due) { st.go = 1; st.due = 0; return true; }
+        return st.due - now;
+      },
+      move(st, m, seat) {
+        if (m !== 'tap' || Date.now() < (st.cool || 0)) return null;
+        const early = st.go !== 1, win = early ? 1 - seat : seat, sc = st.sc.slice(); sc[win]++;
+        return { sc, go: 0, due: Date.now() + 2500 + Math.random() * 3000, cool: Date.now() + 1200, ls: [win, early ? 'e' : 'f', seat].join(','), w: sc[win] >= 3 ? win : null };
+      },
+      cpu: () => 'tap',
+      status: st => st.go === 1 ? 'GO GO GO!' : 'Get ready…',
+      view(st, seat) {
+        let ls = ''; if (st.ls) { const [w, how, who] = String(st.ls).split(','); ls = `<p class="center">${how === 'e' ? `${nmx(st, +who)} tapped too early! Point to ${nmx(st, +w)}.` : `${nmx(st, +w)} was faster! ⚡`}</p>`; }
+        const pad = seat >= 0 && st.w == null ? `<button type="button" class="rdpad${st.go === 1 ? ' go' : ''}" data-a="mgm" data-m="tap">${st.go === 1 ? 'TAP!' : 'Wait for green…'}</button>` : `<div class="rdpad${st.go === 1 ? ' go' : ''}">${st.go === 1 ? 'GO!' : 'Waiting…'}</div>`;
+        return `${score(st, st.sc, 'First to 3: ')}${pad}${ls}<p class="center muted">When the pad turns green, tap it first. Tap too early and your opponent gets the point.</p>`;
+      }
+    };
+    return { db, man, bs, mm, rps, hl, hm, ws, rd };
+  })();
+  Object.assign(MG, MG2);
+  const MG_KEYS = ['ttt', 'c4', 'ck', 'ch', 'db', 'man', 'bs', 'mm', 'rps', 'hl', 'hm', 'ws', 'rd'];
+  const SPK_KEYS = ['ttt', 'c4', 'ck', 'ch']; // the Speakeasy runs the classic board games
   /* ---------- lobby mini games: computer player (runs in the browser; Easy = mostly random, Medium = short look-ahead, Hard = deeper search) ---------- */
   const MGAI = (() => {
     const pick = a => a[Math.random() * a.length | 0];
     const next = (g, st, m) => { const r = MG[g].move(st, m); if (!r) return null; const n = { ...st, ...r }; delete n.same; n.t = r.same ? st.t : 1 - st.t; if (r.w === undefined) n.w = null; return n; };
-    const moves = (g, st) => g === 'ttt' ? [...st.b].map((x, i) => x === '.' ? i : -1).filter(i => i >= 0)
+    const moves = (g, st) => MG[g].moves ? MG[g].moves(st) : g === 'ttt' ? [...st.b].map((x, i) => x === '.' ? i : -1).filter(i => i >= 0)
       : g === 'c4' ? [3, 2, 4, 1, 5, 0, 6].filter(c => st.b[c] === '.')
       : MG[g].legal(st, st.t).map(m => [m[0], m[1]]);
     const PV = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
     function evalFor(g, st, me) { // score from player me's point of view
       if (st.w != null) return st.w === 'd' ? 0 : st.w === me ? 100000 : -100000;
+      if (MG[g].eval) return MG[g].eval(st, me);
       let s = 0;
       if (g === 'ch') for (let i = 0; i < 64; i++) { const x = st.b[i]; if (x === '.') continue; const p = x.toLowerCase(), r = i >> 3, c = i & 7, own = MG.ch.own(x, me); let v = PV[p]; if (p === 'p' || p === 'n') v += 12 - 3 * (Math.abs(3.5 - r) + Math.abs(3.5 - c)); if (p === 'p') v += (MG.ch.white(x) ? 6 - r : r - 1) * 4; s += own ? v : -v; }
       else if (g === 'ck') for (let i = 0; i < 64; i++) { const x = st.b[i]; if (x === '.') continue; const own = MG.ck.own(x, me), king = x === x.toUpperCase(), r = i >> 3; let v = king ? 170 : 100 + (x.toLowerCase() === 'r' ? 7 - r : r) * 3; s += own ? v : -v; }
@@ -299,7 +602,7 @@
       }
       return best;
     }
-    const DEPTH = { ttt: [0, 2, 9], c4: [0, 2, 6], ck: [0, 2, 6], ch: [0, 1, 3] };
+    const DEPTH = { ttt: [0, 2, 9], c4: [0, 2, 6], ck: [0, 2, 6], ch: [0, 1, 3], man: [0, 2, 7] };
     function move(g, st, lv) {
       const ms = moves(g, st); if (!ms.length) return null;
       const L = lv === 'h' ? 2 : lv === 'm' ? 1 : 0, me = st.t;
@@ -677,7 +980,7 @@
         rs: H.tn.rounds.map(ms => ms.map(m => [m.nm[0], m.nm[1], m.w === 0 || m.w === 1 ? m.w : -1, m.bye ? 1 : 0])),
         m: cur.map(m => m.bye ? { bye: 1, p: m.p, nm: m.nm } : { p: m.p, nm: m.nm, b: m.b, t: m.t, w: m.w, lm: m.lm, wl: m.wl, chk: m.chk, j: m.j, cr: m.cr, n: m.n, dr: m.dr || 0, ff: m.ff || 0 }) };
     }
-    if (H.ph === 'lobby' && H.mg) { const mg = {}; for (const g of MG_KEYS) if (H.mg[g] && (H.mg[g].p[0] || H.mg[g].p[1])) mg[g] = H.mg[g]; if (Object.keys(mg).length) st.mg = mg; }
+    if (H.ph === 'lobby' && H.mg) { const mg = {}; for (const g of MG_KEYS) if (H.mg[g] && (H.mg[g].p[0] || H.mg[g].p[1])) mg[g] = H.mg[g]; if (H.mg.bj?.p?.length) mg.bj = bjPublic(H.mg.bj); if (Object.keys(mg).length) st.mg = mg; }
     if (H.ph === 'lobby') { st.lb = H.lb; const tp = Object.entries(H.taps || {}).filter(([id, c]) => c > 0 && H.pl[id]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (tp.length) st.tp = tp.map(([id, c]) => [String(H.pl[id].n).slice(0, 16), c]); }
     if (H.ph === 'q' && H.lc) st.lc = H.lc;
     if (H.ph === 'final') { st.aw = awards(); const w = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0))[0]; if (w && w[1].cp && w[1].sc > 0 && !H.cfg.teams) st.cp = [String(w[1].n).slice(0, 16), w[1].cp]; }
@@ -708,12 +1011,13 @@
   function mgSeatOf(S, g) { return S[g] = S[g] || { p: ['', ''], nm: ['', ''], ...mgFresh(g) }; }
   const mgName = id => isCpu(id) ? cpuName(id) : id === myId ? String(me.n || (mgSolo ? 'You' : 'Host')).slice(0, 16) : String(H?.pl?.[id]?.n || 'Player').slice(0, 16);
   function mgApply(S, id, a) {
+    if (a?.g === 'bj') return bjApply(S, id, a);
     if (!a || !MG_KEYS.includes(a.g)) return false;
     const g = a.g, st = mgSeatOf(S, g), seat = st.p.indexOf(id), other = seat >= 0 ? 1 - seat : -1;
     if (a.a === 'sit') { // one game at a time: sitting here leaves any other game
       if (seat >= 0) return false;
       const free = st.p.indexOf(''); if (free < 0) return false;
-      for (const o of MG_KEYS) if (o !== g && S[o]?.p.includes(id)) mgLeave(S, o, id);
+      for (const o of [...MG_KEYS, 'bj']) if (o !== g && S[o]?.p.includes(id)) mgLeave(S, o, id);
       if (st.w != null || (!st.p[0] && !st.p[1])) Object.assign(st, mgFresh(g)); // a finished or empty game starts fresh; otherwise the newcomer carries on
       st.p[free] = id; st.nm[free] = mgName(id); st.rs = [0, 0];
       return true;
@@ -734,8 +1038,8 @@
       return true;
     }
     if (a.a === 'mv') {
-      if (st.w != null || !st.p[0] || !st.p[1] || st.p[st.t] !== id) return false;
-      const r = MG[g].move(st, a.m); if (!r) return false;
+      if (st.w != null || !st.p[0] || !st.p[1] || (MG[g].simul ? seat < 0 : st.p[st.t] !== id)) return false;
+      const r = MG[g].move(st, a.m, seat); if (!r) return false;
       const same = r.same; delete r.same;
       Object.assign(st, { wl: null, chk: 0 }, r); if (r.w === undefined) st.w = null; if (!same) st.t = 1 - st.t; st.n++;
       return true;
@@ -743,16 +1047,111 @@
     return false;
   }
   function mgLeave(S, g, id) { // the seat frees up and the board stays, so someone else can take over; an empty game (or one left to the computer) resets
+    if (g === 'bj') { const j = S.bj?.p.indexOf(id); if (j >= 0) bjLeave(S.bj, j); return; }
     const st = S[g], i = st.p.indexOf(id); if (i < 0) return;
     st.p[i] = ''; st.nm[i] = ''; st.rs = [0, 0];
     if (isCpu(st.p[1 - i])) { st.p[1 - i] = ''; st.nm[1 - i] = ''; }
     if ((!st.p[0] && !st.p[1]) || st.w != null) Object.assign(st, mgFresh(g)); else st.lft = st.n + 1;
   }
   function mgFree(id) { let ch = false; for (const g in (H?.mg || {})) if (H.mg[g].p.includes(id)) { mgLeave(H.mg, g, id); ch = true; } return ch; }
+  /* ---- Blackjack table (play chips only, no real money). Everyone starts with 100 chips. One player is the house (the computer when you're alone);
+   *      a 2-deck shoe is dealt, and when it runs out the next player becomes the house. The house stands on 17 and blackjack pays 3 to 2. ---- */
+  const BJ_MAX = 7, BJ_START = 100, BJ_BETS = [5, 10, 25], BJ_ARR = ['p', 'nm', 'c', 'bt', 'hd', 'sv', 'rs'];
+  const bjFresh = () => ({ p: [], nm: [], c: [], bt: [], hd: [], sv: [], rs: [], hs: 0, ph: 'bet', t: -1, left: 0, n: 0, msg: '', sh: 0 });
+  const bjVal = h => { let v = 0, a = 0; for (let i = 0; i < (h || '').length; i += 2) { const r = h[i]; v += r === 'A' ? 11 : 'TJQK'.includes(r) ? 10 : +r; if (r === 'A') a++; } while (v > 21 && a) { v -= 10; a--; } return v; };
+  const bjShoe = () => shuffle([...'A23456789TJQK'].flatMap(r => [...'shdc'].flatMap(s => [r + s, r + s]))).join('');
+  const bjDraw = st => { if (!st._shoe || st._shoe.length < 2) st._shoe = bjShoe(); const c = st._shoe.slice(0, 2); st._shoe = st._shoe.slice(2); st.left = st._shoe.length / 2; return c; };
+  const bjPublic = st => { const o = { ...st }; delete o._shoe; return o; };
+  function bjRemove(st, i) { for (const k of BJ_ARR) st[k].splice(i, 1); if (st.hs > i) st.hs--; if (st.t > i) st.t--; }
+  function bjFixHouse(st) { // alone: the computer is the house; 2 or more people: a person is, and the computer leaves the table
+    const hum = st.p.filter(x => !isCpu(x)).length, ci = st.p.findIndex(isCpu);
+    if (hum === 1 && ci < 0) { st.p.push('cpu:h'); st.nm.push('Computer'); st.c.push(0); st.bt.push(0); st.hd.push(''); st.sv.push(''); st.rs.push(''); st.hs = st.p.length - 1; }
+    else if (hum !== 1 && ci >= 0) { const wasHouse = st.hs === ci; bjRemove(st, ci); if (wasHouse) st.hs = 0; }
+    if (st.hs >= st.p.length) st.hs = 0;
+    if (st.bt[st.hs]) { st.c[st.hs] += st.bt[st.hs]; st.bt[st.hs] = 0; } // the house never bets
+  }
+  const bjClear = st => { st.hd = st.p.map(() => ''); st.sv = st.p.map(() => ''); st.rs = st.p.map(() => ''); st.t = -1; };
+  function bjLeave(st, i) {
+    const wasHouse = i === st.hs, live = st.ph === 'play', cur = st.t === i;
+    if (live && wasHouse) { st.p.forEach((_, j) => { st.c[j] += st.bt[j]; st.bt[j] = 0; }); bjClear(st); st.ph = 'bet'; st.msg = 'The house left, so that hand was called off and everyone got their bet back.'; }
+    else if (st.bt[i]) { if (live) st.c[st.hs] += st.bt[i]; } // walking away mid-hand loses the bet to the house
+    bjRemove(st, i);
+    if (!st.p.some(x => !isCpu(x))) { Object.assign(st, bjFresh()); return; }
+    if (wasHouse) st.hs = i % st.p.length;
+    if (st.ph !== 'play') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjFixHouse(st); }
+    else if (cur) bjAdvance(st);
+  }
+  function bjAdvance(st) {
+    const j = st.sv.findIndex((v, k) => v === 'pl' && k !== st.hs);
+    if (j >= 0) { st.t = j; return; }
+    st.t = -1;
+    if (st.sv.some((v, k) => k !== st.hs && v === 'st')) while (bjVal(st.hd[st.hs]) < 17) st.hd[st.hs] += bjDraw(st); // the house only draws if someone is still standing
+    bjSettle(st);
+  }
+  function bjSettle(st) {
+    const hh = st.hd[st.hs], hv = bjVal(hh), hbj = hv === 21 && hh.length === 4;
+    let net = 0;
+    for (let j = 0; j < st.p.length; j++) {
+      if (j === st.hs || !st.bt[j]) { st.rs[j] = ''; continue; }
+      const b = st.bt[j], pv = bjVal(st.hd[j]), pbj = st.sv[j] === 'bj';
+      const pay = st.sv[j] === 'bu' ? 0 : pbj && !hbj ? b + Math.floor(b * 1.5) : hbj && !pbj ? 0 : pbj && hbj ? b : hv > 21 || pv > hv ? 2 * b : pv === hv ? b : 0;
+      st.c[j] += pay; net += b - pay; st.rs[j] = pay > b ? '+' + (pay - b) : pay === b ? 'push' : '-' + b; st.bt[j] = 0;
+    }
+    if (!isCpu(st.p[st.hs])) st.c[st.hs] += net;
+    st.rs[st.hs] = (net > 0 ? '+' : '') + net;
+    st.ph = 'done'; st.t = -1; st.n++;
+  }
+  function bjDeal(st) {
+    let rot = '';
+    if (!st._shoe || st._shoe.length / 2 < st.p.length * 6) {
+      if (st._shoe && st.p.filter(x => !isCpu(x)).length >= 2) { // the shoe ran out: the deck passes on and the next player becomes the house
+        let j = st.hs; do { j = (j + 1) % st.p.length; } while (isCpu(st.p[j]));
+        if (st.bt[j]) { st.c[j] += st.bt[j]; st.bt[j] = 0; }
+        st.hs = j; rot = `The shoe ran out! ${st.nm[j]} is the house now. `;
+      }
+      st._shoe = bjShoe(); st.left = 104; st.sh = (st.sh || 0) + 1;
+      if (rot) { st.msg = rot + 'New shoe, place your bets.'; st.n++; return; }
+      if (st.sh > 1) rot = 'New shoe! ';
+    }
+    bjClear(st);
+    const order = st.p.map((_, j) => j).filter(j => j !== st.hs && st.bt[j] > 0);
+    for (let r = 0; r < 2; r++) { for (const j of order) st.hd[j] += bjDraw(st); st.hd[st.hs] += bjDraw(st); }
+    for (const j of order) st.sv[j] = bjVal(st.hd[j]) === 21 ? 'bj' : 'pl';
+    st.msg = rot; st.ph = 'play'; st.n++;
+    if (bjVal(st.hd[st.hs]) === 21) { st.msg = rot + 'The house has blackjack!'; bjSettle(st); return; }
+    bjAdvance(st);
+  }
+  function bjApply(S, id, a) {
+    S.bj = S.bj || bjFresh(); const st = S.bj, i = st.p.indexOf(id);
+    if (a.a === 'sit') {
+      if (i >= 0 || st.p.filter(x => !isCpu(x)).length >= BJ_MAX) return false;
+      for (const o of MG_KEYS) if (S[o]?.p.includes(id)) mgLeave(S, o, id);
+      st.p.push(id); st.nm.push(mgName(id)); st.c.push(BJ_START); st.bt.push(0); st.hd.push(''); st.sv.push(''); st.rs.push('');
+      if (st.ph !== 'play') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjFixHouse(st); }
+      st.n++; return true;
+    }
+    if (i < 0 || isCpu(id)) return false;
+    if (a.a === 'up') { bjLeave(st, i); st.n++; return true; }
+    if (a.a !== 'bj') return false;
+    const x = a.x;
+    let ok = false;
+    if (x === 'rebuy') { if (st.c[i] <= 0 && !st.bt[i] && i !== st.hs) { st.c[i] = BJ_START; ok = true; } }
+    else if (x === 'bet') { const v = Math.round(+a.v); if (st.ph === 'bet' && i !== st.hs && BJ_BETS.includes(v) && v <= st.c[i] && st.bt[i] + v <= 100) { st.c[i] -= v; st.bt[i] += v; ok = true; } }
+    else if (x === 'clear') { if (st.ph === 'bet' && st.bt[i]) { st.c[i] += st.bt[i]; st.bt[i] = 0; ok = true; } }
+    else if (x === 'deal') { if (st.ph === 'bet' && st.bt.some((b, j) => b > 0 && j !== st.hs)) { bjDeal(st); ok = true; } }
+    else if (x === 'next') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; st.msg = ''; bjFixHouse(st); ok = true; } }
+    else if (st.ph === 'play' && st.t === i) {
+      if (x === 'hit') { st.hd[i] += bjDraw(st); const v = bjVal(st.hd[i]); if (v >= 21) { st.sv[i] = v > 21 ? 'bu' : 'st'; bjAdvance(st); } ok = true; }
+      else if (x === 'stand') { st.sv[i] = 'st'; bjAdvance(st); ok = true; }
+      else if (x === 'double' && st.hd[i].length === 4 && st.c[i] >= st.bt[i]) { st.c[i] -= st.bt[i]; st.bt[i] *= 2; st.hd[i] += bjDraw(st); st.sv[i] = bjVal(st.hd[i]) > 21 ? 'bu' : 'st'; bjAdvance(st); ok = true; }
+    }
+    if (ok) st.n++;
+    return ok;
+  }
   function hostMg(id, a) { if (!H || H.ph !== 'lobby') return false; H.mg = H.mg || {}; return mgApply(H.mg, id, a); }
   /* ---- the Speakeasy: a knockout tournament of one mini game (host runs the bracket; every match plays at the same time) ---- */
   function hostSpkOpen(g) {
-    if (!H || mode !== 'host' || H.ph !== 'lobby' || !MG[g]) return;
+    if (!H || mode !== 'host' || H.ph !== 'lobby' || !SPK_KEYS.includes(g)) return;
     const ids = shuffle(Object.keys(H.pl).filter(id => H.pl[id].on));
     if (ids.length < 2) { showErr('You need at least 2 players in the room for a tournament.'); return; }
     H.mg = {}; H.tn = { g, rounds: [], ch: '' };
@@ -794,18 +1193,24 @@
     M.w = 1 - M.p.indexOf(id); M.ff = 1; spkDecided(ms, M); return true;
   }
   const cpuTimers = new WeakMap();
-  function mgCpuTick(S, after) { // let any computer whose turn it is move, after a short "thinking" pause
+  function mgCpuTick(S, after) { // computer players move after a short "thinking" pause; timed games (Reaction Duel) tick here too
     if (!S) return;
     const T = cpuTimers.get(S) || {}; cpuTimers.set(S, T);
     for (const g of MG_KEYS) {
-      const st = S[g]; if (!st || st.w != null || !st.p[0] || !st.p[1] || !isCpu(st.p[st.t]) || T[g]) continue;
-      const key = st.n;
-      T[g] = setTimeout(() => {
-        T[g] = null;
-        const cur = S[g]; if (!cur || cur.n !== key || cur.w != null || !isCpu(cur.p[cur.t])) return;
-        const cid = cur.p[cur.t], m = MGAI.move(g, cur, cid.slice(4));
-        if (m != null && mgApply(S, cid, { g, a: 'mv', m })) after();
-      }, 450 + Math.random() * 350);
+      const st = S[g], G = MG[g]; if (!st || st.w != null || !st.p[0] || !st.p[1]) continue;
+      if (G.tick && !T['t' + g]) { const r = G.tick(st, Date.now()); if (r === true) { T['t' + g] = setTimeout(() => { T['t' + g] = null; after(); }, 0); } else if (typeof r === 'number') T['t' + g] = setTimeout(() => { T['t' + g] = null; mgCpuTick(S, after); }, Math.max(30, r)); }
+      for (const seat of [0, 1]) {
+        const cid = st.p[seat], tk = g + seat; if (!isCpu(cid) || T[tk]) continue;
+        if (!(G.simul ? G.wants(st, seat) : st.t === seat)) continue;
+        const key = st.n + ':' + (st.go || 0), lv = cid.slice(4);
+        T[tk] = setTimeout(() => {
+          T[tk] = null;
+          const cur = S[g]; if (!cur || cur.w != null || cur.p[seat] !== cid) return;
+          if (cur.n + ':' + (cur.go || 0) !== key) { mgCpuTick(S, after); return; }
+          const m = G.cpu ? G.cpu(cur, seat, lv) : MGAI.move(g, cur, lv);
+          if (m != null && mgApply(S, cid, { g, a: 'mv', m })) after(); else mgCpuTick(S, after);
+        }, G.cpuDelay ? G.cpuDelay(lv) : 450 + Math.random() * 350);
+      }
     }
   }
   function hostKick(id) {
@@ -1432,6 +1837,19 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .mc{aspect-ratio:1;min-height:0;padding:0;border-radius:0;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:inherit;font:inherit;box-shadow:none}.ttmp .mgb.ttt .mc{border-radius:10px;font-size:40px;font-weight:900}.ttmp .mx{color:#ff6b6b}.ttmp .mo{color:#4dabf7}
 .ttmp .mgb.c4 .mc{border-radius:50%;background:#0b2a80}.ttmp .disc{display:block;width:84%;height:84%;border-radius:50%;font-style:normal;display:flex;align-items:center;justify-content:center;color:#ffd43b;font-size:14px}.ttmp .disc.red{background:#e03131;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}.ttmp .disc.yel{background:#fcc419;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.ttmp .disc.blk{background:#212529;border:2px solid #868e96;box-sizing:border-box}
 .ttmp .mgb.ck .mc,.ttmp .mgb.ch .mc{background:#f0d9b5}.ttmp .mgb.ck .mc.dk,.ttmp .mgb.ch .mc.dk{background:#b58863}.ttmp .mgb.ch .mc b{font-size:clamp(22px,8vw,36px);line-height:1}.ttmp .pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000}.ttmp .pb{color:#111;text-shadow:0 0 1px #fff}
+.ttmp .mgsc{margin:4px 0 8px}.ttmp .mgsc .t0{color:#ff8787}.ttmp .mgsc .t1{color:#74c0fc}
+.ttmp .dbg{display:grid;grid-template-columns:repeat(4,14px 1fr) 14px;grid-template-rows:repeat(4,14px 1fr) 14px;width:min(100%,320px);aspect-ratio:1;margin:0 auto 10px;background:#1b1740;padding:8px;border-radius:14px}.ttmp .dbg .dot{display:block;background:#fff;border-radius:50%;margin:2px}.ttmp .dbg .box{display:block;margin:2px;border-radius:4px}.ttmp .dbg .box.p0{background:rgba(224,49,49,.6)}.ttmp .dbg .box.p1{background:rgba(51,154,240,.6)}
+.ttmp .dbg .ed{min-height:0;padding:0;margin:3px;border-radius:6px;background:rgba(255,255,255,.12);opacity:1;box-shadow:none}.ttmp .dbg .ed[data-a]{background:rgba(255,255,255,.22)}.ttmp .dbg .ed.on{background:#ffd43b}.ttmp .dbg .ed.last{background:#fff}
+.ttmp .manb{display:flex;gap:6px;width:min(100%,400px);margin:0 auto 8px;background:#8b5a2b;padding:8px;border-radius:18px}.ttmp .manb .store{flex:0 0 40px;border-radius:20px;background:#5c3a1a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}.ttmp .manb .pits{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ttmp .pit{min-height:0;aspect-ratio:1;padding:0;border-radius:50%;background:#5c3a1a;color:#fff;font-size:17px;font-weight:800;opacity:1;box-shadow:none}.ttmp .pit[data-a]{box-shadow:0 0 0 3px #ffd43b}.ttmp .pit.last{background:#a0692f}
+.ttmp .bsg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:min(100%,270px);margin:0 auto 8px;background:#0b4f8a;padding:5px;border-radius:10px}.ttmp .bc{min-height:0;aspect-ratio:1;padding:0;border-radius:5px;background:#1971c2;color:#fff;font-size:15px;opacity:1;box-shadow:none}.ttmp .bc.ship{background:#868e96}.ttmp .bc.hit{background:#f08c00}.ttmp .bc.sunk{background:#c92a2a}.ttmp .bc.miss{background:#1864ab;color:#a5d8ff}.ttmp .bc.last{outline:3px solid #ffd43b}
+.ttmp .mmg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,320px);margin:0 auto 10px}.ttmp .mmc{min-height:0;aspect-ratio:1;padding:0;border-radius:12px;background:#5f3dc4;color:#fff;font-size:30px;opacity:1;box-shadow:none}.ttmp .mmc.up{background:#f8f9fa;color:#111}.ttmp .mmc.p0{box-shadow:inset 0 0 0 4px #ff8787}.ttmp .mmc.p1{box-shadow:inset 0 0 0 4px #74c0fc}
+.ttmp .rpsb button{font-size:18px}.ttmp .card{display:inline-block;min-width:34px;padding:4px 6px;margin:2px;border-radius:7px;background:#fff;color:#111;font-weight:800;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}.ttmp .card.red{color:#d6336c}.ttmp .card.big{font-size:44px;min-width:96px;padding:16px 10px}.ttmp .card.back{background:#364fc7;color:#fff}
+.ttmp .hmw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0;font-size:26px;font-weight:900}.ttmp .hmw b{min-width:22px;min-height:36px;text-align:center;border-bottom:3px solid currentColor}.ttmp .hmw .sp{width:14px}
+.ttmp .keys{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,380px);margin:0 auto 8px;background:#1b1740;padding:6px;border-radius:12px}.ttmp .key{min-height:40px;padding:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;box-shadow:none}.ttmp .key[data-a]{background:rgba(255,255,255,.28)}.ttmp .key.good{background:#2f9e44;opacity:1}.ttmp .key.bad{background:#862e2e}
+.ttmp .wsw{display:flex;justify-content:center;gap:5px;margin:8px 0;flex-wrap:wrap}.ttmp .wsw b{width:38px;height:46px;display:flex;align-items:center;justify-content:center;background:#ffd43b;color:#1b1440;border-radius:8px;font-size:24px}
+.ttmp .rdpad{display:flex;width:100%;min-height:170px;align-items:center;justify-content:center;border-radius:20px;background:#c92a2a;color:#fff;font-size:28px;font-weight:900;margin:6px 0}.ttmp .rdpad.go{background:#2f9e44}
+.ttmp .bjt{background:#0b6e3c;border-radius:16px;padding:8px;margin-bottom:8px}.ttmp .bjr{padding:8px;border-radius:10px;margin:4px 0;background:rgba(0,0,0,.18)}.ttmp .bjr.cur{outline:3px solid #ffd43b}.ttmp .bjr.me{background:rgba(255,255,255,.14)}.ttmp .bjr.house{background:rgba(0,0,0,.35)}.ttmp .bjtag{margin-left:6px}.ttmp .bjtag.good{color:#8ce99a}.ttmp .bjtag.bad{color:#ffa8a8}
 .ttmp .mgwarn{color:#ffa94d;font-weight:700}.ttmp .mc.last{box-shadow:inset 0 0 0 3px rgba(255,212,59,.75)}.ttmp .mc.sel{box-shadow:inset 0 0 0 4px #37b24d}.ttmp .mc.tgt{background-image:radial-gradient(circle,rgba(55,178,77,.85) 22%,transparent 24%)}.ttmp .mc.win{box-shadow:inset 0 0 0 4px #ffd43b}
 html body .ttmp.spk{background:radial-gradient(ellipse at 50% 0,#3a2614 0,#1a100a 55%,#0d0805 100%)!important;color:#f3e6c8}.ttmp.spk .card,.ttmp.spk .spkm{background:rgba(20,12,6,.72);border:1px solid rgba(212,168,75,.45);border-radius:14px}.ttmp.spk .spkm{padding:12px;margin:10px 0}
 .ttmp .spkh{text-align:center;margin:6px 0 10px;border-top:2px solid #d4a84b;border-bottom:2px solid #d4a84b;padding:8px 0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(212,168,75,.08) 18px 20px)}.ttmp .spkh small{letter-spacing:.3em;text-transform:uppercase;color:#d4a84b}.ttmp .spkh h2{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(30px,9vw,46px);margin:0;color:#f5d48a;text-shadow:0 0 18px rgba(245,212,138,.35)}.ttmp .spkh p{margin:0;color:#d4a84b}
@@ -1580,6 +1998,12 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
         else me.prMsg = 'That code didn’t work. Check your Ko-fi thank-you message.';
         partyRefresh();
       });
+      return;
+    }
+    if (f.dataset.f === 'mgws') {
+      const v = String(d.w || '').toUpperCase().replace(/[^A-Z]/g, ''), st = mgView()?.mg?.ws; if (!st || !v) return;
+      const inp = f.querySelector('input'); if (inp) inp.value = '';
+      if (v === st.wd) { me.mgWarn = null; mgSend({ g: 'ws', a: 'mv', m: v }); sfx('pick'); } else { me.mgWarn = 'Not quite, keep trying!'; mgRender(mgView()); }
       return;
     }
     if (f.dataset.f === 'crewadd') { const n = String(d.crew || '').trim().slice(0, 30); if (slug(n)) { rememberCrew(n); boardsShow('crew:' + n); f.reset(); } return; }
@@ -1747,7 +2171,7 @@ ${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" ma
 ${chk('teams', 'Team mode: two teams, points shared')}${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
 ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
 <button data-a="start" style="min-height:60px;font-size:20px">Start game</button>
-<div class="card spkopen"><h3>\u{1F3B7} The Speakeasy</h3><p class="muted">Fancy a break from trivia? Turn the room into a knockout tournament. Everyone gets paired up, all the matches play at the same time and winners move on until there\u2019s a champion.</p><div class="two" style="gap:10px;align-items:end"><label>Game<select data-spkg>${MG_KEYS.map(k => `<option value="${k}"${k === 'c4' ? ' selected' : ''}>${MG[k].name}</option>`).join('')}</select></label><button type="button" data-a="spk">Open the Speakeasy</button></div></div>`;
+<div class="card spkopen"><h3>\u{1F3B7} The Speakeasy</h3><p class="muted">Fancy a break from trivia? Turn the room into a knockout tournament. Everyone gets paired up, all the matches play at the same time and winners move on until there\u2019s a champion.</p><div class="two" style="gap:10px;align-items:end"><label>Game<select data-spkg>${SPK_KEYS.map(k => `<option value="${k}"${k === 'c4' ? ' selected' : ''}>${MG[k].name}</option>`).join('')}</select></label><button type="button" data-a="spk">Open the Speakeasy</button></div></div>`;
       m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
 <p class="center">${mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
 <div class="card" id="tt-players">${playersHTML}</div>
@@ -1890,7 +2314,7 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
     }
   }
   /* lobby mini games, player side */
-  const MG_ICON = { ttt: '\u274C\u2B55', c4: '\u{1F534}\u{1F7E1}', ck: '\u26AB\u{1F534}', ch: '\u265E' };
+  const MG_ICON = { ttt: '\u274C\u2B55', c4: '\u{1F534}\u{1F7E1}', ck: '\u26AB\u{1F534}', ch: '\u265E', db: '\u{1F532}', man: '\u{1F95C}', bs: '\u{1F6A2}', mm: '\u{1F3B4}', rps: '\u270A\u270B', hl: '\u2195\uFE0F', hm: '\u{1F524}', ws: '\u{1F500}', rd: '\u26A1', bj: '\u2660\uFE0F\u2665\uFE0F' };
   const CH_GLYPH = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F' };
   let mgSolo = false; const LOC = {}; // solo "vs computer" games live only on this device
   const mgView = () => mgSolo ? { ph: 'lobby', mg: LOC } : view;
@@ -1916,27 +2340,28 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
       const st = G[g], p = st?.p || ['', ''], mine = p.indexOf(myId), n = p.filter(Boolean).length;
       const status = !n ? 'Tap to play' : n === 1 ? (mine >= 0 ? 'Waiting for someone\u2026' : `${nmOf(st, p[0] ? 0 : 1)} is waiting. Tap to join!`) : `${nmOf(st, 0)} vs ${nmOf(st, 1)}${st.w != null ? ' (done)' : ''}`;
       return `<button type="button" class="mgt${me.mgOpen === g ? ' on' : ''}" data-a="mgopen" data-g="${g}"><span class="mgic">${MG_ICON[g]}</span><b>${MG[g].name}</b><small>${status}</small></button>`;
-    }).join('');
+    }).join('') + (() => { const n = (G.bj?.p || []).filter(x => !isCpu(x)).length; return `<button type="button" class="mgt${me.mgOpen === 'bj' ? ' on' : ''}" data-a="mgopen" data-g="bj"><span class="mgic">${MG_ICON.bj}</span><b>Blackjack</b><small>${G.bj?.p?.includes(myId) ? 'You\u2019re at the table' : n ? n + ' at the table. Tap to sit!' : 'Tap to sit'}</small></button>`; })();
     let panel = '';
     const g = me.mgOpen;
-    if (g && MG[g]) {
+    if (g === 'bj') panel = bjHTML(G.bj);
+    else if (g && MG[g]) {
       const st = G[g] || { p: ['', ''], nm: ['', ''], ...MG[g].init(), t: 0, n: 0 }, seat = st.p.indexOf(myId), full = st.p[0] && st.p[1];
       if (me.mgN !== g + st.n) { me.mgN = g + st.n; me.mgSel = null; }
-      const myTurn = full && st.w == null && seat === st.t;
+      const myTurn = full && st.w == null && (MG[g].simul ? seat >= 0 : seat === st.t);
       let sel = me.mgSel, targets = [];
       if (myTurn && g === 'ck' && st.j >= 0) sel = st.j;
       if (myTurn && sel != null && (g === 'ck' || g === 'ch')) targets = MG[g].legal(st, st.t).filter(m => m[0] === sel).map(m => m[1]);
       const marks = MG[g].marks, who = i => st.p[i] ? `${nmOf(st, i)}${st.p[i] === myId ? ' (you)' : ''}` : '<span class="muted">empty seat</span>';
-      const elsewhere = MG_KEYS.find(o => o !== g && G[o]?.p?.includes(myId)), rs = st.rs || [0, 0], other = seat >= 0 ? 1 - seat : -1;
+      const elsewhere = [...MG_KEYS, 'bj'].find(o => o !== g && G[o]?.p?.includes(myId)), rs = st.rs || [0, 0], other = seat >= 0 ? 1 - seat : -1;
       const status = !full ? (seat >= 0 ? (st.lft && st.n > 0 && st.w == null ? 'Your opponent left. Waiting for someone to take their seat and carry on.' : 'Waiting for an opponent.') : st.n > 0 && st.w == null ? 'A player left. Take the seat to carry on their game!' : 'A seat is free.')
-        : st.w === 'd' ? 'It\u2019s a draw!' : st.w != null ? `${nmOf(st, st.w)} wins!${st.p[st.w] === myId ? ' \u{1F389}' : ''}`
-        : myTurn ? `Your turn${st.chk ? ' (you\u2019re in check!)' : ''}${g === 'ck' && st.j >= 0 ? '. Keep jumping!' : ''}` : `${nmOf(st, st.t)}\u2019s turn${st.chk ? ' (in check)' : ''}`;
+        : st.w === 'd' ? 'It\u2019s a draw!' : st.w != null ? (st.p[st.w] === myId ? 'You win! \u{1F389}' : `${nmOf(st, st.w)} wins!`)
+        : MG[g].status ? MG[g].status(st, seat) : myTurn ? `Your turn${st.chk ? ' (you\u2019re in check!)' : ''}${g === 'ck' && st.j >= 0 ? '. Keep jumping!' : ''}` : `${nmOf(st, st.t)}\u2019s turn${st.chk ? ' (in check)' : ''}`;
       const size = g === 'ttt' ? 9 : g === 'c4' ? 42 : 64, flip = (g === 'ck' || g === 'ch') && seat === 1;
       const order = Array.from({ length: size }, (_, i) => flip ? size - 1 - i : i);
       panel = `<div class="mgp"><div class="mgh"><b>${MG[g].name}</b><span class="muted">${marks[0]}: ${who(0)} \u00B7 ${marks[1]}: ${who(1)}</span></div>
 <p class="center mgs${myTurn ? ' go' : ''}">${status}</p>
 ${seat >= 0 && !full && !mgSolo ? `<div class="mgcpu"><p class="center" style="margin:4px 0"><b>\u{1F916} Play the computer now:</b></p><div class="pu">${Object.entries(CPU_LV).map(([k, v]) => `<button type="button" data-a="mgcpu" data-lv="${k}">${v}</button>`).join('')}</div><p class="center muted" style="margin:4px 0 8px">Or wait here for a friend to tap this game.</p></div>` : ''}
-<div class="mgb ${g}">${order.map(i => mgCellHTML(g, st, i, sel, targets)).join('')}</div>
+${MG[g].view ? MG[g].view({ ...st, nm: st.nm || ['', ''] }, seat, myTurn) : `<div class="mgb ${g}">${order.map(i => mgCellHTML(g, st, i, sel, targets)).join('')}</div>`}
 <div class="pu">${seat < 0 && st.p.includes('') ? `<button type="button" data-a="mgsit">${elsewhere ? 'Switch to this game' : 'Take the seat'}</button>` : ''}${seat >= 0 && full && st.w != null ? `<button type="button" data-a="mgre">${mgSolo ? 'Play again' : rs[seat] ? 'Waiting for ' + nmOf(st, other) + '\u2026 (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants a rematch! Tap to play again' : 'Rematch'}</button>` : ''}${seat >= 0 && full && st.w == null && st.n > 0 ? `<button type="button" class="ghost" data-a="mgrs">${rs[seat] ? 'Reset asked. Waiting for ' + nmOf(st, other) + ' (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants to reset. Tap to agree' : 'Reset board'}</button>` : ''}${seat >= 0 && !mgSolo ? '<button type="button" class="ghost" data-a="mgup">Leave this game</button>' : ''}${mgSolo && seat >= 0 && st.w == null && st.n > 0 ? '<button type="button" class="ghost" data-a="mgrs">Start over</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
 ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
 ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</div>`;
@@ -1990,26 +2415,74 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     }
     render(s.raw, s.recv, true);
   }
+  /* Blackjack, player side */
+  const bjCardHTML = c => `<span class="card${c[1] === 'h' || c[1] === 'd' ? ' red' : ''}">${c[0] === 'T' ? '10' : c[0]}${{ s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]}</span>`;
+  function bjHTML(st) {
+    st = st || bjFresh();
+    const i = st.p.indexOf(myId), house = i >= 0 && i === st.hs, hide = st.ph === 'play';
+    const cards = (h, hideHole) => { const o = []; for (let k = 0; k < (h || '').length; k += 2) o.push(hideHole && k === 2 ? '<span class="card back">?</span>' : bjCardHTML(h.slice(k, k + 2))); return o.join(''); };
+    const tag = j => { const sv = st.sv[j], rs = st.rs[j]; return `${sv === 'bu' ? '<b class="bjtag bad">Bust</b>' : sv === 'bj' ? '<b class="bjtag good">Blackjack!</b>' : sv === 'st' && st.ph === 'play' ? '<b class="bjtag">Stand</b>' : ''}${rs ? `<b class="bjtag ${rs[0] === '+' ? 'good' : rs[0] === '-' ? 'bad' : ''}">${rs === 'push' ? 'Push' : rs + ' chips'}</b>` : ''}`; };
+    const hn = st.p.length ? esc(st.nm[st.hs] || '') : '';
+    const houseRow = st.p.length ? `<div class="bjr house"><div><b>\u{1F3A9} House: ${hn}${house ? ' (you)' : ''}</b> <small class="muted">${isCpu(st.p[st.hs]) ? '' : st.c[st.hs] + ' chips'}</small></div><div>${cards(st.hd[st.hs], hide)}${st.hd[st.hs] && !hide ? ` <b>${bjVal(st.hd[st.hs])}</b>` : ''} ${st.ph === 'done' ? tag(st.hs) : ''}</div></div>` : '';
+    const rows = st.p.map((id, j) => j === st.hs ? '' : `<div class="bjr${j === st.t ? ' cur' : ''}${id === myId ? ' me' : ''}"><div><b>${esc(st.nm[j])}${id === myId ? ' (you)' : ''}</b> <small class="muted">${st.c[j]} chips${st.bt[j] ? ' · bet ' + st.bt[j] : ''}</small></div>${st.hd[j] ? `<div>${cards(st.hd[j])} <b>${bjVal(st.hd[j])}</b> ${tag(j)}</div>` : st.ph === 'bet' ? '' : '<div class="muted">Sitting this hand out</div>'}</div>`).join('');
+    let ctl = '';
+    if (i < 0) ctl = st.p.filter(x => !isCpu(x)).length >= BJ_MAX ? '<p class="center muted">The table is full.</p>' : '<div class="pu"><button type="button" data-a="mgbj" data-x="sit">Sit at the table</button></div>';
+    else if (st.ph === 'bet') {
+      if (house) ctl = `<p class="center">You’re the house. Wait for bets, then tap Deal.</p>`;
+      else if (st.c[i] <= 0 && !st.bt[i]) ctl = '<p class="center">Out of chips!</p><div class="pu"><button type="button" data-a="mgbj" data-x="rebuy">Get 100 more chips</button></div>';
+      else ctl = `<p class="center">Your bet: <b>${st.bt[i] || 0}</b> (up to 100)</p><div class="pu">${BJ_BETS.map(v => `<button type="button" class="chipb" data-a="mgbj" data-x="bet" data-v="${v}"${v > st.c[i] || st.bt[i] + v > 100 ? ' disabled' : ''}>+${v}</button>`).join('')}${st.bt[i] ? '<button type="button" class="ghost" data-a="mgbj" data-x="clear">Clear</button>' : ''}</div>`;
+      ctl += st.bt.some((b, j) => b > 0 && j !== st.hs) ? '<div class="pu"><button type="button" data-a="mgbj" data-x="deal">\u{1F0CF} Deal</button></div>' : '<p class="center muted">Place a bet, then tap Deal. Anyone who hasn’t bet sits the hand out.</p>';
+    } else if (st.ph === 'play') ctl = st.t === i ? `<p class="center mgs go">Your move! You have ${bjVal(st.hd[i])}.</p><div class="pu"><button type="button" data-a="mgbj" data-x="hit">Hit</button><button type="button" data-a="mgbj" data-x="stand">Stand</button>${st.hd[i].length === 4 && st.c[i] >= st.bt[i] ? '<button type="button" class="ghost" data-a="mgbj" data-x="double">Double</button>' : ''}</div>` : `<p class="center muted">${st.t >= 0 ? esc(st.nm[st.t]) + '’s move…' : ''}</p>`;
+    else ctl = '<div class="pu"><button type="button" data-a="mgbj" data-x="next">Next hand</button></div>';
+    return `<div class="mgp"><div class="mgh"><b>Blackjack</b><span class="muted">${st.left ? `Shoe: ${st.left} cards left` : '2-deck shoe'}</span></div>
+${st.msg ? `<p class="center"><b>${esc(st.msg)}</b></p>` : ''}<div class="bjt">${houseRow}${rows || '<p class="center muted">Nobody at the table yet.</p>'}</div>${ctl}
+<div class="pu">${i >= 0 ? '<button type="button" class="ghost" data-a="mgbj" data-x="up">Leave the table</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
+${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
+<p class="center muted" style="font-size:13px">Play chips only, no real money. Everyone starts with 100. The house stands on 17 and blackjack pays 3 to 2. When the shoe runs out, the next player becomes the house.</p></div>`;
+  }
+  function bjClick(a, b, s) {
+    const st = s.mg?.bj, seated = st?.p?.includes(myId);
+    const playing = MG_KEYS.find(o => s.mg?.[o]?.p?.includes(myId)), pst = playing && s.mg[playing], live = pst && pst.p[0] && pst.p[1] && pst.w == null;
+    if (a === 'mgopen') { me.mgOpen = 'bj'; if (!seated && (mgSolo || !live)) mgSend({ g: 'bj', a: 'sit' }); sfx('pick'); }
+    else if (a === 'mgclose') me.mgOpen = null;
+    else if (a === 'mgbj') {
+      const x = b.dataset.x;
+      if (x === 'sit') { if (!live || mgWarnTwice('sitbj', `You’re in the middle of ${MG[playing].name}. Tap again to leave it and sit down.`)) mgSend({ g: 'bj', a: 'sit' }); }
+      else if (x === 'up') { if (st?.ph !== 'play' || mgWarnTwice('upbj', 'Leave in the middle of a hand? You’ll lose your bet. Tap again to leave.')) mgSend({ g: 'bj', a: 'up' }); }
+      else { mgSend({ g: 'bj', a: 'bj', x, v: +b.dataset.v || 0 }); sfx('pick'); }
+    }
+    mgRender(mgView());
+    if (a === 'mgopen') mgScroll();
+  }
+  const mgScroll = () => setTimeout(() => ui?.querySelector('#tt-mg .mgp')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+  function mgWarnTwice(key, text) { if (me.mgSure === key) { me.mgSure = null; me.mgWarn = null; return true; } me.mgSure = key; me.mgWarn = text; clearTimeout(me.mgSureT); me.mgSureT = setTimeout(() => { me.mgSure = null; me.mgWarn = null; mgRender(mgView()); }, 5000); return false; }
   function mgRender(s) {
     const el = ui && $('#tt-mg', ui); if (!el || !s || s.ph !== 'lobby' || (mgSolo && s.mg !== LOC)) return;
-    const h = mgHTML(s); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+    const h = mgHTML(s); if (el.dataset.h !== h) { const inp = el.querySelector('[data-mgin]'), val = inp?.value, foc = !!inp && document.activeElement === inp; el.innerHTML = h; el.dataset.h = h; const n2 = el.querySelector('[data-mgin]'); if (n2 && val) n2.value = val; if (n2 && foc) n2.focus(); }
   }
   function mgClick(a, b) {
     const s = mgView(); if (!s || s.ph !== 'lobby') return;
     if (a === 'mglv') { me.cpuLv = CPU_LV[b.dataset.lv] ? b.dataset.lv : 'm'; store.set('cpulv', me.cpuLv); for (const k of MG_KEYS) if (LOC[k] && (LOC[k].n === 0 || LOC[k].w != null)) delete LOC[k]; if (me.mgOpen && !LOC[me.mgOpen]) { const g0 = me.mgOpen; mgSend({ g: g0, a: 'sit' }); mgSend({ g: g0, a: 'cpu', lv: me.cpuLv }); } mgRender(s); return; }
-    const g = a === 'mgopen' ? b.dataset.g : me.mgOpen; if (!MG[g]) return;
+    const g = a === 'mgopen' ? b.dataset.g : me.mgOpen;
+    if (g === 'bj' || a === 'mgbj') return bjClick(a, b, s);
+    if (!MG[g]) return;
     const st = s.mg?.[g], p = st?.p || ['', ''];
-    const playing = MG_KEYS.find(o => s.mg?.[o]?.p?.includes(myId)), pst = playing && s.mg[playing], live = pst && pst.p[0] && pst.p[1] && pst.w == null;
+    const playing = [...MG_KEYS, 'bj'].find(o => s.mg?.[o]?.p?.includes(myId)), pst = playing && s.mg[playing], live = pst && (playing === 'bj' ? pst.ph === 'play' : pst.p[0] && pst.p[1] && pst.w == null);
     const warn = (key, text) => { if (me.mgSure === key) { me.mgSure = null; me.mgWarn = null; return true; } me.mgSure = key; me.mgWarn = text; clearTimeout(me.mgSureT); me.mgSureT = setTimeout(() => { me.mgSure = null; me.mgWarn = null; mgRender(view); }, 5000); return false; };
     if (a !== 'mgsit' && a !== 'mgup') { me.mgSure = null; me.mgWarn = null; }
     if (a === 'mgopen' && mgSolo) { me.mgOpen = g; me.mgSel = null; if (!p.includes(myId)) mgSend({ g, a: 'sit' }); if (!LOC[g]?.p.some(isCpu)) mgSend({ g, a: 'cpu', lv: me.cpuLv || store.get('cpulv') || 'm' }); sfx('pick'); }
     else if (a === 'mgopen') { me.mgOpen = g; me.mgSel = null; if (!playing && !p.includes(myId) && p.includes('')) mgSend({ g, a: 'sit' }); sfx('pick'); }
     else if (a === 'mgcpu') { mgSend({ g, a: 'cpu', lv: b.dataset.lv }); }
-    else if (a === 'mgsit') { if (!playing || !live || warn('sit' + g, `You\u2019re in the middle of ${MG[playing].name}. Tap again to leave it and switch.`)) mgSend({ g, a: 'sit' }); }
+    else if (a === 'mgsit') { if (!playing || !live || warn('sit' + g, `You\u2019re in the middle of ${playing === 'bj' ? 'a Blackjack hand' : MG[playing].name}. Tap again to leave it and switch.`)) mgSend({ g, a: 'sit' }); }
     else if (a === 'mgup') { if (!live || warn('up' + g, 'Leave this game? Someone else can take your seat and carry on. Tap again to leave.')) { mgSend({ g, a: 'up' }); } }
     else if (a === 'mgre') mgSend({ g, a: 're' });
     else if (a === 'mgrs') mgSend({ g, a: 'rs' });
     else if (a === 'mgclose') { me.mgOpen = null; }
+    else if (a === 'mgm' && st) {
+      const seat = p.indexOf(myId);
+      if (!(p[0] && p[1]) || st.w != null || seat < 0 || (!MG[g].simul && seat !== st.t)) return;
+      mgSend({ g, a: 'mv', m: b.dataset.m }); sfx('pick');
+    }
     else if (a === 'mgc' && st) {
       const i = +b.dataset.i, seat = p.indexOf(myId);
       if (!(p[0] && p[1]) || st.w != null || seat !== st.t) return;
@@ -2022,6 +2495,7 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
       }
     }
     mgRender(mgView());
+    if (a === 'mgopen') mgScroll();
   }
   function tapRace() {
     if (!view || view.ph !== 'lobby' || !mode) return;
