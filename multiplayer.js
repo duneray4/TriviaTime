@@ -17,7 +17,7 @@
  */
 (() => {
   'use strict';
-  const VER = 1, QPR = 5, MAXP = 16, REVEAL_MS = 5000, BOARD_AUTO = 0;
+  const VER = 1, QPR = 5, MAXP = window.TT_FIREBASE && location.hash !== '#mock' ? 25 : 16, REVEAL_MS = 5000, BOARD_AUTO = 0;
   const DIFF = { e: 'Easy', m: 'Medium', h: 'Hard', x: 'Mixed' };
   const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const $ = (s, r = document) => r.querySelector(s);
@@ -43,11 +43,13 @@
     ['What belongs to you, but other people use it more than you do?', ['name', 'your name', 'my name'], 'Everyone in this room knows yours.'],
     ['What has a ring but no finger?', ['phone', 'telephone', 'bell', 'doorbell', 'cell phone'], 'Hello? Who’s calling?']
   ];
-  const passInfo = () => { const p = store.get('pass'); return p && Date.now() - p.at < PASS_MS ? { n: Math.max(1, Math.min(PASS_MAX, p.n | 0)), until: p.at + PASS_MS } : null; };
+  const HOST_HASHES = () => Array.isArray(window.TT_HOST_HASHES) ? window.TT_HOST_HASHES : ['a8778bd074750e6d7e55ed3e9131bacbbb9b43daa3e8dc84a75b5b19aa6e4921'];
+  const BIG_EXTRA = 15; // host code: 10 + 15 = 25 (website only; MAXP caps it)
+  const passInfo = () => { const p = store.get('pass'); return p && Date.now() - p.at < PASS_MS ? { n: Math.max(1, Math.min(p.big ? BIG_EXTRA : PASS_MAX, p.n | 0)), big: !!p.big, until: p.at + PASS_MS } : null; };
   const roomCap = () => { const p = passInfo(); return Math.min(MAXP, p ? RIDDLE_CAP + p.n : H?.rid ? RIDDLE_CAP : FREE_CAP); };
   const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  async function checkPass(code) {
-    try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normCode(code))); const h = Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); return PASS_HASHES().includes(h); } catch { return false; }
+  async function checkPass(code) { // 'big' = the owner's host code, 'pass' = a Ko-fi Party Pass code, false = neither
+    try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normCode(code))); const h = Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); return HOST_HASHES().includes(h) ? 'big' : PASS_HASHES().includes(h) ? 'pass' : false; } catch { return false; }
   }
   const rid = n => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join('');
   const myId = location.hash === '#mock' ? rid(10) : store.get('pid') || (() => { const i = rid(10); store.set('pid', i); return i; })();
@@ -668,7 +670,7 @@
     if (H.cfg.teams) assignTeams();
     if (H.mu?.length) st.mu = H.mu.slice(0, MAXP);
     if (H.kk?.length) st.kk = H.kk.slice(-6);
-    st.cap = roomCap(); if (H.wt && Object.keys(H.wt).length) st.wt = Object.entries(H.wt).slice(0, 8);
+    st.cap = roomCap(); if (Object.values(H.pl).filter(q => q.on).length > 15) st.stage = 1; if (H.wt && Object.keys(H.wt).length) st.wt = Object.entries(H.wt).slice(0, 8);
     if (H.ph === 'spk' && H.tn) {
       const cur = H.tn.rounds[H.tn.rounds.length - 1] || [];
       st.tn = { g: H.tn.g, ch: H.tn.ch ? mgName(H.tn.ch) : '', chid: H.tn.ch || '', r: H.tn.rounds.length,
@@ -1179,14 +1181,15 @@
       const r = PARTY_RIDDLES[H.prq];
       body = `<p class="muted">Free rooms hold ${FREE_CAP} people. Solve this riddle to unlock 2 more spots, free.</p><p class="big">“${esc(r[0])}”</p>
 <form data-f="prid" class="two" style="gap:10px;align-items:end"><label>Your answer<input name="ans" maxlength="40" autocomplete="off" required></label><button>Unlock</button></form>
-<p><button type="button" class="ghost" data-a="prhint">\u{1F50D} Need a clue?</button></p>${me.prHint === H.prq ? `<p class="muted">Clue: ${esc(r[2])}</p>` : ''}${msg}`;
+<p><button type="button" class="ghost" data-a="prhint">\u{1F50D} Need a clue?</button></p>${me.prHint === H.prq ? `<p class="muted">Clue: ${esc(r[2])}</p>` : ''}${msg}<details style="margin-top:8px"><summary class="muted">Have a pass or host code?</summary><form data-f="ppass" class="two" style="gap:10px;align-items:end;margin-top:6px"><label>Code<input name="code" maxlength="30" autocomplete="off" autocapitalize="characters" required></label><input type="hidden" name="n" value="1"><button>Use code</button></form></details>`;
     } else if (cap < RIDDLE_CAP + PASS_MAX) {
       const pick = Math.max(1, Math.min(PASS_MAX, (pi?.n || 0) + Math.max(1, wt.length)));
       body = `${pi ? `<p>✅ Party Pass on: the room holds ${cap} until ${untilTxt(pi.until)}. Paid for more? Enter the code again with the new total.</p>` : `<p class="muted">The room holds ${cap}. For more people, get a <b>Party Pass</b>: $1 per extra player, up to 5 more ($5 total). It lasts 24 hours on this device.</p>`}
 <ol class="muted" style="margin:6px 0 10px 18px;padding:0"><li>Tap the button below and buy 1 coffee ($1) for each extra player.</li><li>Your Ko-fi thank-you message shows the pass code.</li><li>Type the code here and pick how many extra players you paid for.</li></ol>
 <p><a class="btn" href="${esc(KOFI())}" target="_blank" rel="noopener">☕ Get a Party Pass on Ko-fi</a></p>
 <form data-f="ppass" class="two" style="gap:10px;align-items:end"><label>Pass code<input name="code" maxlength="30" autocomplete="off" autocapitalize="characters" required></label><label>Extra players<select name="n">${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === pick ? ' selected' : ''}>${n} ($${n})</option>`).join('')}</select></label><button>Use pass</button></form>${msg}`;
-    } else body = `<p>✅ Party Pass on: the room holds the max of ${cap} until ${untilTxt(pi.until)}.</p>`;
+    } else if (pi?.big) body = `<p>\u2705 Big room on: up to ${cap} people until ${untilTxt(pi.until)}.${cap > 15 ? ' With more than 15 people, video chat switches to <b>host only</b>: everyone sees and hears the host, and the others watch.' : ''}</p>${msg}`;
+    else body = `<p>\u2705 Party Pass on: the room holds the max of ${cap} until ${untilTxt(pi.until)}.</p>${MAXP > cap ? `<form data-f="ppass" class="two" style="gap:10px;align-items:end"><label>Have a host code?<input name="code" maxlength="30" autocomplete="off" autocapitalize="characters" required></label><input type="hidden" name="n" value="5"><button>Use code</button></form>` : ''}${msg}`;
     return `<div class="card party"><h3>\u{1F389} Room size: ${on} of ${cap}</h3>${waiting}${body}</div>`;
   }
   function partyRefresh() { const pa = ui && $('#tt-party', ui); if (pa && view) { const h = partyHTML(view); pa.innerHTML = h; pa.dataset.h = h; } }
@@ -1266,23 +1269,26 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
   async function videoStart() {
     if (VID.on || !canVideo()) return;
     VID.base = room._fb; VID.sess = rid(8); VID.on = true; VID.mic = true; VID.cam = true; VID.early = new Map();
+    VID.stage = !!view?.stage; VID.host = mode === 'host';
     VID.ice = await iceServers();
-    try { VID.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 }, facingMode: 'user' } }); }
+    if (VID.stage && !VID.host) { VID.stream = null; VID.mic = false; VID.cam = false; showErr('Big room: video is host only. You can see and hear the host.'); }
+    else try { VID.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 }, facingMode: 'user' } }); }
     catch (e) {
       try { VID.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); VID.cam = false; }
       catch { VID.stream = null; VID.mic = false; VID.cam = false; showErr('No camera or microphone allowed, so you can watch and listen only.'); }
     }
     if (!VID.on) { VID.stream?.getTracks().forEach(t => t.stop()); return; }
-    tile('me', me.n || 'You', VID.stream, true);
+    if (!(VID.stage && !VID.host)) tile('me', me.n || 'You', VID.stream, true);
     const mineRef = VID.base.child('cams/' + myId);
     mineRef.onDisconnect().remove();
-    await mineRef.set({ n: String(me.n || (mode === 'host' ? 'Host' : 'Player')).slice(0, 16), s: VID.sess, at: firebase.database.ServerValue.TIMESTAMP });
+    await mineRef.set({ n: String(me.n || (mode === 'host' ? 'Host' : 'Player')).slice(0, 16), s: VID.sess, at: firebase.database.ServerValue.TIMESTAMP, ...(VID.host ? { h: 1 } : {}) });
     const camsRef = VID.base.child('cams'), sigRef = VID.base.child('sig/' + myId);
     const onCams = camsRef.on('value', v => {
       const all = v.val() || {};
       for (const pid in all) {
         if (pid === myId) continue;
         const c = all[pid], cur = VID.pcs.get(pid);
+        if (VID.stage && !VID.host && !c.h) { if (cur) closePeer(pid); continue; } // big room: viewers only connect to the host
         if (cur && cur.s !== c.s) { closePeer(pid); }
         if (!VID.pcs.has(pid)) openPeer(pid, c.s, String(c.n || 'Player').slice(0, 16), myId < pid);
       }
@@ -1316,14 +1322,16 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
     if (!VID.stream || !VID.cam) pc.addTransceiver('video', { direction: 'recvonly' });
     if (!VID.stream) pc.addTransceiver('audio', { direction: 'recvonly' });
     pc.onicecandidate = e => e.candidate && send(pid, P, 'ice', e.candidate);
-    pc.ontrack = e => tile(pid, n, e.streams[0] || new MediaStream([e.track]), false);
+    pc.ontrack = e => { if (!(VID.stage && VID.host)) tile(pid, n, e.streams[0] || new MediaStream([e.track]), false); };
     pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected' && VID.stage && VID.host && !P.capped) { P.capped = 1; pc.getSenders().forEach(sn => { if (sn.track?.kind === 'video') { try { const pr = sn.getParameters(); if (pr.encodings?.length) { pr.encodings[0].maxBitrate = 180000; sn.setParameters(pr).catch(() => { }); } } catch { } } }); } // big room: keep the host's upload small
+
       const t = ui && ui.querySelector(`[data-v="${window.CSS.escape(pid)}"]`); if (!t) return;
       const st = pc.connectionState; t.classList.toggle('bad', st === 'failed');
       const em = t.querySelector('em'); if (em) em.textContent = st === 'connected' ? '' : st === 'failed' ? 'Couldn\u2019t connect' : 'Connecting\u2026';
       if (st === 'failed' && !P.retried && initiator) { P.retried = 1; (async () => { try { await pc.setLocalDescription(await pc.createOffer({ iceRestart: true })); send(pid, P, 'offer', pc.localDescription); } catch { } })(); }
     };
-    tile(pid, n, null, false);
+    if (!(VID.stage && VID.host)) tile(pid, n, null, false);
     replay();
     if (initiator) (async () => { try { await pc.setLocalDescription(await pc.createOffer()); send(pid, P, 'offer', pc.localDescription); } catch (e) { console.warn('[TTMP] offer', e); } })();
   }
@@ -1567,7 +1575,8 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     if (f.dataset.f === 'ppass' && H) {
       const n = Math.max(1, Math.min(PASS_MAX, +d.n || 1));
       checkPass(d.code).then(ok => {
-        if (ok) { store.set('pass', { at: Date.now(), n }); me.prMsg = ''; sfx('win'); confetti(100); if (H) { broadcast(); if (room?.peers) hostOnPeers(room.peers()); } }
+        if (ok === 'big') { store.set('pass', { at: Date.now(), n: BIG_EXTRA, big: 1 }); me.prMsg = MAXP > RIDDLE_CAP + PASS_MAX ? '' : 'Host code accepted. Big rooms (up to 25) only work on the website.'; sfx('win'); confetti(100); if (H) { broadcast(); if (room?.peers) hostOnPeers(room.peers()); } }
+        else if (ok) { store.set('pass', { at: Date.now(), n }); me.prMsg = ''; sfx('win'); confetti(100); if (H) { broadcast(); if (room?.peers) hostOnPeers(room.peers()); } }
         else me.prMsg = 'That code didn’t work. Check your Ko-fi thank-you message.';
         partyRefresh();
       });
@@ -1701,6 +1710,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
       if (m.dataset.h !== h) { m.innerHTML = h; m.dataset.h = h; } return;
     }
     if (s.ph === 'q' && s.lc && s.lc !== lastLc) { lastLc = s.lc; floatEmoji('\u23F0', 'Last call! 5 seconds', null); sfx('tick'); }
+    if (VID.on && !!s.stage !== !!VID.stage && !VID.switching) { VID.switching = 1; videoStop().then(() => videoStart()).finally(() => { VID.switching = 0; }); }
     if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); if (s.q?.p?.k === 'tune') setTimeout(() => view && view.ph === 'q' && playTune(view.q?.p), 400); }
     if (newPhase && s.ph !== 'q') { try { window.TT_stopTune?.(); } catch { } }
     const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
