@@ -161,6 +161,7 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{colo
 <script src="flags.js"></script>
 <script src="tunes.js"></script>
 <script src="questions-picture.js"></script>
+<script src="questions-daily.js"></script>
 <script src="themes.js"></script>
 <script src="avatars.js"></script>
 <script src="firebase-config.js"></script>
@@ -282,7 +283,13 @@ function trackFinish(extra){
 /* ---------- daily challenge: same 5 questions for everyone each day ---------- */
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function seeded(str){ let h = 1779033703; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353) >>> 0; let a = h; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const DAILY_SETS = Array.isArray(window.TT_DAILY) ? window.TT_DAILY : null;
 function dailyQs(date){
+  if (DAILY_SETS && DAILY_SETS.length) {
+    const [y, m, d] = date.split('-').map(Number), doy = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5) + 1;
+    const r = seeded('tt-daily-' + date), set = DAILY_SETS[(doy - 1) % DAILY_SETS.length];
+    return set.map(it => { const opts = it.slice(1, 5); for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; } return {c: it[5], d: 'emh'.includes(it[6]) ? it[6] : 'm', text: it[0], right: it[1], opts}; });
+  }
   const r = seeded('tt-daily-' + date), cats = CATS.slice().sort(), out = [], seen = new Set();
   for (const d of ['e','e','m','m','h']) {
     for (let tries = 0; tries < 50; tries++) {
@@ -294,7 +301,7 @@ function dailyQs(date){
   }
   return out;
 }
-window.TT_DAILY = {
+window.TT_DAILY_BOARD = {
   async submit(date, entry){ const db = await getDb(); if (!db) return false; const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     try { await db.doc(`daily/${date}/scores/${id}`).set({name: String(entry.name || 'Player').slice(0, 16), avatar: String(entry.avatar || '').slice(0, 12), score: Math.max(0, Math.min(100000, Math.round(+entry.score) || 0)), right: Math.max(0, Math.min(5, +entry.right || 0)), at: Date.now()}); return true; } catch (e) { return false; } },
   async list(date){ const db = await getDb(); if (!db) return null; const col = db.collection(`daily/${date}/scores`); let snap; try { snap = await col.orderBy('score', 'desc').limit(200).get(); } catch (e) { snap = await col.get(); } return snap.docs.map(d => d.data()); }
@@ -523,7 +530,7 @@ Object.assign(view, {
     const d = today(), mine = store.get('tt_daily', {}), played = mine.date === d;
     return `<section class="screen">
       <div class="row"><button class="ic" data-go="home" aria-label="Home">${icons.home}</button><h2>Daily challenge</h2></div>
-      <p class="note">Everyone gets the same 5 questions today: 2 Easy, 2 Medium and 1 Hard. One try per day.</p>
+      <p class="note">Everyone gets the same 5 questions today, from easy to hard. One try per day.</p>
       ${played ? `<div class="total"><div><p style="font-weight:800">Your score today</p><p style="color:#4b6870;font-weight:700">${mine.right} of 5 right</p></div><span class="disp">${(+mine.score).toLocaleString()}</span></div>`
         : `<div class="foot" style="margin-top:0;padding-top:18px"><button class="big" data-act="dailygo">Play today's 5</button></div>`}
       <p class="lbl">Today's board</p>
@@ -575,7 +582,7 @@ Object.assign(view, {
 });
 async function loadDaily(){
   const el = () => document.getElementById('dlist');
-  let rows = null; try { rows = await TT_DAILY.list(today()); } catch (e) {}
+  let rows = null; try { rows = await TT_DAILY_BOARD.list(today()); } catch (e) {}
   if (!el()) return;
   if (!rows) { el().innerHTML = '<li><span>The daily board is not available here. Open TriviaTime in Claude while signed in.</span></li>'; return; }
   el().innerHTML = rows.length ? rows.sort((a, b) => b.score - a.score).slice(0, 50).map((r, i) => `<li><span class="n">${i + 1}. ${av(r.avatar)}<span>${esc(r.name)}<small>${+r.right || 0} of 5 right</small></span></span><span>${(+r.score || 0).toLocaleString()}</span></li>`).join('')
@@ -696,7 +703,7 @@ function finish(extra){
   S.pendingWager = false; S.savedAt = Date.now();
   if (S.daily) {
     store.set('tt_daily', {date: S.daily, score: S.score, right: S.correct});
-    const t = S.savedAt; TT_DAILY.submit(S.daily, {name: S.name || 'Player 1', avatar: S.avatar, score: S.score, right: S.correct}).then(ok => { if (S.savedAt === t) { S.dailySaved = ok; if (S.screen === 'board') render(); } });
+    const t = S.savedAt; TT_DAILY_BOARD.submit(S.daily, {name: S.name || 'Player 1', avatar: S.avatar, score: S.score, right: S.correct}).then(ok => { if (S.savedAt === t) { S.dailySaved = ok; if (S.screen === 'board') render(); } });
   } else {
     const best = bestList(); best.push({name: S.name || 'Player 1', avatar: S.avatar, score: S.score, t: S.savedAt});
     if (!S.usedCustom) { const t = S.savedAt; TT_SEASON.submit({name: S.name || 'Player 1', avatar: S.avatar, score: S.score, mode: 'solo'}).then(ok => { if (S.savedAt === t) { S.seasonSaved = ok; if (S.screen === 'board') render(); } }); }

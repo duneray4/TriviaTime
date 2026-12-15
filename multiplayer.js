@@ -343,6 +343,7 @@
     let conn = false; const connFns = new Set();
     fdb.ref('.info/connected').on('value', v => { conn = !!v.val(); connFns.forEach(f => f(conn)); });
     return {
+      _db: fdb,
       async join(name) {
         const code = name.replace(/^tt-/, '').toUpperCase(), base = fdb.ref('rooms/' + code);
         let mine = {}, myRef = null, hostRaw = null, playersRaw = {}, list = Object.freeze([]);
@@ -791,6 +792,28 @@
       el.innerHTML = `<div class="card"><h3>${esc(group)} season, ${new Date().toLocaleString(undefined, { month: 'long', year: 'numeric' })}</h3><div class="board">${rows.map((r, i) => `<div class="row"><b>${i + 1}</b><span class="who">${avatarHTML(r.v, r.n, 26)} ${esc(r.n)}</span><b>${r.w} win${r.w === 1 ? '' : 's'} <span class="muted">· ${Number(r.pts).toLocaleString()} pts · ${r.g} game${r.g === 1 ? '' : 's'}</span></b></div>`).join('')}</div></div>`;
     } catch (e) { console.warn('[TTMP] season read', e); }
   }
+
+  /* ---------- solo daily board + season board on the website (Firebase). Inside Claude, index.html's own versions stay. ---------- */
+  function fbBoards() {
+    if (!window.TT_FIREBASE || location.hash === '#mock') return;
+    const db = async () => { const ns = await getRoomNs(); return ns?._db || null; };
+    const entry = (e, extra) => ({ n: String(e?.name || 'Player').slice(0, 16) || 'Player', v: String(e?.avatar || '').slice(0, 12), s: Math.max(0, Math.min(100000, Math.round(+e?.score) || 0)), at: Date.now(), ...extra });
+    const rows = v => Object.values(v || {}).filter(r => r && typeof r === 'object').map(r => ({ name: String(r.n || 'Player'), avatar: String(r.v || ''), score: +r.s || 0, right: +r.r || 0, mode: r.m || 'solo', at: r.at || 0 }));
+    const read = async path => { const d = await db(); if (!d) return null; try { return rows((await d.ref(path).get()).val()); } catch (e) { console.warn('[TTMP] board read', e); return null; } };
+    const write = async (path, val) => { const d = await db(); if (!d) return false; try { await d.ref(path).push(val); return true; } catch (e) { console.warn('[TTMP] board save', e); return false; } };
+    const okDate = t => /^\d{4}-\d{2}-\d{2}$/.test(String(t));
+    window.TT_DAILY_BOARD = {
+      async submit(date, e) { return okDate(date) ? write('daily/' + date, entry(e, { r: Math.max(0, Math.min(5, Math.round(+e?.right) || 0)) })) : false; },
+      async list(date) { return okDate(date) ? read('daily/' + date) : null; }
+    };
+    const old = window.TT_SEASON || {};
+    window.TT_SEASON = {
+      season: old.season || month(), name: old.name,
+      async submit(e) { return write('soloseason/' + month(), entry(e, { m: e?.mode === 'live' ? 'live' : 'solo' })); },
+      async list() { return read('soloseason/' + month()); }
+    };
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', fbBoards); else fbBoards();
 
   /* ---------- video chat (website/Firebase version only: WebRTC mesh, Firebase for signalling) ---------- */
   const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
