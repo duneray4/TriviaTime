@@ -73,9 +73,9 @@
     const src = window.TT_PIC && typeof window.TT_PIC === 'object' ? window.TT_PIC : {};
     for (const c in src) for (const d of ['e', 'm', 'h']) for (const it of (src[c]?.[d] || [])) {
       if (!Array.isArray(it) || it.length < 5) continue;
-      const code = it[6], k = code || c === 'Flags' ? 'flag' : 'emoji';
+      const code = it[6], photo = /^[a-z0-9][a-z0-9\/._-]*\.(jpe?g|png|webp|gif)$/i.test(String(it[0])) && !String(it[0]).includes('..'), k = code || c === 'Flags' ? 'flag' : photo ? 'img' : 'emoji';
       if (k === 'flag' && !canFlag(code)) continue;
-      ((P[c] = P[c] || { e: [], m: [], h: [] })[d]).push({ it: it.slice(0, 5).map(String), alts: Array.isArray(it[5]) ? it[5].map(String) : [], p: { k, v: String(k === 'flag' ? code : it[0]).slice(0, 40) } });
+      ((P[c] = P[c] || { e: [], m: [], h: [] })[d]).push({ it: it.slice(0, 5).map(String), alts: Array.isArray(it[5]) ? it[5].map(String) : [], p: { k, v: String(k === 'flag' ? code : it[0]).slice(0, k === 'img' ? 160 : 40) } });
     }
     if (window.TT_TUNE_ITEMS && typeof window.TT_playTune === 'function') {
       const T = { e: [], m: [], h: [] };
@@ -1430,7 +1430,7 @@ html body .ttmp.spk{background:radial-gradient(ellipse at 50% 0,#3a2614 0,#1a100
 .ttmp .spkt{font-family:Georgia,serif;color:#d4a84b;margin:14px 0 6px}.ttmp .spkls{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ttmp .spkl{display:flex;flex-direction:column;padding:8px;background:rgba(212,168,75,.1);color:inherit;border:1px solid rgba(212,168,75,.35);border-radius:10px;font:inherit;font-size:14px}.ttmp .spkl.on{outline:2px solid #d4a84b}.ttmp .spkl small{opacity:.75}
 .ttmp .spkbr{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.ttmp .spkbr .col{display:flex;flex-direction:column;justify-content:space-around;gap:8px;min-width:120px}.ttmp .spkbr h4{margin:0;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#d4a84b}.ttmp .bm{display:flex;flex-direction:column;border:1px solid rgba(212,168,75,.4);border-radius:8px;overflow:hidden;font-size:14px}.ttmp .bm span{padding:4px 8px}.ttmp .bm span+span{border-top:1px solid rgba(212,168,75,.25)}.ttmp .bm .w{color:#f5d48a;font-weight:800;background:rgba(212,168,75,.15)}.ttmp .bm .l{opacity:.45;text-decoration:line-through}
 .ttmp .spkch{text-align:center;padding:16px 0}.ttmp .spkch .tro{font-size:72px;animation:ttpop .6s}.ttmp .spkch h2{font-family:Georgia,serif;font-size:clamp(32px,10vw,52px);color:#f5d48a;margin:0}.ttmp.spk .hostbar button:not(.ghost),.ttmp .spkopen button[data-a=spk]{background:#d4a84b;color:#1a100a}.ttmp .spkopen{border:1px solid rgba(212,168,75,.5)}
-.ttmp .pic{text-align:center;margin:10px 0}.ttmp .pic.emoji{font-size:clamp(52px,16vw,104px);line-height:1.15;letter-spacing:.05em}.ttmp .pic.flag svg{display:block;width:min(340px,86%);height:auto;margin:0 auto;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.ttmp .pic{text-align:center;margin:10px 0}.ttmp .pic.photo img{display:block;margin:0 auto;max-width:min(460px,94%);max-height:42vh;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);object-fit:contain;background:#0c0a20}.ttmp .pic.emoji{font-size:clamp(52px,16vw,104px);line-height:1.15;letter-spacing:.05em}.ttmp .pic.flag svg{display:block;width:min(340px,86%);height:auto;margin:0 auto;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .ttmp .pu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.ttmp .pu:empty{display:none}
 .ttmp .opt.gone{visibility:hidden}
 .ttmp .whoans{gap:10px}.ttmp .wa{display:grid;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}.ttmp .wa.ok{background:rgba(47,191,113,.25)}
@@ -2045,6 +2045,7 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     if (!p || typeof p !== 'object') return '';
     if (p.k === 'emoji') return `<div class="pic emoji">${esc(p.v)}</div>`;
     if (p.k === 'flag') { const svg = typeof window.TT_drawFlag === 'function' ? window.TT_drawFlag(String(p.v)) : ''; return svg ? `<div class="pic flag">${svg}</div>` : ''; } // drawn by flags.js from its own table; unknown codes give ''
+    if (p.k === 'img') return /^[a-z0-9][a-z0-9\/._-]*\.(jpe?g|png|webp|gif)$/i.test(String(p.v)) && !String(p.v).includes('..') ? `<div class="pic photo"><img src="${esc(p.v)}" alt="Mystery photo" draggable="false"></div>` : '';
     if (p.k === 'tune') return `<div class="pic"><button type="button" class="ghost" data-a="tune">\u25B6 Play the tune again</button></div>`;
     return '';
   }

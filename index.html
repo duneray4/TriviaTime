@@ -79,6 +79,7 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{colo
 .pic{margin-top:12px;text-align:center}.pic.emoji{font-size:clamp(46px,13vw,80px);line-height:1.15;letter-spacing:.04em}
 .pic.flag svg{width:min(100%,280px);display:block;margin:0 auto;border-radius:6px;box-shadow:0 3px 0 #0003,0 0 0 1px #0002}
 .pic .big{font-size:19px}
+.pic.photo img{display:block;margin:0 auto;width:min(100%,420px);max-height:min(38vh,300px);object-fit:cover;border-radius:14px;border:3px solid #fff7ea;box-shadow:0 4px 0 #0003,0 12px 24px #0005;background:#0003}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:#00000052;border:2px solid #ffffff30;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
 .chip.got{background:var(--sun);color:#2a1a00;border-color:var(--sun)}
@@ -95,6 +96,11 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{colo
 .support b{font-weight:900;font-size:14.5px}.support small{font-size:12px;color:var(--mute);font-weight:700}
 .support .qri svg{width:20px;height:20px;fill:var(--sun);opacity:.8;display:block}
 .ov .box.kofi{background:linear-gradient(180deg,#123f4d,#0a2a33);box-shadow:0 30px 60px #000a}
+.credlink{background:none;border:0;color:var(--mute);font-weight:700;font-size:12px;text-decoration:underline;opacity:.7;justify-self:center;padding:2px 8px}
+.ov .box.creds{background:linear-gradient(180deg,#123f4d,#0a2a33);text-align:left;max-height:86vh;overflow:auto}
+.ov .creds p{margin:0;color:var(--mute);font-weight:700}
+.ov .creds ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ov .creds li{display:grid;font-size:14px;font-weight:700}.ov .creds a{color:var(--sky);word-break:break-word}.ov .creds small{color:var(--mute)}
 .ov .kofi p{margin:0;color:var(--mute);font-weight:700}
 .ov .kofi .qr{background:#fff;border-radius:16px;padding:10px;width:min(62vw,210px);margin:4px auto 0}
 .ov .kofi .qr svg{display:block;width:100%;height:auto}
@@ -218,17 +224,18 @@ html{overflow-x:clip}
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1797340999"></script>
-<script src="questions-extra.js?v=1797340999"></script>
-<script src="flags.js?v=1797340999"></script>
-<script src="tunes.js?v=1797340999"></script>
-<script src="questions-picture.js?v=1797340999"></script>
-<script src="questions-daily.js?v=1797340999"></script>
-<script src="themes.js?v=1797340999"></script>
-<script src="avatars.js?v=1797340999"></script>
-<script src="firebase-config.js?v=1797340999"></script>
-<script src="multiplayer.js?v=1797340999"></script>
-<script src="feedback.js?v=1797340999"></script>
+<script src="questions.js?v=1797348051"></script>
+<script src="questions-extra.js?v=1797348051"></script>
+<script src="flags.js?v=1797348051"></script>
+<script src="tunes.js?v=1797348051"></script>
+<script src="questions-picture.js?v=1797348051"></script>
+<script src="questions-photo.js?v=1797348051"></script>
+<script src="questions-daily.js?v=1797348051"></script>
+<script src="themes.js?v=1797348051"></script>
+<script src="avatars.js?v=1797348051"></script>
+<script src="firebase-config.js?v=1797348051"></script>
+<script src="multiplayer.js?v=1797348051"></script>
+<script src="feedback.js?v=1797348051"></script>
 <script>
 {
 const Q = {};
@@ -292,7 +299,7 @@ const PIC = {}, LEAD = Object.assign({'Flags': "Which country's flag is this?", 
   const canFlag = c => !!(c && window.TT_drawFlag && TT_drawFlag(c));
   for (const c in (window.TT_PIC || {})) for (const d of ['e','m','h']) for (const it of (TT_PIC[c][d] || [])) {
     if (!Array.isArray(it) || it.length < 5) continue;
-    const code = it[6], kind = code || c === 'Flags' ? 'flag' : 'emoji';
+    const code = it[6], kind = code || c === 'Flags' ? 'flag' : /\.(jpe?g|png|webp|gif)$/i.test(it[0]) ? 'photo' : 'emoji';
     if (kind === 'flag' && !canFlag(code)) continue;
     ((PIC[c] ??= {e:[],m:[],h:[]})[d]).push({q: it.slice(0, 5), alts: Array.isArray(it[5]) ? it[5] : [], kind, v: kind === 'flag' ? code : it[0]});
   }
@@ -517,6 +524,7 @@ const view = {
         </div>
         ${window.TT_THEMES ? `<p class="lbl">Background</p><div class="themes">${TT_THEMES.map(t=>`<button data-th="${t.id}" aria-pressed="${TT_getTheme()===t.id}"><i style="--sw:${t.swatch}"></i>${t.label}</button>`).join('')}</div>` : ''}
         <button class="support" data-act="kofi"><span class="cup" aria-hidden="true">☕</span><span><b>Support TriviaTime</b><small>Free, no ads · buy us a coffee</small></span><span class="qri" aria-hidden="true">${ic.qr}</span></button>
+        ${window.TT_PHOTO_CREDITS && Object.keys(TT_PHOTO_CREDITS).length ? '<button class="credlink" data-act="credits">Photo credits</button>' : ''}
         ${best.length ? `<div class="best"><p class="lbl">Top scores on this device</p><ol>${best.slice(0,5).map((b,i)=>`<li><span>${i+1}. ${b.avatar ? av(b.avatar) + ' ' : ''}${esc(b.name)}</span><span>${b.score.toLocaleString()}</span></li>`).join('')}</ol></div>` : ''}
       </div>
     </section>`;
@@ -571,6 +579,7 @@ const view = {
         <div class="meta"><span>${S.final ? `Final wager · ${S.bet.toLocaleString()} points` : `${esc(q.c)} · ${DIFF[q.d || S.diff].label}`}</span><span>Question ${S.qi+1} of ${S.qs.length} · <span id="secs">${Math.ceil(S.left)}</span>s</span></div>
         <h3>${esc(q.text)}</h3>
         ${q.pic?.kind === 'emoji' ? `<div class="pic emoji">${esc(q.pic.v)}</div>` : ''}
+        ${q.pic?.kind === 'photo' ? `<div class="pic photo"><img src="${esc(q.pic.v)}" alt="Mystery photo" decoding="async"></div>` : ''}
         ${q.pic?.kind === 'flag' ? `<div class="pic flag">${window.TT_drawFlag ? TT_drawFlag(q.pic.v) : ''}</div>` : ''}
         ${q.pic?.kind === 'tune' ? `<div class="pic"><button class="big" data-act="tune">Play the tune</button></div>` : ''}
       </div>
@@ -740,7 +749,9 @@ const KOFI_QR = '<svg viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="i
 function overlay(kind){
   closeOv();
   const d = document.createElement('div'); d.className = 'ov'; d.id = 'ov';
-  d.innerHTML = kind === 'kofi'
+  d.innerHTML = kind === 'credits'
+    ? `<div class="box creds"><h2>Photo credits</h2><p>Photos from Wikimedia Commons, used under their licenses.</p><ul>${Object.entries(window.TT_PHOTO_CREDITS || {}).map(([k, c]) => `<li><a href="${esc(c.url || '#')}" target="_blank" rel="noopener">${esc(String(c.file || k).replace(/^File:/, ''))}</a><small>${esc(c.author || 'Unknown')} · ${esc(c.license || '')}</small></li>`).join('')}</ul><button class="ghost" data-act="closeov">Close</button></div>`
+    : kind === 'kofi'
     ? `<div class="box kofi"><h2>Support TriviaTime</h2><p>TriviaTime is free with no ads. If you're enjoying it, a coffee helps keep the questions coming.</p><div class="qr">${KOFI_QR}</div><small class="qrcap">Scan with your phone camera</small><a class="big" href="${KOFI_URL}" target="_blank" rel="noopener">Open Ko-fi</a><button class="ghost" data-act="closeov">Maybe later</button></div>`
     : kind === 'pause'
     ? `<div class="box"><h2>Paused</h2><p>The clock is stopped.</p><button class="big" data-act="resume">${icons.play.replace('<svg','<svg width="20" height="20" style="vertical-align:-3px;fill:currentColor"')} Resume</button><button class="ghost" data-act="quit">Home</button></div>`
@@ -899,6 +910,7 @@ function act(a, b){
       Object.assign(S, {round:0, score:0, rounds_log:[], correct:0, asked:0, used:{}, log:[], usedCustom:false, seasonSaved:null, daily:null, final:false, pendingWager:false, wagerDone:false, newBadges:[], pu: S.power ? {fifty:1, time:1, dbl:1} : null});
       sfx.round(); go('cats'); break;
     case 'kofi': sfx.click(); overlay('kofi'); break;
+    case 'credits': sfx.click(); overlay('credits'); break;
     case 'closeov': sfx.click(); closeOv(); break;
     case 'games': sfx.click(); if (window.TTMP && TTMP.games) TTMP.games(); break;
     case 'mp': sfx.click(); if (window.TTMP) TTMP.open(b?.dataset.mode); break;
