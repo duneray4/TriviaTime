@@ -1095,11 +1095,13 @@
   const month = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   function fbSeasonAdd(base, group, list, tbw) {
     const g = slug(group); if (!g) return;
-    const best = Math.max(0, ...list.map(p => p.sc)), ref = base.root.child('seasons/' + g + '/' + month());
+    const best = Math.max(0, ...list.map(p => p.sc)), ref = base.root.child('seasons/' + g + '/' + month()), cref = base.root.child('crews/' + g + '/m');
     for (const [id, p] of Object.entries(H.pl)) {
       const k = slug(p.n) || 'player', win = p.sc === best && best > 0 && (!tbw?.length || tbw.includes(id)) ? 1 : 0;
       ref.child(k).transaction(c => ({ n: p.n, v: p.v || '', pts: (c?.pts || 0) + p.sc, g: (c?.g || 0) + 1, w: (c?.w || 0) + win })).catch(e => console.warn('[TTMP] season', e));
+      cref.child(k).transaction(c => ({ n: p.n, v: p.v || '', g: (c?.g || 0) + 1, w: (c?.w || 0) + win, last: Date.now() })).catch(e => console.warn('[TTMP] crew', e));
     }
+    delete regCache[g];
   }
   async function fbSeasonShow(group) {
     const el = ui && $('#tt-season', ui), g = slug(group); if (!el || !g || !room?._fb) return;
@@ -1109,6 +1111,72 @@
       if (!rows.length) return;
       el.innerHTML = `<div class="card"><h3>${esc(group)} season, ${new Date().toLocaleString(undefined, { month: 'long', year: 'numeric' })}</h3><div class="board">${rows.map((r, i) => `<div class="row"><b>${i + 1}</b><span class="who">${avatarHTML(r.v, r.n, 26)} ${esc(r.n)}</span><b>${r.w} win${r.w === 1 ? '' : 's'} <span class="muted">· ${Number(r.pts).toLocaleString()} pts · ${r.g} game${r.g === 1 ? '' : 's'}</span></b></div>`).join('')}</div></div>`;
     } catch (e) { console.warn('[TTMP] season read', e); }
+  }
+
+  /* ---------- My boards (website): crews this device has played in, crew regulars, daily + monthly boards ---------- */
+  const myCrews = () => (store.get('crews') || []).filter(c => c && slug(c.n));
+  function rememberCrew(n) {
+    n = String(n || '').trim().slice(0, 30); if (!slug(n)) return;
+    const l = myCrews().filter(c => slug(c.n) !== slug(n)); l.unshift({ n, at: Date.now() }); store.set('crews', l.slice(0, 12));
+  }
+  const forgetCrew = n => store.set('crews', myCrews().filter(c => slug(c.n) !== slug(n)));
+  const regCache = {};
+  async function fbDb() { const ns = await getRoomNs(); return ns?._db || null; }
+  async function crewRegulars(n) {
+    const g = slug(n); if (!g) return [];
+    const c = regCache[g]; if (c && Date.now() - c.at < 60e3) return c.l;
+    const d = await fbDb(); if (!d) return [];
+    try { const l = Object.values((await d.ref('crews/' + g + '/m').get()).val() || {}).filter(r => r && r.n).sort((a, b) => (b.g || 0) - (a.g || 0) || (b.last || 0) - (a.last || 0)).slice(0, 40); regCache[g] = { at: Date.now(), l }; return l; }
+    catch (e) { console.warn('[TTMP] crew read', e); return []; }
+  }
+  const crewList = () => `<datalist id="tt-crewlist">${myCrews().map(c => `<option value="${esc(c.n)}">`).join('')}</datalist>`;
+  function regHTML(s) { // lobby: the crew's regulars, with a tick for who is here now
+    const g = slug(s.cfg.season); if (!g || !window.TT_FIREBASE) return '';
+    const c = regCache[g];
+    if (!c || Date.now() - c.at > 60e3) crewRegulars(s.cfg.season).then(() => { const el = ui && $('#tt-reg', ui); if (el && view?.ph === 'lobby' && slug(view.cfg.season) === g) el.innerHTML = regHTML(view); });
+    if (!c) return `<p class="muted">Looking up the ${esc(s.cfg.season)} regulars…</p>`;
+    if (!c.l.length) return `<p class="muted">New crew! Everyone who finishes a game with this name joins the ${esc(s.cfg.season)} board, and it remembers them next time.</p>`;
+    const here = new Set(s.pl.filter(p => p.on).map(p => slug(p.n)));
+    return `<p class="muted">${esc(s.cfg.season)} regulars (✓ = here now)</p><div class="chips">${c.l.map(r => `<span class="chip${here.has(slug(r.n)) ? ' done' : ''}">${avatarHTML(r.v, r.n, 22)} ${esc(r.n)}${here.has(slug(r.n)) ? ' ✓' : ''}</span>`).join('')}</div>`;
+  }
+  const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const bdRow = (i, v, n, big, small) => `<div class="row"><b>${i + 1}</b><span class="who">${avatarHTML(v, n, 26)} <span>${esc(n)}${small ? `<br><small class="muted">${small}</small>` : ''}</span></span><b>${big}</b></div>`;
+  const monthName = () => new Date().toLocaleString(undefined, { month: 'long', year: 'numeric' });
+  function boardsTabs(k) {
+    const tabs = [['daily', 'Today’s daily'], ['month', 'Everyone this month'], ...myCrews().map(c => ['crew:' + c.n, c.n])];
+    return tabs.map(([key, label]) => `<button type="button" class="chip${key === k ? ' done' : ''}" data-a="bd" data-k="${esc(key)}">${esc(label)}</button>`).join('');
+  }
+  async function boardsShow(k) {
+    if (!ui) return; const el = $('#tt-bd', ui), tb = $('#tt-bdtabs', ui); if (!el) return;
+    if (tb) tb.innerHTML = boardsTabs(k);
+    el.dataset.k = k; el.innerHTML = '<p class="muted">Loading…</p>';
+    const done = html => { if (ui && el.isConnected && el.dataset.k === k) el.innerHTML = html; };
+    try {
+      if (k === 'daily') {
+        const rows = await window.TT_DAILY_BOARD?.list?.(todayKey());
+        if (!rows) return done('<p class="muted">The daily board is not available right now.</p>');
+        const best = {}; for (const r of rows) { const x = slug(r.name) || 'player'; if (!best[x] || r.score > best[x].score) best[x] = r; }
+        const l = Object.values(best).sort((a, b) => b.score - a.score).slice(0, 50);
+        return done(`<h3>Daily challenge, today</h3><p class="muted">Everyone gets the same 5 questions each day.</p>${l.length ? `<div class="board">${l.map((r, i) => bdRow(i, r.avatar, r.name, r.score.toLocaleString(), `${r.right || 0} of 5 right`)).join('')}</div>` : '<p>Nobody has played today yet.</p>'}`);
+      }
+      if (k === 'month') {
+        const rows = await window.TT_SEASON?.list?.();
+        if (!rows) return done('<p class="muted">The monthly board is not available right now.</p>');
+        const by = {}; for (const r of rows) { const x = slug(r.name) || 'player', p = by[x] ??= { n: r.name, v: r.avatar, pts: 0, g: 0, best: 0 }; p.pts += r.score; p.g++; p.best = Math.max(p.best, r.score); p.v = r.avatar || p.v; }
+        const l = Object.values(by).sort((a, b) => b.pts - a.pts).slice(0, 50);
+        return done(`<h3>Everyone, ${monthName()}</h3><p class="muted">Every finished game on the site this month, solo and live. Points add up; a new season starts each month.</p>${l.length ? `<div class="board">${l.map((p, i) => bdRow(i, p.v, p.n, p.pts.toLocaleString(), `${p.g} game${p.g === 1 ? '' : 's'} · best ${p.best.toLocaleString()}`)).join('')}</div>` : '<p>No games yet this month.</p>'}`);
+      }
+      if (k.startsWith('crew:')) {
+        const n = k.slice(5), g = slug(n), d = await fbDb();
+        if (!d) return done('<p class="muted">Crew boards are not available right now.</p>');
+        delete regCache[g];
+        const [mv, regs] = await Promise.all([d.ref('seasons/' + g + '/' + month()).get().then(x => x.val() || {}), crewRegulars(n)]);
+        const rows = Object.values(mv).filter(r => r && r.n).sort((a, b) => (b.w || 0) - (a.w || 0) || (b.pts || 0) - (a.pts || 0));
+        return done(`<h3>${esc(n)}, ${monthName()}</h3>${rows.length ? `<div class="board">${rows.map((r, i) => bdRow(i, r.v, r.n, `${r.w || 0} win${r.w === 1 ? '' : 's'}`, `${Number(r.pts || 0).toLocaleString()} pts · ${r.g || 0} game${r.g === 1 ? '' : 's'}`)).join('')}</div>` : '<p>No games for this crew yet this month.</p>'}
+${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Everyone who has played with this crew, most games first.</p><div class="chips">${regs.map(r => `<span class="chip">${avatarHTML(r.v, r.n, 22)} ${esc(r.n)} <small class="muted">${r.g || 0}</small></span>`).join('')}</div>` : ''}
+<p style="margin-top:14px"><button type="button" class="ghost" data-a="crewdel" data-n="${esc(n)}">Remove from my boards</button></p>`);
+      }
+    } catch (e) { console.warn('[TTMP] boards', e); done('<p class="muted">Couldn’t load this board. Check your connection and try again.</p>'); }
   }
 
   /* ---------- solo daily board + season board on the website (Firebase). Inside Claude, index.html's own versions stay. ---------- */
@@ -1398,6 +1466,12 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
     mgSolo = name === 'games';
     if (name === 'games') { const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = ''; $('#tt-home', ui).textContent = 'Home'; $('#tt-rx', ui).hidden = true; delete m.dataset.cj; me.mgOpen = null; m.innerHTML = `<h2>Mini games</h2><div class="card" id="tt-mg"></div>`; mgRender(mgView()); return; }
     const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = ''; $('#tt-home', ui).textContent = 'Home'; $('#tt-rx', ui).hidden = true; delete m.dataset.cj;
+    if (name === 'boards') {
+      m.innerHTML = `<h2>Scoreboards</h2><p class="muted">Today’s daily, the big monthly board, and the crews you play with. Crews are added here automatically when you finish a game with a season name.</p>
+<div class="chips" id="tt-bdtabs"></div><div class="card" id="tt-bd"></div>
+<form class="card" data-f="crewadd"><h3>Follow a crew</h3><p class="muted">Type a crew’s season name exactly as your friends use it.</p><div class="two" style="gap:10px;align-items:end"><label>Crew name<input name="crew" maxlength="30" required placeholder="e.g. Friday night crew"></label><button>Add</button></div></form>`;
+      boardsShow(arg || 'daily'); return;
+    }
     if (name === 'wait') { m.innerHTML = `<div class="spin"></div><p class="big">${arg}</p>`; return; }
     if (name === 'menu') {
       const saved = store.get('host'), resumable = saved && Date.now() - saved.at < 3 * 3600e3 && saved.H.ph !== 'ended' && saved.H.ph !== 'final';
@@ -1420,7 +1494,7 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
 <label>Seconds per question<select name="secs">${[10, 15, 20, 30].map(n => `<option${n === 20 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="play" checked style="width:24px;min-height:24px"> I'm playing too</label>
 <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="speed"${store.get('speed') ? ' checked' : ''} style="width:24px;min-height:24px"> Speed bonus (faster correct answers score up to 50% more)</label>
-${window.TT_FIREBASE ? `<label>Season name, to track wins all month (optional)<input name="season" maxlength="30" value="${esc(store.get('season') || '')}" placeholder="e.g. Friday night crew"></label>` : ''}
+${window.TT_FIREBASE ? `<label>Season name, to track wins all month (optional)<input name="season" maxlength="30" list="tt-crewlist" autocomplete="off" value="${esc(store.get('season') || '')}" placeholder="e.g. Friday night crew">${crewList()}</label>` : ''}
 <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="pu"${store.get('pu') ? ' checked' : ''} style="width:24px;min-height:24px"> Power-ups (everyone gets one 50/50 and one Double points per game)</label>
 <label>Winning catchphrase (optional)<input name="cp" maxlength="40" value="${esc(myCatch() || '')}" placeholder="e.g. Too easy!"></label>
 <button>Create room</button>
@@ -1432,6 +1506,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
   function onSubmit(e) {
     e.preventDefault();
     const f = e.target, d = Object.fromEntries(new FormData(f));
+    if (f.dataset.f === 'crewadd') { const n = String(d.crew || '').trim().slice(0, 30); if (slug(n)) { rememberCrew(n); boardsShow('crew:' + n); f.reset(); } return; }
     if (f.dataset.f === 'wg') {
       if (!view || view.ph !== 'wg') return;
       const v = Math.round(Number(d.v)); if (!Number.isFinite(v) || v < 0) return;
@@ -1474,6 +1549,8 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     // unlock audio on first gesture
     if (!actx && !store.get('mute') && typeof window.TT_SFX !== 'function') { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { } }
     const a = b.dataset.a;
+    if (a === 'bd') { boardsShow(b.dataset.k); return; }
+    if (a === 'crewdel') { forgetCrew(b.dataset.n); boardsShow('daily'); return; }
     if (a === 'resume') { const s = store.get('host'); if (s) resumeHost(s); }
     else if (a === 'start') { if (H && Object.values(H.pl).filter(p => p.on).length) hostStartRound(); else showErr('Wait for at least one player to join.'); }
     else if (a === 'adv') hostAdvance();
@@ -1584,7 +1661,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
 <label>Round type<select data-cfg="rtype">${RTYPES.filter(([k]) => rtypeOk(k)).map(([k, v]) => `<option value="${k}"${(s.cfg.rtype || 'classic') === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
 <label>Answer style<select data-cfg="mode"><option value="mc">Multiple choice</option><option value="text"${s.cfg.mode === 'text' ? ' selected' : ''}>Type the answer</option></select></label>
 <label>Seconds per question<select data-cfg="secs">${[10, 15, 20, 30, 45].map(n => `<option${n === s.cfg.secs ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" maxlength="30" value="${esc(s.cfg.season || '')}" placeholder="e.g. Friday night crew"></label>` : ''}</div>
+${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" maxlength="30" list="tt-crewlist" autocomplete="off" value="${esc(s.cfg.season || '')}" placeholder="e.g. Friday night crew">${crewList()}</label>` : ''}</div>${window.TT_FIREBASE && s.cfg.season ? `<div id="tt-reg">${regHTML(s)}</div>` : ''}
 ${chk('teams', 'Team mode: two teams, points shared')}${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
 ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
 <button data-a="start" style="min-height:60px;font-size:20px">Start game</button>
@@ -1721,7 +1798,7 @@ ${mode === 'host' && !H?.playing ? '' : `<button type="button" class="tapbtn" da
 ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p class="big">\u201C${esc(s.cp[1])}\u201D</p></div>` : ''}${Array.isArray(s.aw) && s.aw.length ? `<div class="card"><h3>Game stats</h3>${s.aw.map(a => `<div class="mrow"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><span class="muted">${esc(a[2])}</span></div>`).join('')}</div>` : ''}<div id="tt-season"></div>${mode === 'host' ? '' : '<p class="center muted">Thanks for playing! The host can start another game in this room.</p>'}`
         : `<h2>Round ${s.rd} leaderboard</h2><p class="muted">${s.cfg.rounds - s.rd} round${s.cfg.rounds - s.rd === 1 ? '' : 's'} to go.</p>${board(s.pl)}${mode === 'host' ? '' : '<p class="center muted">Waiting for the host to start the next round…</p>'}`;
       if (newPhase) { sfx(fin ? 'win' : 'board'); if (fin) confetti(140); }
-      if (fin && s.cfg.season) setTimeout(() => fbSeasonShow(s.cfg.season), 1500);
+      if (fin && s.cfg.season) { rememberCrew(s.cfg.season); setTimeout(() => fbSeasonShow(s.cfg.season), 1500); }
       return;
     }
     if (s.ph === 'ended' || s.ph === 'gone') {
@@ -1768,22 +1845,22 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
       if (myTurn && sel != null && (g === 'ck' || g === 'ch')) targets = MG[g].legal(st, st.t).filter(m => m[0] === sel).map(m => m[1]);
       const marks = MG[g].marks, who = i => st.p[i] ? `${nmOf(st, i)}${st.p[i] === myId ? ' (you)' : ''}` : '<span class="muted">empty seat</span>';
       const elsewhere = MG_KEYS.find(o => o !== g && G[o]?.p?.includes(myId)), rs = st.rs || [0, 0], other = seat >= 0 ? 1 - seat : -1;
-      const status = !full ? (seat >= 0 ? (st.lft && st.n > 0 && st.w == null ? 'Your opponent left. Waiting for someone to take their seat and carry on.' : 'Waiting for an opponent. Anyone can tap this game to join.') : st.n > 0 && st.w == null ? 'A player left. Take the seat to carry on their game!' : 'A seat is free.')
+      const status = !full ? (seat >= 0 ? (st.lft && st.n > 0 && st.w == null ? 'Your opponent left. Waiting for someone to take their seat and carry on.' : 'Waiting for an opponent.') : st.n > 0 && st.w == null ? 'A player left. Take the seat to carry on their game!' : 'A seat is free.')
         : st.w === 'd' ? 'It\u2019s a draw!' : st.w != null ? `${nmOf(st, st.w)} wins!${st.p[st.w] === myId ? ' \u{1F389}' : ''}`
         : myTurn ? `Your turn${st.chk ? ' (you\u2019re in check!)' : ''}${g === 'ck' && st.j >= 0 ? '. Keep jumping!' : ''}` : `${nmOf(st, st.t)}\u2019s turn${st.chk ? ' (in check)' : ''}`;
       const size = g === 'ttt' ? 9 : g === 'c4' ? 42 : 64, flip = (g === 'ck' || g === 'ch') && seat === 1;
       const order = Array.from({ length: size }, (_, i) => flip ? size - 1 - i : i);
       panel = `<div class="mgp"><div class="mgh"><b>${MG[g].name}</b><span class="muted">${marks[0]}: ${who(0)} \u00B7 ${marks[1]}: ${who(1)}</span></div>
 <p class="center mgs${myTurn ? ' go' : ''}">${status}</p>
+${seat >= 0 && !full && !mgSolo ? `<div class="mgcpu"><p class="center" style="margin:4px 0"><b>\u{1F916} Play the computer now:</b></p><div class="pu">${Object.entries(CPU_LV).map(([k, v]) => `<button type="button" data-a="mgcpu" data-lv="${k}">${v}</button>`).join('')}</div><p class="center muted" style="margin:4px 0 8px">Or wait here for a friend to tap this game.</p></div>` : ''}
 <div class="mgb ${g}">${order.map(i => mgCellHTML(g, st, i, sel, targets)).join('')}</div>
 <div class="pu">${seat < 0 && st.p.includes('') ? `<button type="button" data-a="mgsit">${elsewhere ? 'Switch to this game' : 'Take the seat'}</button>` : ''}${seat >= 0 && full && st.w != null ? `<button type="button" data-a="mgre">${mgSolo ? 'Play again' : rs[seat] ? 'Waiting for ' + nmOf(st, other) + '\u2026 (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants a rematch! Tap to play again' : 'Rematch'}</button>` : ''}${seat >= 0 && full && st.w == null && st.n > 0 ? `<button type="button" class="ghost" data-a="mgrs">${rs[seat] ? 'Reset asked. Waiting for ' + nmOf(st, other) + ' (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants to reset. Tap to agree' : 'Reset board'}</button>` : ''}${seat >= 0 && !mgSolo ? '<button type="button" class="ghost" data-a="mgup">Leave this game</button>' : ''}${mgSolo && seat >= 0 && st.w == null && st.n > 0 ? '<button type="button" class="ghost" data-a="mgrs">Start over</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
-${seat >= 0 && !full && !mgSolo ? `<p class="center muted" style="margin:6px 0 2px">Nobody yet? Play the computer:</p><div class="pu">${Object.entries(CPU_LV).map(([k, v]) => `<button type="button" class="ghost" data-a="mgcpu" data-lv="${k}">${v}</button>`).join('')}</div>` : ''}
 ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
 ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</div>`;
       if (st.w != null && me.mgW !== g + st.n) { me.mgW = g + st.n; sfx(st.w !== 'd' && st.p[st.w] === myId ? 'win' : 'reveal'); }
     }
     if (mgSolo) { const lv = me.cpuLv || store.get('cpulv') || 'm'; return `<p class="muted">Pick how good the computer is, then tap a game.</p><div class="pu lvl">${Object.entries(CPU_LV).map(([k, v]) => `<button type="button" class="${k === lv ? '' : 'ghost'}" data-a="mglv" data-lv="${k}">${v}</button>`).join('')}</div><div class="mgts">${tiles}</div>${panel}`; }
-    return `<h3>Mini games while you wait</h3><p class="muted">The first two people to tap a game play it. Everyone else can watch.</p><div class="mgts">${tiles}</div>${panel}`;
+    return `<h3>Mini games while you wait</h3><p class="muted">Tap a game to play a friend in the room or the computer. If two people are already playing, you can watch.</p><div class="mgts">${tiles}</div>${panel}`;
   }
   /* the Speakeasy, player side */
   function spkBoardHTML(g, M, seat, sel, playable) {
@@ -1944,7 +2021,9 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
         if (keep && other) { other.hidden = true; keep.insertAdjacentHTML('afterend', `<button type="button" class="ghost" data-a="menuboth">${m === 'host' ? 'Joining a friend\u2019s game instead?' : 'Hosting instead?'}</button>`); const f = keep.querySelector(m === 'join' ? 'input[name=code]' : 'input[name=name]'); if (f && (m === 'join' || !f.value)) setTimeout(() => f.focus(), 50); keep.scrollIntoView({ block: 'start' }); }
       }
     },
-    games() { mount(); screen('games'); }, // solo: tic tac toe, Connect Four, checkers and chess against the computer
+    games() { mount(); screen('games'); },
+    boards(k) { if (!window.TT_FIREBASE || location.hash === '#mock' || !window.TT_DAILY_BOARD) return false; mount(); screen('boards', k); return true; }, // website: daily, monthly and my crews; returns false inside Claude
+    crews: () => myCrews().map(c => c.n), // solo: tic tac toe, Connect Four, checkers and chess against the computer
     get active() { return !!ui; },
     matchAnswer, typeable: typeableItem, typedForm, editAvatar, confetti,
     avatarHTML: (id, n, size) => avatarHTML(id, n, size)
