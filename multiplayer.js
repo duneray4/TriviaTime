@@ -455,7 +455,7 @@
 
     /* Higher or Lower: take turns guessing the next card. First to 5. */
     const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUITS = ['♠', '♥', '♦', '♣'];
-    const cardHTML = (v, s, big) => `<span class="card${s === 1 || s === 2 ? ' red' : ''}${big ? ' big' : ''}">${RANKS[v]}${SUITS[s]}</span>`;
+    const cardHTML = (v, s, big) => `<span class="pcard${s === 1 || s === 2 ? ' red' : ''}${big ? ' big' : ''}">${RANKS[v]}${SUITS[s]}</span>`;
     const hl = {
       name: 'Higher or Lower', marks: ['Player 1', 'Player 2'],
       init: () => ({ cv: 1 + rnd(13), cs: rnd(4), sc: [0, 0], ls: '' }),
@@ -1867,7 +1867,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .pit{min-height:0;aspect-ratio:1;padding:0;border-radius:50%;background:#5c3a1a;color:#fff;font-size:17px;font-weight:800;opacity:1;box-shadow:none}.ttmp .pit[data-a]{box-shadow:0 0 0 3px #ffd43b}.ttmp .pit.last{background:#a0692f}
 .ttmp .bsg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:min(100%,270px);margin:0 auto 8px;background:#0b4f8a;padding:5px;border-radius:10px}.ttmp .bc{min-height:0;aspect-ratio:1;padding:0;border-radius:5px;background:#1971c2;color:#fff;font-size:15px;opacity:1;box-shadow:none}.ttmp .bc.ship{background:#868e96}.ttmp .bc.hit{background:#f08c00}.ttmp .bc.sunk{background:#c92a2a}.ttmp .bc.miss{background:#1864ab;color:#a5d8ff}.ttmp .bc.last{outline:3px solid #ffd43b}
 .ttmp .mmg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,320px);margin:0 auto 10px}.ttmp .mmc{min-height:0;aspect-ratio:1;padding:0;border-radius:12px;background:#5f3dc4;color:#fff;font-size:30px;opacity:1;box-shadow:none}.ttmp .mmc.up{background:#f8f9fa;color:#111}.ttmp .mmc.p0{box-shadow:inset 0 0 0 4px #ff8787}.ttmp .mmc.p1{box-shadow:inset 0 0 0 4px #74c0fc}
-.ttmp .rpsb button{font-size:18px}.ttmp .card{display:inline-block;min-width:34px;padding:4px 6px;margin:2px;border-radius:7px;background:#fff;color:#111;font-weight:800;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}.ttmp .card.red{color:#d6336c}.ttmp .card.big{font-size:44px;min-width:96px;padding:16px 10px}.ttmp .card.back{background:#364fc7;color:#fff}
+.ttmp .rpsb button{font-size:18px}.ttmp .pcard{display:inline-block;min-width:34px;padding:4px 6px;margin:2px;border-radius:7px;background:#fff;color:#111;font-weight:800;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}.ttmp .pcard.red{color:#d6336c}.ttmp .pcard.big{font-size:44px;min-width:96px;padding:16px 10px}.ttmp .pcard.back{background:#364fc7;color:#fff}
 .ttmp .hmw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0;font-size:26px;font-weight:900}.ttmp .hmw b{min-width:22px;min-height:36px;text-align:center;border-bottom:3px solid currentColor}.ttmp .hmw .sp{width:14px}
 .ttmp .keys{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,380px);margin:0 auto 8px;background:#1b1740;padding:6px;border-radius:12px}.ttmp .key{min-height:40px;padding:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;box-shadow:none}.ttmp .key[data-a]{background:rgba(255,255,255,.28)}.ttmp .key.good{background:#2f9e44;opacity:1}.ttmp .key.bad{background:#862e2e}
 .ttmp .wsw{display:flex;justify-content:center;gap:5px;margin:8px 0;flex-wrap:wrap}.ttmp .wsw b{width:38px;height:46px;display:flex;align-items:center;justify-content:center;background:#ffd43b;color:#1b1440;border-radius:8px;font-size:24px}
@@ -2452,11 +2452,11 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     render(s.raw, s.recv, true);
   }
   /* Blackjack, player side */
-  const bjCardHTML = c => `<span class="card${c[1] === 'h' || c[1] === 'd' ? ' red' : ''}">${c[0] === 'T' ? '10' : c[0]}${{ s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]}</span>`;
+  const bjCardHTML = c => `<span class="pcard${c[1] === 'h' || c[1] === 'd' ? ' red' : ''}">${c[0] === 'T' ? '10' : c[0]}${{ s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]}</span>`;
   function bjHTML(st) {
     st = st || bjFresh();
     const i = st.p.indexOf(myId), house = i >= 0 && i === st.hs, hide = st.ph === 'play';
-    const cards = (h, hideHole) => { const o = []; for (let k = 0; k < (h || '').length; k += 2) o.push(hideHole && k === 2 ? '<span class="card back">?</span>' : bjCardHTML(h.slice(k, k + 2))); return o.join(''); };
+    const cards = (h, hideHole) => { const o = []; for (let k = 0; k < (h || '').length; k += 2) o.push(hideHole && k === 2 ? '<span class="pcard back">?</span>' : bjCardHTML(h.slice(k, k + 2))); return o.join(''); };
     const tag = j => { const sv = st.sv[j], rs = st.rs[j]; return `${sv === 'bu' ? '<b class="bjtag bad">Bust</b>' : sv === 'bj' ? '<b class="bjtag good">Blackjack!</b>' : sv === 'st' && st.ph === 'play' ? '<b class="bjtag">Stand</b>' : ''}${rs ? `<b class="bjtag ${rs[0] === '+' ? 'good' : rs[0] === '-' ? 'bad' : ''}">${rs === 'push' ? 'Push' : rs + ' chips'}</b>` : ''}`; };
     const hn = st.p.length ? esc(st.nm[st.hs] || '') : '';
     const houseRow = st.p.length ? `<div class="bjr house"><div><b>\u{1F3A9} House: ${hn}${house ? ' (you)' : ''}</b> <small class="muted">${isCpu(st.p[st.hs]) ? '' : st.c[st.hs] + ' chips'}</small></div><div>${cards(st.hd[st.hs], hide)}${st.hd[st.hs] && !hide ? ` <b>${bjVal(st.hd[st.hs])}</b>` : ''} ${st.ph === 'done' ? tag(st.hs) : ''}</div></div>` : '';
