@@ -43,7 +43,7 @@
     ['What belongs to you, but other people use it more than you do?', ['name', 'your name', 'my name'], 'Everyone in this room knows yours.'],
     ['What has a ring but no finger?', ['phone', 'telephone', 'bell', 'doorbell', 'cell phone'], 'Hello? Who’s calling?']
   ];
-  const HOST_HASHES = () => Array.isArray(window.TT_HOST_HASHES) ? window.TT_HOST_HASHES : ['a8778bd074750e6d7e55ed3e9131bacbbb9b43daa3e8dc84a75b5b19aa6e4921'];
+  const HOST_HASHES = () => Array.isArray(window.TT_HOST_HASHES) ? window.TT_HOST_HASHES : ['f5a07719fac5818eac734c6780065793736172e0878db04cf1d92cce5af8c633'];
   const BIG_EXTRA = 15; // host code: 10 + 15 = 25 (website only; MAXP caps it)
   const passInfo = () => { const p = store.get('pass'); return p && Date.now() - p.at < PASS_MS ? { n: Math.max(1, Math.min(p.big ? BIG_EXTRA : PASS_MAX, p.n | 0)), big: !!p.big, until: p.at + PASS_MS } : null; };
   const roomCap = () => { const p = passInfo(); return Math.min(MAXP, p ? RIDDLE_CAP + p.n : H?.rid ? RIDDLE_CAP : FREE_CAP); };
