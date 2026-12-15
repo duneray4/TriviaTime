@@ -27,6 +27,28 @@
     set(k, v) { try { localStorage.setItem('ttmp.' + k, JSON.stringify(v)); } catch { } },
     del(k) { try { localStorage.removeItem('ttmp.' + k); } catch { } }
   };
+  /* ---------- Party Pass: free rooms hold 8; a riddle unlocks 10; a Ko-fi pass code adds $1 per extra player (up to 5 more) for 24 hours ---------- */
+  const FREE_CAP = 8, RIDDLE_CAP = 10, PASS_MAX = 5, PASS_MS = 24 * 3600e3;
+  const KOFI = () => window.KOFI_URL || (typeof KOFI_URL !== 'undefined' ? KOFI_URL : '') || 'https://ko-fi.com/triviatime';
+  const PASS_HASHES = () => Array.isArray(window.TT_PASS_HASHES) ? window.TT_PASS_HASHES : ['1ed883918102ed5670e24187e909c4f3b26a2ed9f928559d1a0d06635ac6b474'];
+  const PARTY_RIDDLES = [
+    ['What has a head and a tail but no body?', ['coin', 'penny', 'quarter', 'dime', 'nickel'], 'Check your pocket. Heads or tails?'],
+    ['What has lots of teeth but never bites?', ['comb', 'zipper', 'saw'], 'You might use it on your hair.'],
+    ['What runs but never walks, and has a mouth but never talks?', ['river', 'stream', 'creek'], 'It flows to the sea.'],
+    ['What has a thumb and four fingers but isn’t alive?', ['glove', 'gloves', 'mitten'], 'You wear it in winter.'],
+    ['What can travel around the world while staying in one corner?', ['stamp', 'postage stamp'], 'Look at an envelope.'],
+    ['What has words but never speaks?', ['book', 'books'], 'You might find it on a shelf.'],
+    ['What has four legs but can’t walk?', ['table', 'chair', 'desk', 'bed'], 'You might eat dinner at it.'],
+    ['What gets bigger the more you take away from it?', ['hole', 'ditch', 'pit'], 'Grab a shovel.'],
+    ['What belongs to you, but other people use it more than you do?', ['name', 'your name', 'my name'], 'Everyone in this room knows yours.'],
+    ['What has a ring but no finger?', ['phone', 'telephone', 'bell', 'doorbell', 'cell phone'], 'Hello? Who’s calling?']
+  ];
+  const passInfo = () => { const p = store.get('pass'); return p && Date.now() - p.at < PASS_MS ? { n: Math.max(1, Math.min(PASS_MAX, p.n | 0)), until: p.at + PASS_MS } : null; };
+  const roomCap = () => { const p = passInfo(); return Math.min(MAXP, p ? RIDDLE_CAP + p.n : H?.rid ? RIDDLE_CAP : FREE_CAP); };
+  const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  async function checkPass(code) {
+    try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normCode(code))); const h = Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); return PASS_HASHES().includes(h); } catch { return false; }
+  }
   const rid = n => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join('');
   const myId = location.hash === '#mock' ? rid(10) : store.get('pid') || (() => { const i = rid(10); store.set('pid', i); return i; })();
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -646,6 +668,7 @@
     if (H.cfg.teams) assignTeams();
     if (H.mu?.length) st.mu = H.mu.slice(0, MAXP);
     if (H.kk?.length) st.kk = H.kk.slice(-6);
+    st.cap = roomCap(); if (H.wt && Object.keys(H.wt).length) st.wt = Object.entries(H.wt).slice(0, 8);
     if (H.ph === 'spk' && H.tn) {
       const cur = H.tn.rounds[H.tn.rounds.length - 1] || [];
       st.tn = { g: H.tn.g, ch: H.tn.ch ? mgName(H.tn.ch) : '', chid: H.tn.ch || '', r: H.tn.rounds.length,
@@ -1000,7 +1023,10 @@
       if ((H.kk || []).includes(id)) continue; // removed by the host
       seen.add(id);
       const v = String(pr.v || '').slice(0, 24);
-      if (!H.pl[id]) { if (Object.keys(H.pl).length >= MAXP) continue; H.pl[id] = { n, v, sc: 0, last: null, on: true, used: '' }; changed = true; sfx('join'); }
+      if (!H.pl[id]) {
+        if (Object.values(H.pl).filter(q => q.on).length >= roomCap()) { if ((H.wt = H.wt || {})[id] !== n) { H.wt[id] = n; changed = true; sfx('join'); } continue; }
+        if (H.wt?.[id]) delete H.wt[id];
+        H.pl[id] = { n, v, sc: 0, last: null, on: true, used: '' }; changed = true; sfx('join'); }
       else if (!H.pl[id].on || H.pl[id].n !== n || H.pl[id].v !== v) { H.pl[id].on = true; H.pl[id].n = n; H.pl[id].v = v; changed = true; }
       { const ti = typeof pr.ti === 'string' ? pr.ti.slice(0, 24) : null, cp = typeof pr.cp === 'string' ? pr.cp.trim().slice(0, 40) || null : null, P = H.pl[id]; if (P && (P.ti !== ti || P.cp !== cp)) { P.ti = ti; P.cp = cp; changed = true; } }
       if (H.ph === 'lobby' && pr.tp && pr.tp.k === H.lb) { const c = Math.max(0, Math.min(9999, Number(pr.tp.c) | 0)); if ((H.taps[id] || 0) !== c) { H.taps[id] = c; changed = true; } }
@@ -1012,6 +1038,7 @@
       const a = pr.a;
       if (a && typeof a.k === 'string' && hostRecord(id, a.k, a.k === 'tb' ? Number(a.c) : typeof a.c === 'string' ? a.c : a.c | 0)) changed = true;
     }
+    for (const id in H.wt || {}) if (!seen.has(id) || H.pl[id]) { delete H.wt[id]; changed = true; }
     for (const id in H.pl) if (id !== myId && H.pl[id].on && !seen.has(id)) { H.pl[id].on = false; mgFree(id); if (H.ph === 'spk') spkForfeit(id); changed = true; }
     if (changed) broadcast();
   }
@@ -1139,6 +1166,30 @@
     const here = new Set(s.pl.filter(p => p.on).map(p => slug(p.n)));
     return `<p class="muted">${esc(s.cfg.season)} regulars (✓ = here now)</p><div class="chips">${c.l.map(r => `<span class="chip${here.has(slug(r.n)) ? ' done' : ''}">${avatarHTML(r.v, r.n, 22)} ${esc(r.n)}${here.has(slug(r.n)) ? ' ✓' : ''}</span>`).join('')}</div>`;
   }
+  const untilTxt = t => new Date(t).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  function partyHTML(s) { // host only, in the lobby: room size, riddle unlock, Party Pass
+    if (mode !== 'host' || !H || !s) return '';
+    const on = (s.pl || []).filter(p => p.on).length, cap = s.cap || roomCap(), wt = s.wt || [], pi = passInfo();
+    const waiting = wt.length ? `<p><b>${wt.map(w => esc(w[1])).join(', ')}</b> ${wt.length === 1 ? 'is' : 'are'} waiting to get in. The room is full at ${cap}.</p>` : '';
+    if (!wt.length && on < cap - 1 && !pi) return '';
+    const msg = me.prMsg ? `<p class="mgwarn">${esc(me.prMsg)}</p>` : '';
+    let body = '';
+    if (cap < RIDDLE_CAP) {
+      if (H.prq == null) H.prq = Math.random() * PARTY_RIDDLES.length | 0;
+      const r = PARTY_RIDDLES[H.prq];
+      body = `<p class="muted">Free rooms hold ${FREE_CAP} people. Solve this riddle to unlock 2 more spots, free.</p><p class="big">“${esc(r[0])}”</p>
+<form data-f="prid" class="two" style="gap:10px;align-items:end"><label>Your answer<input name="ans" maxlength="40" autocomplete="off" required></label><button>Unlock</button></form>
+<p><button type="button" class="ghost" data-a="prhint">\u{1F50D} Need a clue?</button></p>${me.prHint === H.prq ? `<p class="muted">Clue: ${esc(r[2])}</p>` : ''}${msg}`;
+    } else if (cap < RIDDLE_CAP + PASS_MAX) {
+      const pick = Math.max(1, Math.min(PASS_MAX, (pi?.n || 0) + Math.max(1, wt.length)));
+      body = `${pi ? `<p>✅ Party Pass on: the room holds ${cap} until ${untilTxt(pi.until)}. Paid for more? Enter the code again with the new total.</p>` : `<p class="muted">The room holds ${cap}. For more people, get a <b>Party Pass</b>: $1 per extra player, up to 5 more ($5 total). It lasts 24 hours on this device.</p>`}
+<ol class="muted" style="margin:6px 0 10px 18px;padding:0"><li>Tap the button below and buy 1 coffee ($1) for each extra player.</li><li>Your Ko-fi thank-you message shows the pass code.</li><li>Type the code here and pick how many extra players you paid for.</li></ol>
+<p><a class="btn" href="${esc(KOFI())}" target="_blank" rel="noopener">☕ Get a Party Pass on Ko-fi</a></p>
+<form data-f="ppass" class="two" style="gap:10px;align-items:end"><label>Pass code<input name="code" maxlength="30" autocomplete="off" autocapitalize="characters" required></label><label>Extra players<select name="n">${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === pick ? ' selected' : ''}>${n} ($${n})</option>`).join('')}</select></label><button>Use pass</button></form>${msg}`;
+    } else body = `<p>✅ Party Pass on: the room holds the max of ${cap} until ${untilTxt(pi.until)}.</p>`;
+    return `<div class="card party"><h3>\u{1F389} Room size: ${on} of ${cap}</h3>${waiting}${body}</div>`;
+  }
+  function partyRefresh() { const pa = ui && $('#tt-party', ui); if (pa && view) { const h = partyHTML(view); pa.innerHTML = h; pa.dataset.h = h; } }
   const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const bdRow = (i, v, n, big, small) => `<div class="row"><b>${i + 1}</b><span class="who">${avatarHTML(v, n, 26)} <span>${esc(n)}${small ? `<br><small class="muted">${small}</small>` : ''}</span></span><b>${big}</b></div>`;
   const monthName = () => new Date().toLocaleString(undefined, { month: 'long', year: 'numeric' });
@@ -1328,6 +1379,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .muted{opacity:.75}
 .ttmp button,.ttmp input,.ttmp select{font:inherit;font-size:16px;border-radius:14px;min-height:48px}
 .ttmp button{cursor:pointer;border:0;padding:10px 18px;background:var(--tt-accent,#ffcf33);color:#1b1440;font-weight:700;transition:transform .12s}
+.ttmp a.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:14px;background:var(--tt-accent,#ffcf33);color:#1b1440;font-weight:700;text-decoration:none}.ttmp .party{border:2px solid rgba(255,207,51,.5)}
 .ttmp button:active{transform:scale(.97)}
 .ttmp button.ghost{background:rgba(255,255,255,.12);color:inherit}
 .ttmp button:disabled{opacity:.45;cursor:default}
@@ -1506,6 +1558,21 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
   function onSubmit(e) {
     e.preventDefault();
     const f = e.target, d = Object.fromEntries(new FormData(f));
+    if (f.dataset.f === 'prid' && H) {
+      const r = PARTY_RIDDLES[H.prq ?? 0], strip = x => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/^(an?|the|your|my) /, '').replace(/s$/, '');
+      if (r && r[1].some(x => strip(x) === strip(d.ans || ''))) { H.rid = 1; me.prMsg = ''; sfx('win'); confetti(80); broadcast(); if (room?.peers) hostOnPeers(room.peers()); partyRefresh(); }
+      else { me.prMsg = 'Not quite. Try again!'; partyRefresh(); }
+      return;
+    }
+    if (f.dataset.f === 'ppass' && H) {
+      const n = Math.max(1, Math.min(PASS_MAX, +d.n || 1));
+      checkPass(d.code).then(ok => {
+        if (ok) { store.set('pass', { at: Date.now(), n }); me.prMsg = ''; sfx('win'); confetti(100); if (H) { broadcast(); if (room?.peers) hostOnPeers(room.peers()); } }
+        else me.prMsg = 'That code didn’t work. Check your Ko-fi thank-you message.';
+        partyRefresh();
+      });
+      return;
+    }
     if (f.dataset.f === 'crewadd') { const n = String(d.crew || '').trim().slice(0, 30); if (slug(n)) { rememberCrew(n); boardsShow('crew:' + n); f.reset(); } return; }
     if (f.dataset.f === 'wg') {
       if (!view || view.ph !== 'wg') return;
@@ -1549,6 +1616,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     // unlock audio on first gesture
     if (!actx && !store.get('mute') && typeof window.TT_SFX !== 'function') { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { } }
     const a = b.dataset.a;
+    if (a === 'prhint') { if (H) me.prHint = H.prq; partyRefresh(); return; }
     if (a === 'bd') { boardsShow(b.dataset.k); return; }
     if (a === 'crewdel') { forgetCrew(b.dataset.n); boardsShow('daily'); return; }
     if (a === 'resume') { const s = store.get('host'); if (s) resumeHost(s); }
@@ -1628,6 +1696,10 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
       offPeers?.(); room?.leave().catch(() => { }); room = null; mode = null; videoStop();
       m.innerHTML = `<p class="big">The host removed you from this room.</p><button class="ghost" data-a="menu">Back to Play with friends</button>`; return;
     }
+    if (mode === 'player' && Array.isArray(s.wt) && s.wt.some(w => w[0] === myId) && !(s.pl || []).some(p => p.id === myId)) {
+      const h = `<p class="center muted">Room ${esc(s.code)}</p><h2 class="center">The room is full</h2><p class="center">This room holds ${s.cap || FREE_CAP} people right now. Hang tight: the host can unlock more spots, and you’ll be let in automatically.</p><div class="spin"></div>`;
+      if (m.dataset.h !== h) { m.innerHTML = h; m.dataset.h = h; } return;
+    }
     if (s.ph === 'q' && s.lc && s.lc !== lastLc) { lastLc = s.lc; floatEmoji('\u23F0', 'Last call! 5 seconds', null); sfx('tick'); }
     if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); if (s.q?.p?.k === 'tune') setTimeout(() => view && view.ph === 'q' && playTune(view.q?.p), 400); }
     if (newPhase && s.ph !== 'q') { try { window.TT_stopTune?.(); } catch { } }
@@ -1648,7 +1720,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
       const tapHTML = `<div class="taprace"><b>Waiting-room tap race</b> <span class="muted">Tap as fast as you can!</span>${s.tp ? `<ol>${s.tp.map(([n, c]) => `<li>${esc(n)} <b>${Number(c) | 0}</b></li>`).join('')}</ol>` : ''}</div>`;
       const manage = mode === 'host' && others.some(p => p.id !== myId) ? `<details class="manage"><summary>Manage players</summary>${others.filter(p => p.id !== myId).map(p => `<div class="mrow"><span>${esc(p.n)}</span><button type="button" class="ghost" data-a="mute" data-id="${esc(p.id)}">${(s.mu || []).includes(p.id) ? 'Unmute sounds' : 'Mute sounds'}</button><button type="button" class="ghost" data-a="kick" data-id="${esc(p.id)}">Remove</button></div>`).join('')}</details>` : '';
       const playersHTML = `<h3>Players (${others.length})</h3>${s.cfg.teams && others.length ? `${[0, 1].map(t => `<div class="team t${t}"><b>${TEAMS[t]}</b><div class="chips">${others.filter(p => p.t === t).map(chip).join('') || '<span class="muted">nobody yet</span>'}</div></div>`).join('')}${mode === 'host' ? '<p class="muted center">Tap a name to move them to the other team.</p>' : ''}` : `<div class="chips">${others.map(chip).join('') || '<span class="muted">Nobody yet…</span>'}</div>`}${tapHTML}${manage}`;
-      if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { const pe = $('#tt-players', m), open = pe.querySelector('details.manage')?.open; if (pe.dataset.h !== playersHTML) { pe.innerHTML = playersHTML; pe.dataset.h = playersHTML; if (open) pe.querySelector('details.manage')?.setAttribute('open', ''); } mgRender(s); return; }
+      if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { const pe = $('#tt-players', m), open = pe.querySelector('details.manage')?.open; if (pe.dataset.h !== playersHTML) { pe.innerHTML = playersHTML; pe.dataset.h = playersHTML; if (open) pe.querySelector('details.manage')?.setAttribute('open', ''); } const pa = $('#tt-party', m), ph = partyHTML(s); if (pa && pa.dataset.h !== ph) { pa.innerHTML = ph; pa.dataset.h = ph; } mgRender(s); return; }
       m.dataset.cj = cj; me.wgk = null; me.wgv = null;
       if (newPhase || me.tapK !== s.lb) { me.tapK = s.lb; me.tap = 0; }
       const chk = (k, label) => `<label class="tog"><input type="checkbox" data-cfg="${k}"${s.cfg[k] ? ' checked' : ''}> ${label}</label>`;
@@ -1669,6 +1741,7 @@ ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT
       m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
 <p class="center">${mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
 <div class="card" id="tt-players">${playersHTML}</div>
+${mode === 'host' ? `<div id="tt-party">${partyHTML(s)}</div>` : ''}
 ${mode === 'host' && !H?.playing ? '' : `<button type="button" class="tapbtn" data-a="tap">TAP! <span id="tt-tapn">${me.tap || 0}</span></button>`}
 <div class="card" id="tt-mg"></div>
 <p class="center muted">${summary}</p>${settings}`;
