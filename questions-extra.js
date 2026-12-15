@@ -4533,7 +4533,7 @@ window.TT_Q_EXTRA = {
    ["Which country won Eurovision 2026?","Bulgaria","Sweden","Israel","Ukraine"],
    ["Which city hosted Eurovision 2026?","Vienna","Basel","Malmö","Liverpool"],
    ["Who directed the 2026 film Wuthering Heights?","Emerald Fennell","Greta Gerwig","Sofia Coppola","Olivia Wilde"],
-   ["Who play Cathy and Heathcliff in the 2026 Wuthering Heights?","Margot Robbie and Jacob Elordi","Anya Taylor-Joy and Timothée Chalamet","Florence Pugh and Paul Mescal","Zendaya and Austin Butler"],
+   ["Who plays Cathy and Heathcliff in the 2026 Wuthering Heights?","Margot Robbie and Jacob Elordi","Anya Taylor-Joy and Timothée Chalamet","Florence Pugh and Paul Mescal","Zendaya and Austin Butler"],
    ["Who plays Michael Jackson in the biopic Michael?","Jaafar Jackson","Prince Jackson","Austin Butler","Rami Malek"],
    ["Which Ryan Gosling space movie came out in 2026?","Project Hail Mary","Interstellar 2","The Fall Guy 2","Arrival 2"],
    ["Which Hunger Games prequel hit theaters in November 2026?","Sunrise on the Reaping","The Ballad of Songbirds and Snakes","Mockingjay Part 3","Catching Fire: Rebirth"],
