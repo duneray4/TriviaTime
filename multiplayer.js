@@ -562,7 +562,7 @@
   })();
   Object.assign(MG, MG2);
   const MG_KEYS = ['ttt', 'c4', 'ck', 'ch', 'db', 'man', 'bs', 'mm', 'rps', 'hl', 'hm', 'ws', 'rd'];
-  const SPK_KEYS = ['ttt', 'c4', 'ck', 'ch']; // the Speakeasy runs the classic board games
+  const SPK_KEYS = MG_KEYS; // every 2-player mini game can be a Speakeasy tournament
   /* ---------- lobby mini games: computer player (runs in the browser; Easy = mostly random, Medium = short look-ahead, Hard = deeper search) ---------- */
   const MGAI = (() => {
     const pick = a => a[Math.random() * a.length | 0];
@@ -978,7 +978,7 @@
       const cur = H.tn.rounds[H.tn.rounds.length - 1] || [];
       st.tn = { g: H.tn.g, ch: H.tn.ch ? mgName(H.tn.ch) : '', chid: H.tn.ch || '', r: H.tn.rounds.length,
         rs: H.tn.rounds.map(ms => ms.map(m => [m.nm[0], m.nm[1], m.w === 0 || m.w === 1 ? m.w : -1, m.bye ? 1 : 0])),
-        m: cur.map(m => m.bye ? { bye: 1, p: m.p, nm: m.nm } : { p: m.p, nm: m.nm, b: m.b, t: m.t, w: m.w, lm: m.lm, wl: m.wl, chk: m.chk, j: m.j, cr: m.cr, n: m.n, dr: m.dr || 0, ff: m.ff || 0 }) };
+        m: cur.map(m => m.bye ? { bye: 1, p: m.p, nm: m.nm } : (({ rs, lft, ...o }) => ({ ...o, dr: m.dr || 0, ff: m.ff || 0 }))(m)) };
     }
     if (H.ph === 'lobby' && H.mg) { const mg = {}; for (const g of MG_KEYS) if (H.mg[g] && (H.mg[g].p[0] || H.mg[g].p[1])) mg[g] = H.mg[g]; if (H.mg.bj?.p?.length) mg.bj = bjPublic(H.mg.bj); if (Object.keys(mg).length) st.mg = mg; }
     if (H.ph === 'lobby') { st.lb = H.lb; const tp = Object.entries(H.taps || {}).filter(([id, c]) => c > 0 && H.pl[id]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (tp.length) st.tp = tp.map(([id, c]) => [String(H.pl[id].n).slice(0, 16), c]); }
@@ -1192,7 +1192,7 @@
     const M = ms.find(m => !m.bye && m.p.includes(id) && m.w !== 0 && m.w !== 1); if (!M) return false;
     M.w = 1 - M.p.indexOf(id); M.ff = 1; spkDecided(ms, M); return true;
   }
-  const cpuTimers = new WeakMap();
+  const cpuTimers = new WeakMap(), spkWrap = new WeakMap();
   function mgCpuTick(S, after) { // computer players move after a short "thinking" pause; timed games (Reaction Duel) tick here too
     if (!S) return;
     const T = cpuTimers.get(S) || {}; cpuTimers.set(S, T);
@@ -1245,6 +1245,7 @@
     presence(p);
     render(s);
     if (H.ph === 'lobby' && H.mg) mgCpuTick(H.mg, broadcast);
+    if (H.ph === 'spk' && H.tn && MG[H.tn.g]?.tick) for (const M of H.tn.rounds[H.tn.rounds.length - 1] || []) if (!M.bye) { let W = spkWrap.get(M); if (!W) { W = { [H.tn.g]: M }; spkWrap.set(M, W); } mgCpuTick(W, broadcast); }
   }
   function hostStartRound() {
     if (H.ph === 'lobby') H.mg = {}; // mini games end when the trivia starts
@@ -2000,6 +2001,12 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
       });
       return;
     }
+    if (f.dataset.f === 'spkws') {
+      const v = String(d.w || '').toUpperCase().replace(/[^A-Z]/g, ''), ms = view?.tn?.m || [], mi = ms.findIndex(m => (m.p || []).includes(myId)), M = ms[mi];
+      const inp = f.querySelector('input'); if (inp) inp.value = '';
+      if (M && !M.bye && M.w == null && v) { if (v === M.wd) spkSend(mi, v); else { me.spkMiss = Date.now(); floatEmoji('\u274C', 'Not quite!', null); } }
+      return;
+    }
     if (f.dataset.f === 'mgws') {
       const v = String(d.w || '').toUpperCase().replace(/[^A-Z]/g, ''), st = mgView()?.mg?.ws; if (!st || !v) return;
       const inp = f.querySelector('input'); if (inp) inp.value = '';
@@ -2372,6 +2379,7 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
   }
   /* the Speakeasy, player side */
   function spkBoardHTML(g, M, seat, sel, playable) {
+    if (MG[g].view) { const h = MG[g].view({ ...M, nm: M.nm || ['', ''] }, playable ? seat : -1, playable && M.w == null && (MG[g].simul || seat === M.t)); return playable ? h.replace(/data-a="mgm"/g, 'data-a="spkm"').replace('data-f="mgws"', 'data-f="spkws"') : h.replace(/data-a="mgm"[^>]*/g, 'disabled').replace(/<form data-f="mgws"[\s\S]*?<\/form>/, ''); }
     const myTurn = playable && M.w == null && seat === M.t;
     let targets = [], s2 = sel;
     if (myTurn && g === 'ck' && M.j >= 0) s2 = M.j;
@@ -2387,9 +2395,9 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     if (T.ch) main = `<div class="spkch"><div class="tro">\u{1F3C6}</div><h2>${esc(T.ch)}</h2><p>is the champion of the Speakeasy!</p></div>`;
     else if (M && M.bye) main = `<p class="center big">You have a bye this round. Sit back and enjoy a drink \u{1F378}</p>`;
     else if (M) {
-      const seat = M.p.indexOf(myId), nm = i => esc(M.nm[i] || ''), myTurn = M.w == null && seat === M.t;
+      const seat = M.p.indexOf(myId), nm = i => esc(M.nm[i] || ''), myTurn = M.w == null && (MG[g].simul || seat === M.t);
       if (me.spkN !== T.r + ':' + mine + ':' + M.n) { me.spkN = T.r + ':' + mine + ':' + M.n; me.spkSel = null; }
-      const st = M.w === 'd' ? 'Draw! Replaying with sides swapped\u2026' : M.w === 0 || M.w === 1 ? (M.p[M.w] === myId ? `You win${M.ff ? ' (your opponent left)' : ''}! On to the next round \u{1F389}` : `${nm(M.w)} wins. You\u2019re out, but stick around and watch!`) : myTurn ? `Your move${M.chk ? ' (check!)' : ''}${g === 'ck' && M.j >= 0 ? '. Keep jumping!' : ''}` : `${nm(M.t)} is thinking\u2026`;
+      const st = M.w === 'd' ? 'Draw! Replaying with sides swapped\u2026' : M.w === 0 || M.w === 1 ? (M.p[M.w] === myId ? `You win${M.ff ? ' (your opponent left)' : ''}! On to the next round \u{1F389}` : `${nm(M.w)} wins. You\u2019re out, but stick around and watch!`) : MG[g].status ? MG[g].status(M, seat) : myTurn ? `Your move${M.chk ? ' (check!)' : ''}${g === 'ck' && M.j >= 0 ? '. Keep jumping!' : ''}` : `${nm(M.t)} is thinking\u2026`;
       main = `<div class="spkm"><div class="mgh"><b>Your match</b><span>${marks[0]}: ${nm(0)} \u00B7 ${marks[1]}: ${nm(1)}</span>${M.dr ? `<small class="muted">Replay #${M.dr + 1} after a draw</small>` : ''}</div><p class="center mgs${myTurn ? ' go' : ''}">${st}</p>${spkBoardHTML(g, M, seat, me.spkSel, true)}</div>`;
     } else main = `<p class="center">You\u2019re watching. Tap a match below to follow it.</p>`;
     let watch = '';
@@ -2400,13 +2408,15 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     const bracket = `<div class="spkbr">${T.rs.map((ms2, k) => `<div class="col"><h4>${rname(k, totalRounds)}</h4>${ms2.map(m => `<div class="bm">${m[3] ? `<span class="w">${esc(m[0])}</span><span class="muted">bye</span>` : `<span class="${m[2] === 0 ? 'w' : m[2] === 1 ? 'l' : ''}">${esc(m[0])}</span><span class="${m[2] === 1 ? 'w' : m[2] === 0 ? 'l' : ''}">${esc(m[1])}</span>`}</div>`).join('')}</div>`).join('')}${T.ch ? `<div class="col"><h4>Champion</h4><div class="bm"><span class="w">\u{1F3C6} ${esc(T.ch)}</span></div></div>` : ''}</div>`;
     return `<div class="spkh"><small>Welcome to</small><h2>The Speakeasy</h2><p>${MG[g].name} tournament${T.ch ? '' : ` \u00B7 ${rname(T.r - 1, totalRounds)}`}</p></div>${main}${watch}${live ? `<h3 class="spkt">Other tables</h3><div class="spkls">${live}</div>` : ''}<h3 class="spkt">The bracket</h3>${bracket}${mode === 'host' ? '' : '<p class="center muted">The host can take everyone back to trivia at any time.</p>'}`;
   }
+  function spkSend(mi, m) { sfx('pick'); if (mode === 'host') { if (hostSpkMove(myId, mi, m)) broadcast(); } else presence({ mg: { k: rid(6), g: view?.tn?.g, a: 'mv', m, tm: mi } }); }
   function spkClick(a, b) {
     const s = view; if (!s || s.ph !== 'spk' || !s.tn) return;
     if (a === 'spkw') { me.spkWatch = +b.dataset.i >= 0 ? +b.dataset.i : null; render(s.raw, s.recv, true); return; }
-    if (a !== 'spkc') return;
+    if (a !== 'spkc' && a !== 'spkm') return;
     const g = s.tn.g, ms = s.tn.m || [], mi = ms.findIndex(m => (m.p || []).includes(myId)), M = ms[mi];
-    if (!M || M.bye || M.w != null || M.p.indexOf(myId) !== M.t || s.tn.ch) return;
-    const i = +b.dataset.i, send = m => { sfx('pick'); if (mode === 'host') { if (hostSpkMove(myId, mi, m)) broadcast(); } else presence({ mg: { k: rid(6), g, a: 'mv', m, tm: mi } }); };
+    if (!M || M.bye || M.w != null || (!MG[g].simul && M.p.indexOf(myId) !== M.t) || s.tn.ch) return;
+    const i = +b.dataset.i, send = m => spkSend(mi, m);
+    if (a === 'spkm') { send(b.dataset.m); render(s.raw, s.recv, true); return; }
     if (g === 'ttt' || g === 'c4') send(i);
     else {
       const L = MG[g].legal(M, M.t), from = g === 'ck' && M.j >= 0 ? M.j : me.spkSel;
