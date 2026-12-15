@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TriviaTime</title>
-<meta name="claude:search" content="TriviaTime is a game-show style trivia quiz you play on your phone or computer. Play alone or live with friends using a room code. Pick from 20 categories or Random, choose Easy, Medium or Hard, and answer timed multiple-choice questions in rounds of five, with a scoreboard after each round. It looks like a bright TV quiz stage with marquee lights, sound effects and animations, much like a pub quiz or trivia night app. Players choose a cartoon avatar, can switch on power-ups, write custom rounds of their own questions, and compete on a monthly season leaderboard. It also has picture rounds (emoji puzzles, flags), a name-that-tune round, a final wager, badges and a daily challenge. Backgrounds include a game show stage, movie theater, trivia bar, outer space and under the ocean.">
+<meta name="claude:search" content="TriviaTime is a game-show style trivia quiz you play on your phone or computer. Play alone or live with friends using a room code. Pick from dozens of categories or Random, choose Easy, Medium or Hard, and answer timed multiple-choice questions in rounds of five, with a scoreboard after each round. It looks like a bright TV quiz stage with marquee lights, sound effects and animations, much like a pub quiz or trivia night app. Players choose a cartoon avatar, can switch on power-ups, write custom rounds of their own questions, and compete on a monthly season leaderboard. It also has picture rounds (emoji puzzles, flags), a name-that-tune round, a final wager, badges and a daily challenge. Backgrounds include a game show stage, movie theater, trivia bar, outer space and under the ocean.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -157,16 +157,16 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{colo
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1797316133"></script>
-<script src="questions-extra.js?v=1797316133"></script>
-<script src="flags.js?v=1797316133"></script>
-<script src="tunes.js?v=1797316133"></script>
-<script src="questions-picture.js?v=1797316133"></script>
-<script src="questions-daily.js?v=1797316133"></script>
-<script src="themes.js?v=1797316133"></script>
-<script src="avatars.js?v=1797316133"></script>
-<script src="firebase-config.js?v=1797316133"></script>
-<script src="multiplayer.js?v=1797316133"></script>
+<script src="questions.js?v=1797317459"></script>
+<script src="questions-extra.js?v=1797317459"></script>
+<script src="flags.js?v=1797317459"></script>
+<script src="tunes.js?v=1797317459"></script>
+<script src="questions-picture.js?v=1797317459"></script>
+<script src="questions-daily.js?v=1797317459"></script>
+<script src="themes.js?v=1797317459"></script>
+<script src="avatars.js?v=1797317459"></script>
+<script src="firebase-config.js?v=1797317459"></script>
+<script src="multiplayer.js?v=1797317459"></script>
 <script>
 {
 const Q = {};
@@ -371,10 +371,15 @@ function matchAnswer(typed, answer, alts){
     return allow > 0 && lev(t, n) <= allow;
   });
 }
+const qKey = t => { let h = 2166136261; for (const ch of String(t)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h.toString(36); };
+const seenGet = () => { const v = store.get('tt_seen', ''); return new Set(typeof v === 'string' && v ? v.split(',') : []); };
+const seenPut = set => { let a = [...set]; if (a.length > 6000) a = a.slice(a.length - 6000); store.set('tt_seen', a.join(',')); };
 function pick(cat, d){
-  let p = pool(cat, d), fresh_ = p.filter(x => !S.used[x.id]);
-  if (fresh_.length < PER_ROUND) { p.forEach(x => delete S.used[x.id]); fresh_ = p; }
-  return shuffle(fresh_).slice(0, PER_ROUND).map(x => {
+  // Questions this device has already seen are skipped until the whole pool has been played.
+  let p = pool(cat, d), seen = seenGet(), key = x => qKey(x.q[0] + '|' + (x.pic ? x.pic.v : '')), fresh_ = p.filter(x => !S.used[x.id] && !seen.has(key(x)));
+  if (fresh_.length < PER_ROUND) { p.forEach(x => seen.delete(key(x))); fresh_ = p.filter(x => !S.used[x.id]); if (fresh_.length < PER_ROUND) { p.forEach(x => delete S.used[x.id]); fresh_ = p; } }
+  const chosen = shuffle(fresh_).slice(0, PER_ROUND); chosen.forEach(x => seen.add(key(x))); seenPut(seen);
+  return chosen.map(x => {
     S.used[x.id] = 1;
     const [text, right, ...wrong] = x.q;
     if (x.typed) return {c: x.c, text, right, alts: wrong.filter(Boolean), typed: true, opts: [], custom: true};
@@ -413,7 +418,7 @@ const view = {
     return `<section class="screen">
       <div class="marquee">${bulbs()}<div class="inner">
         <span class="qmark" style="left:6%;top:-8%">?</span><span class="qmark" style="right:4%;bottom:-20%;transform:rotate(14deg)">?</span>
-        <div><div class="logo">Trivia<span>Time</span></div><p class="tag">${CATS.length + PCATS.length} categories · ${CATS.reduce((n,c)=>n+Q[c].e.length+Q[c].m.length+Q[c].h.length,0) + PCATS.reduce((n,c)=>n+PIC[c].e.length+PIC[c].m.length+PIC[c].h.length,0)} questions</p></div>
+        <div><div class="logo">Trivia<span>Time</span></div><p class="tag">Solo or live with friends</p></div>
       </div></div>
       <div class="home-actions">
         <button class="big" data-go="setup">Play solo</button>
