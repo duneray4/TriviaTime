@@ -6,5 +6,5 @@ window.TT_FIREBASE = {
   projectId: "triviatime-3000",
   storageBucket: "triviatime-3000.firebasestorage.app",
   messagingSenderId: "809803552936",
-  appId: "1:809803552936:web:bc2005aee19fc421080a9d"
+  appId: "1:809803552936:web:bc2005aee19fc421080a9d", measurementId: "G-05HD74N5KF"
 };
