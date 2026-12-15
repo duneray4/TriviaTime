@@ -6,8 +6,18 @@
   'use strict';
   const cfg = window.TT_FIREBASE;
   if (!cfg) return;
-  const RIDDLE = 'The more of me you take, the more you leave behind. What am I?';
-  const ANSWERS = ['footsteps', 'steps', 'footprints', 'foot steps', 'foot prints'];
+  const RIDDLES = [ // [riddle, accepted answers, hint]
+    ['The more of me you take, the more you leave behind. What am I?', ['footsteps', 'steps', 'footprints', 'foot steps', 'foot prints'], 'Think about walking on a sandy beach.'],
+    ['What has keys but can’t open a single lock?', ['piano', 'keyboard', 'a piano', 'a keyboard'], 'It makes music, or you type on it.'],
+    ['What gets wetter the more it dries?', ['towel', 'a towel'], 'You grab one after a shower.'],
+    ['What has hands but can’t clap?', ['clock', 'watch', 'a clock', 'a watch'], 'Tick tock.'],
+    ['What has to be broken before you can use it?', ['egg', 'an egg', 'eggs'], 'Breakfast, sunny side up.'],
+    ['I’m tall when I’m young and short when I’m old. What am I?', ['candle', 'a candle'], 'Birthday cakes have them.'],
+    ['What has a neck but no head?', ['bottle', 'a bottle'], 'You might find a message in one.'],
+    ['What can you catch but not throw?', ['cold', 'a cold', 'the flu', 'flu'], 'Achoo!'],
+    ['What has one eye but can’t see?', ['needle', 'a needle'], 'Used for sewing.'],
+    ['What goes up but never comes down?', ['age', 'your age', 'my age'], 'It goes up by one on your birthday.']
+  ];
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim().replace(/^(a|an|the|my|your) /, '');
 
   let dbP = null;
@@ -37,6 +47,7 @@ body.tt-live .ttfb-k{display:none}
 .ttfb button.g{background:rgba(255,255,255,.12);color:#fff}
 .ttfb .row{display:flex;gap:10px;flex-wrap:wrap}.ttfb .row>*{flex:1}
 .ttfb .stars{display:flex;gap:6px}.ttfb .stars button{flex:none;width:48px;background:rgba(255,255,255,.1);font-size:22px;padding:0}.ttfb .stars button.on{background:#ffcf33}
+.ttfb .hint{align-self:center;min-height:40px;font-size:14px}.ttfb .hintp{text-align:center;color:#ffcf33}
 .ttfb .shake{animation:ttfbS .35s}@keyframes ttfbS{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}`;
 
   function mountKey() {
@@ -53,17 +64,20 @@ body.tt-live .ttfb-k{display:none}
   }
   function openRiddle() {
     if (sessionStorage.getItem('ttfb_ok')) return openForm();
+    const [RIDDLE, ANSWERS, HINT] = RIDDLES[Math.random() * RIDDLES.length | 0];
     const w = shell(`<h2>\u{1F50D} You found something…</h2><p>Only those who solve this riddle may pass:</p><p><b>${RIDDLE}</b></p>
 <form><input name="a" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" required></form>
-<div class="row"><button type="button" class="g" data-fbx>Never mind</button><button type="button" data-fbgo>Answer</button></div><p class="m" data-fbmsg></p>`);
-    const inp = w.querySelector('input'), msg = w.querySelector('[data-fbmsg]'); let tries = 0;
+<div class="row"><button type="button" class="g" data-fbx>Never mind</button><button type="button" data-fbgo>Answer</button></div>
+<button type="button" class="g hint" data-fbhint aria-label="Show a hint">\u{1F50D} Need a clue?</button><p class="m" data-fbmsg></p>`);
+    const inp = w.querySelector('input'), msg = w.querySelector('[data-fbmsg]');
     const go = () => {
-      if (ANSWERS.includes(norm(inp.value))) { try { sessionStorage.setItem('ttfb_ok', '1'); } catch { } openForm(); return; }
-      tries++; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
-      msg.textContent = tries >= 3 ? 'Hint: think about walking on a sandy beach.' : 'Not quite. Try again.';
+      if (ANSWERS.includes(norm(inp.value)) || ANSWERS.map(norm).includes(norm(inp.value))) { try { sessionStorage.setItem('ttfb_ok', '1'); } catch { } openForm(); return; }
+      inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+      msg.textContent = 'Not quite. Try again.';
     };
     w.querySelector('form').onsubmit = e => { e.preventDefault(); go(); };
     w.querySelector('[data-fbgo]').onclick = go;
+    w.querySelector('[data-fbhint]').onclick = e => { e.currentTarget.outerHTML = `<p class="hintp">\u{1F50D} Clue: ${HINT}</p>`; };
     w.querySelector('[data-fbx]').onclick = () => w.remove();
     inp.focus();
   }

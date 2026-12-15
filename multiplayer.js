@@ -646,6 +646,12 @@
     if (H.cfg.teams) assignTeams();
     if (H.mu?.length) st.mu = H.mu.slice(0, MAXP);
     if (H.kk?.length) st.kk = H.kk.slice(-6);
+    if (H.ph === 'spk' && H.tn) {
+      const cur = H.tn.rounds[H.tn.rounds.length - 1] || [];
+      st.tn = { g: H.tn.g, ch: H.tn.ch ? mgName(H.tn.ch) : '', chid: H.tn.ch || '', r: H.tn.rounds.length,
+        rs: H.tn.rounds.map(ms => ms.map(m => [m.nm[0], m.nm[1], m.w === 0 || m.w === 1 ? m.w : -1, m.bye ? 1 : 0])),
+        m: cur.map(m => m.bye ? { bye: 1, p: m.p, nm: m.nm } : { p: m.p, nm: m.nm, b: m.b, t: m.t, w: m.w, lm: m.lm, wl: m.wl, chk: m.chk, j: m.j, cr: m.cr, n: m.n, dr: m.dr || 0, ff: m.ff || 0 }) };
+    }
     if (H.ph === 'lobby' && H.mg) { const mg = {}; for (const g of MG_KEYS) if (H.mg[g] && (H.mg[g].p[0] || H.mg[g].p[1])) mg[g] = H.mg[g]; if (Object.keys(mg).length) st.mg = mg; }
     if (H.ph === 'lobby') { st.lb = H.lb; const tp = Object.entries(H.taps || {}).filter(([id, c]) => c > 0 && H.pl[id]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (tp.length) st.tp = tp.map(([id, c]) => [String(H.pl[id].n).slice(0, 16), c]); }
     if (H.ph === 'q' && H.lc) st.lc = H.lc;
@@ -719,6 +725,49 @@
   }
   function mgFree(id) { let ch = false; for (const g in (H?.mg || {})) if (H.mg[g].p.includes(id)) { mgLeave(H.mg, g, id); ch = true; } return ch; }
   function hostMg(id, a) { if (!H || H.ph !== 'lobby') return false; H.mg = H.mg || {}; return mgApply(H.mg, id, a); }
+  /* ---- the Speakeasy: a knockout tournament of one mini game (host runs the bracket; every match plays at the same time) ---- */
+  function hostSpkOpen(g) {
+    if (!H || mode !== 'host' || H.ph !== 'lobby' || !MG[g]) return;
+    const ids = shuffle(Object.keys(H.pl).filter(id => H.pl[id].on));
+    if (ids.length < 2) { showErr('You need at least 2 players in the room for a tournament.'); return; }
+    H.mg = {}; H.tn = { g, rounds: [], ch: '' };
+    spkRound(ids); H.ph = 'spk'; broadcast();
+  }
+  function spkRound(ids) {
+    const g = H.tn.g, ms = [];
+    if (ids.length % 2) { // the bye goes to someone who hasn't had one yet
+      H.tn.byes = H.tn.byes || [];
+      const k = ids.findLastIndex ? ids.findLastIndex(id => !H.tn.byes.includes(id)) : -1, bi = k >= 0 ? k : ids.length - 1;
+      ids = [...ids.slice(0, bi), ...ids.slice(bi + 1), ids[bi]]; H.tn.byes.push(ids[ids.length - 1]);
+    }
+    for (let i = 0; i < ids.length; i += 2) {
+      const a = ids[i], b = ids[i + 1];
+      ms.push(b ? { p: [a, b], nm: [mgName(a), mgName(b)], ...mgFresh(g), dr: 0 } : { p: [a, ''], nm: [mgName(a), ''], bye: 1, w: 0 });
+    }
+    H.tn.rounds.push(ms);
+  }
+  function spkAfter(ms) { // when every match of the round is decided, the winners move on
+    if (!H?.tn || H.tn.rounds[H.tn.rounds.length - 1] !== ms || H.tn.ch) return;
+    if (ms.some(m => m.w !== 0 && m.w !== 1)) return;
+    const wn = ms.map(m => m.p[m.w]);
+    if (wn.length === 1) H.tn.ch = wn[0]; else spkRound(wn);
+    broadcast();
+  }
+  function spkDecided(ms, M) {
+    if (M.w === 'd') setTimeout(() => { if (H?.tn && M.w === 'd') { M.p.reverse(); M.nm.reverse(); Object.assign(M, mgFresh(H.tn.g)); M.dr = (M.dr || 0) + 1; broadcast(); } }, 3000); // a draw is replayed with sides swapped
+    else if (M.w === 0 || M.w === 1) setTimeout(() => spkAfter(ms), 3000);
+  }
+  function hostSpkMove(id, mi, m) {
+    const ms = H?.tn?.rounds[H.tn.rounds.length - 1], M = ms?.[mi];
+    if (H?.ph !== 'spk' || !M || M.bye || H.tn.ch) return false;
+    if (!mgApply({ [H.tn.g]: M }, id, { g: H.tn.g, a: 'mv', m })) return false;
+    spkDecided(ms, M); return true;
+  }
+  function spkForfeit(id) { // a player who drops out loses their current match
+    const ms = H?.tn?.rounds[H.tn.rounds.length - 1]; if (!ms || H.tn.ch) return false;
+    const M = ms.find(m => !m.bye && m.p.includes(id) && m.w !== 0 && m.w !== 1); if (!M) return false;
+    M.w = 1 - M.p.indexOf(id); M.ff = 1; spkDecided(ms, M); return true;
+  }
   const cpuTimers = new WeakMap();
   function mgCpuTick(S, after) { // let any computer whose turn it is move, after a short "thinking" pause
     if (!S) return;
@@ -736,7 +785,7 @@
   }
   function hostKick(id) {
     if (!H || mode !== 'host' || id === myId || !H.pl[id]) return;
-    H.kk = [...(H.kk || []), id].slice(-20); mgFree(id); delete H.pl[id]; delete H.taps?.[id]; if (H.tm) delete H.tm[id];
+    H.kk = [...(H.kk || []), id].slice(-20); mgFree(id); if (H.ph === 'spk') spkForfeit(id); delete H.pl[id]; delete H.taps?.[id]; if (H.tm) delete H.tm[id];
     broadcast();
   }
   function hostMute(id) {
@@ -874,7 +923,7 @@
     if (!H) return;
     clearInterval(tickT); clearTimeout(revealT);
     for (const id in H.pl) { H.pl[id].sc = 0; H.pl[id].last = null; H.pl[id].used = ''; }
-    H.rd = 0; H.qi = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; H.paused = false; H.wgDone = 0; H.wgQ = false; H.wg = {}; H.seat = null; H.seatN = 0; H.sx = {}; H.taps = {}; H.lb = (H.lb || 1) + 1; H.lc = 0;
+    H.rd = 0; H.qi = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; H.paused = false; H.wgDone = 0; H.wgQ = false; H.wg = {}; H.seat = null; H.seatN = 0; H.tn = null; H.sx = {}; H.taps = {}; H.lb = (H.lb || 1) + 1; H.lc = 0;
     broadcast();
   }
   function hostAdvance() { // host "Skip / Next" button
@@ -955,7 +1004,7 @@
       else if (!H.pl[id].on || H.pl[id].n !== n || H.pl[id].v !== v) { H.pl[id].on = true; H.pl[id].n = n; H.pl[id].v = v; changed = true; }
       { const ti = typeof pr.ti === 'string' ? pr.ti.slice(0, 24) : null, cp = typeof pr.cp === 'string' ? pr.cp.trim().slice(0, 40) || null : null, P = H.pl[id]; if (P && (P.ti !== ti || P.cp !== cp)) { P.ti = ti; P.cp = cp; changed = true; } }
       if (H.ph === 'lobby' && pr.tp && pr.tp.k === H.lb) { const c = Math.max(0, Math.min(9999, Number(pr.tp.c) | 0)); if ((H.taps[id] || 0) !== c) { H.taps[id] = c; changed = true; } }
-      if (pr.mg && typeof pr.mg.k === 'string' && (H.mgK = H.mgK || {})[id] !== pr.mg.k) { H.mgK[id] = pr.mg.k; if (hostMg(id, pr.mg)) changed = true; }
+      if (pr.mg && typeof pr.mg.k === 'string' && (H.mgK = H.mgK || {})[id] !== pr.mg.k) { H.mgK[id] = pr.mg.k; if (pr.mg.tm != null ? hostSpkMove(id, pr.mg.tm | 0, pr.mg.m) : hostMg(id, pr.mg)) changed = true; }
       if (pr.bz && pr.bz.k === curKey() && hostBuzz(id)) changed = true;
       if (pr.wg && H.ph === 'wg' && pr.wg.k === 'wg' + H.rd && hostRecordWager(id, pr.wg.v)) changed = true;
       const pu = pr.pu;
@@ -963,7 +1012,7 @@
       const a = pr.a;
       if (a && typeof a.k === 'string' && hostRecord(id, a.k, a.k === 'tb' ? Number(a.c) : typeof a.c === 'string' ? a.c : a.c | 0)) changed = true;
     }
-    for (const id in H.pl) if (id !== myId && H.pl[id].on && !seen.has(id)) { H.pl[id].on = false; mgFree(id); changed = true; }
+    for (const id in H.pl) if (id !== myId && H.pl[id].on && !seen.has(id)) { H.pl[id].on = false; mgFree(id); if (H.ph === 'spk') spkForfeit(id); changed = true; }
     if (changed) broadcast();
   }
 
@@ -1249,13 +1298,18 @@
 .ttmp .avp{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.ttmp .avp legend{font-weight:600;margin-bottom:6px;padding:0}.ttmp .avp label{display:block;cursor:pointer}.ttmp .avp input{position:absolute;opacity:0;width:1px;height:1px}.ttmp .avp .av{border:3px solid transparent}.ttmp .avp input:checked+.av{border-color:var(--tt-accent,#ffcf33)}.ttmp .avp input:focus-visible+.av{outline:3px solid #fff}
 .ttmp .team{padding:8px 10px;border-radius:12px;margin:6px 0}.ttmp .team.t0,.ttmp .row.team.t0{background:rgba(232,74,95,.22)}.ttmp .team.t1,.ttmp .row.team.t1{background:rgba(74,144,232,.25)}.ttmp button.chip{cursor:pointer;font:inherit;color:inherit}
 .ttmp .ttl{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(255,200,60,.22);margin-left:4px}.ttmp .taprace{margin-top:10px;font-size:14px}.ttmp .taprace ol{margin:4px 0 0 18px;padding:0}.ttmp .tapbtn{display:block;width:100%;min-height:56px;font-size:22px;font-weight:900;margin:8px 0;touch-action:manipulation}.ttmp .manage{margin-top:10px}.ttmp .manage summary{cursor:pointer;font-weight:700}.ttmp .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ttmp .mrow>span:first-child{flex:1}.ttmp .catch{text-align:center}.ttmp .rxsep{width:10px}
-.ttmp .mgts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ttmp .mgt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;min-height:84px;background:rgba(255,255,255,.08);color:inherit;border-radius:14px;font:inherit}.ttmp .mgt.on{outline:3px solid var(--tt-accent,#ffcf33)}.ttmp .mgt .ic{font-size:22px}.ttmp .mgt small{opacity:.8;font-size:12px;line-height:1.25;text-align:center}
+.ttmp .mgts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ttmp .mgt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;min-height:84px;background:rgba(255,255,255,.08);color:inherit;border-radius:14px;font:inherit}.ttmp .mgt.on{outline:3px solid var(--tt-accent,#ffcf33)}.ttmp .mgt .mgic{font-size:22px;white-space:nowrap;line-height:1.2}.ttmp .rxbar[hidden]{display:none}.ttmp .mgt small{opacity:.8;font-size:12px;line-height:1.25;text-align:center}
 .ttmp .mgp{margin-top:12px}.ttmp .mgh{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:14px}.ttmp .mgs{font-weight:700;margin:6px 0}.ttmp .mgs.go{color:var(--tt-accent,#ffcf33)}
 .ttmp .mgb{display:grid;gap:3px;margin:0 auto 10px;width:min(100%,360px);touch-action:manipulation}.ttmp .mgb.ttt{grid-template-columns:repeat(3,1fr);width:min(100%,240px)}.ttmp .mgb.c4{grid-template-columns:repeat(7,1fr);background:#1f4fd1;padding:6px;border-radius:12px}.ttmp .mgb.ck,.ttmp .mgb.ch{grid-template-columns:repeat(8,1fr);gap:0;border:4px solid #6b4423;border-radius:6px;overflow:hidden}
 .ttmp .mc{aspect-ratio:1;min-height:0;padding:0;border-radius:0;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:inherit;font:inherit;box-shadow:none}.ttmp .mgb.ttt .mc{border-radius:10px;font-size:40px;font-weight:900}.ttmp .mx{color:#ff6b6b}.ttmp .mo{color:#4dabf7}
 .ttmp .mgb.c4 .mc{border-radius:50%;background:#0b2a80}.ttmp .disc{display:block;width:84%;height:84%;border-radius:50%;font-style:normal;display:flex;align-items:center;justify-content:center;color:#ffd43b;font-size:14px}.ttmp .disc.red{background:#e03131;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}.ttmp .disc.yel{background:#fcc419;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.ttmp .disc.blk{background:#212529;border:2px solid #868e96;box-sizing:border-box}
 .ttmp .mgb.ck .mc,.ttmp .mgb.ch .mc{background:#f0d9b5}.ttmp .mgb.ck .mc.dk,.ttmp .mgb.ch .mc.dk{background:#b58863}.ttmp .mgb.ch .mc b{font-size:clamp(22px,8vw,36px);line-height:1}.ttmp .pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000}.ttmp .pb{color:#111;text-shadow:0 0 1px #fff}
 .ttmp .mgwarn{color:#ffa94d;font-weight:700}.ttmp .mc.last{box-shadow:inset 0 0 0 3px rgba(255,212,59,.75)}.ttmp .mc.sel{box-shadow:inset 0 0 0 4px #37b24d}.ttmp .mc.tgt{background-image:radial-gradient(circle,rgba(55,178,77,.85) 22%,transparent 24%)}.ttmp .mc.win{box-shadow:inset 0 0 0 4px #ffd43b}
+html body .ttmp.spk{background:radial-gradient(ellipse at 50% 0,#3a2614 0,#1a100a 55%,#0d0805 100%)!important;color:#f3e6c8}.ttmp.spk .card,.ttmp.spk .spkm{background:rgba(20,12,6,.72);border:1px solid rgba(212,168,75,.45);border-radius:14px}.ttmp.spk .spkm{padding:12px;margin:10px 0}
+.ttmp .spkh{text-align:center;margin:6px 0 10px;border-top:2px solid #d4a84b;border-bottom:2px solid #d4a84b;padding:8px 0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(212,168,75,.08) 18px 20px)}.ttmp .spkh small{letter-spacing:.3em;text-transform:uppercase;color:#d4a84b}.ttmp .spkh h2{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(30px,9vw,46px);margin:0;color:#f5d48a;text-shadow:0 0 18px rgba(245,212,138,.35)}.ttmp .spkh p{margin:0;color:#d4a84b}
+.ttmp .spkt{font-family:Georgia,serif;color:#d4a84b;margin:14px 0 6px}.ttmp .spkls{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ttmp .spkl{display:flex;flex-direction:column;padding:8px;background:rgba(212,168,75,.1);color:inherit;border:1px solid rgba(212,168,75,.35);border-radius:10px;font:inherit;font-size:14px}.ttmp .spkl.on{outline:2px solid #d4a84b}.ttmp .spkl small{opacity:.75}
+.ttmp .spkbr{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.ttmp .spkbr .col{display:flex;flex-direction:column;justify-content:space-around;gap:8px;min-width:120px}.ttmp .spkbr h4{margin:0;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#d4a84b}.ttmp .bm{display:flex;flex-direction:column;border:1px solid rgba(212,168,75,.4);border-radius:8px;overflow:hidden;font-size:14px}.ttmp .bm span{padding:4px 8px}.ttmp .bm span+span{border-top:1px solid rgba(212,168,75,.25)}.ttmp .bm .w{color:#f5d48a;font-weight:800;background:rgba(212,168,75,.15)}.ttmp .bm .l{opacity:.45;text-decoration:line-through}
+.ttmp .spkch{text-align:center;padding:16px 0}.ttmp .spkch .tro{font-size:72px;animation:ttpop .6s}.ttmp .spkch h2{font-family:Georgia,serif;font-size:clamp(32px,10vw,52px);color:#f5d48a;margin:0}.ttmp.spk .hostbar button:not(.ghost),.ttmp .spkopen button[data-a=spk]{background:#d4a84b;color:#1a100a}.ttmp .spkopen{border:1px solid rgba(212,168,75,.5)}
 .ttmp .pic{text-align:center;margin:10px 0}.ttmp .pic.emoji{font-size:clamp(52px,16vw,104px);line-height:1.15;letter-spacing:.05em}.ttmp .pic.flag svg{display:block;width:min(340px,86%);height:auto;margin:0 auto;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .ttmp .pu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.ttmp .pu:empty{display:none}
 .ttmp .opt.gone{visibility:hidden}
@@ -1334,6 +1388,7 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
     const hb = $('#tt-hb', ui); if (!hb) return;
     if (mode !== 'host' || !s || s.ph === 'lobby' || s.ph === 'ended') { hb.innerHTML = ''; return; }
     const can = s.ph === 'q' || s.ph === 'rev';
+    if (s.ph === 'spk') { const html = `<div class="hostbar">${s.tn?.ch ? '<button class="ghost" data-a="spkagain">Another tournament</button>' : ''}<button data-a="spkend">Back to trivia</button></div>`; if (hb.innerHTML !== html) hb.innerHTML = html; return; }
     const next = { q: 'Reveal now', rev: 'Next question', board: 'Start next round', tb: 'Reveal now', tbrev: 'Final results', final: '' }[s.ph] || '';
     const html = `<div class="hostbar">${can ? `<button class="ghost" data-a="pause">${s.paused ? 'Resume' : 'Pause'}</button>` : ''}${s.ph === 'q' && !s.paused && s.left > 6000 ? '<button class="ghost" data-a="lastcall">Last call (5s)</button>' : ''}${s.ph !== 'final' ? `<button class="ghost" data-a="endgame">End game</button>` : ''}${next ? `<button data-a="adv">${next}</button>` : ''}${s.ph === 'final' ? `<button data-a="again">New game (pick settings)</button>` : ''}</div>`;
     if (hb.innerHTML !== html) hb.innerHTML = html;
@@ -1437,6 +1492,10 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     else if (a === 'tune') playTune(view?.q?.p);
     else if (a === 'tap') tapRace();
     else if (a && a.startsWith('mg')) mgClick(a, b);
+    else if (a === 'spk') { const sel = ui.querySelector('[data-spkg]'); hostSpkOpen(sel ? sel.value : 'c4'); }
+    else if (a === 'spkagain') { if (H?.tn) { const g = H.tn.g; H.ph = 'lobby'; H.tn = null; hostSpkOpen(g); } }
+    else if (a === 'spkend') hostToLobby();
+    else if (a && a.startsWith('spk')) spkClick(a, b);
     else if (a === 'lastcall') hostLastCall();
     else if (a === 'mute') hostMute(b.dataset.id);
     else if (a === 'kick') { if (b.dataset.sure) hostKick(b.dataset.id); else { b.dataset.sure = 1; b.textContent = 'Tap again to remove'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove'; } }, 4000); } }
@@ -1497,6 +1556,14 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     if (newPhase && s.ph !== 'q') { try { window.TT_stopTune?.(); } catch { } }
     const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
 
+    ui.classList.toggle('spk', s.ph === 'spk');
+    if (s.ph === 'spk' && s.tn) {
+      if (newPhase) { me.spkWatch = null; sfx('board'); }
+      const h = spkHTML(s); if (m.dataset.h !== h) { m.innerHTML = h; m.dataset.h = h; }
+      if (s.tn.ch && me.spkChSeen !== s.tn.chid + s.tn.r) { me.spkChSeen = s.tn.chid + s.tn.r; confetti(140); sfx('win'); }
+      return;
+    }
+    delete m.dataset.h;
     if (s.ph === 'lobby') {
       const others = (s.pl || []), cj = JSON.stringify(s.cfg);
       const tl = p => p.ti ? ` <small class="ttl">${esc(p.ti)}</small>` : '';
@@ -1520,7 +1587,8 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
 ${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" maxlength="30" value="${esc(s.cfg.season || '')}" placeholder="e.g. Friday night crew"></label>` : ''}</div>
 ${chk('teams', 'Team mode: two teams, points shared')}${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
 ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
-<button data-a="start" style="min-height:60px;font-size:20px">Start game</button>`;
+<button data-a="start" style="min-height:60px;font-size:20px">Start game</button>
+<div class="card spkopen"><h3>\u{1F3B7} The Speakeasy</h3><p class="muted">Fancy a break from trivia? Turn the room into a knockout tournament. Everyone gets paired up, all the matches play at the same time and winners move on until there\u2019s a champion.</p><div class="two" style="gap:10px;align-items:end"><label>Game<select data-spkg>${MG_KEYS.map(k => `<option value="${k}"${k === 'c4' ? ' selected' : ''}>${MG[k].name}</option>`).join('')}</select></label><button type="button" data-a="spk">Open the Speakeasy</button></div></div>`;
       m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
 <p class="center">${mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
 <div class="card" id="tt-players">${playersHTML}</div>
@@ -1687,7 +1755,7 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
     const tiles = MG_KEYS.map(g => {
       const st = G[g], p = st?.p || ['', ''], mine = p.indexOf(myId), n = p.filter(Boolean).length;
       const status = !n ? 'Tap to play' : n === 1 ? (mine >= 0 ? 'Waiting for someone\u2026' : `${nmOf(st, p[0] ? 0 : 1)} is waiting. Tap to join!`) : `${nmOf(st, 0)} vs ${nmOf(st, 1)}${st.w != null ? ' (done)' : ''}`;
-      return `<button type="button" class="mgt${me.mgOpen === g ? ' on' : ''}" data-a="mgopen" data-g="${g}"><span class="ic">${MG_ICON[g]}</span><b>${MG[g].name}</b><small>${status}</small></button>`;
+      return `<button type="button" class="mgt${me.mgOpen === g ? ' on' : ''}" data-a="mgopen" data-g="${g}"><span class="mgic">${MG_ICON[g]}</span><b>${MG[g].name}</b><small>${status}</small></button>`;
     }).join('');
     let panel = '';
     const g = me.mgOpen;
@@ -1716,6 +1784,51 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     }
     if (mgSolo) { const lv = me.cpuLv || store.get('cpulv') || 'm'; return `<p class="muted">Pick how good the computer is, then tap a game.</p><div class="pu lvl">${Object.entries(CPU_LV).map(([k, v]) => `<button type="button" class="${k === lv ? '' : 'ghost'}" data-a="mglv" data-lv="${k}">${v}</button>`).join('')}</div><div class="mgts">${tiles}</div>${panel}`; }
     return `<h3>Mini games while you wait</h3><p class="muted">The first two people to tap a game play it. Everyone else can watch.</p><div class="mgts">${tiles}</div>${panel}`;
+  }
+  /* the Speakeasy, player side */
+  function spkBoardHTML(g, M, seat, sel, playable) {
+    const myTurn = playable && M.w == null && seat === M.t;
+    let targets = [], s2 = sel;
+    if (myTurn && g === 'ck' && M.j >= 0) s2 = M.j;
+    if (myTurn && s2 != null && (g === 'ck' || g === 'ch')) targets = MG[g].legal(M, M.t).filter(m => m[0] === s2).map(m => m[1]);
+    const size = g === 'ttt' ? 9 : g === 'c4' ? 42 : 64, flip = (g === 'ck' || g === 'ch') && seat === 1;
+    return `<div class="mgb ${g}">${Array.from({ length: size }, (_, i) => flip ? size - 1 - i : i).map(i => mgCellHTML(g, M, i, s2, targets).replace('data-a="mgc"', playable ? 'data-a="spkc"' : 'data-a="spkx"')).join('')}</div>`;
+  }
+  function spkHTML(s) {
+    const T = s.tn, g = T.g, ms = T.m || [], marks = MG[g].marks;
+    const mine = ms.findIndex(m => (m.p || []).includes(myId)), M = ms[mine];
+    const wi = me.spkWatch != null && ms[me.spkWatch] && !ms[me.spkWatch].bye ? me.spkWatch : -1;
+    let main = '';
+    if (T.ch) main = `<div class="spkch"><div class="tro">\u{1F3C6}</div><h2>${esc(T.ch)}</h2><p>is the champion of the Speakeasy!</p></div>`;
+    else if (M && M.bye) main = `<p class="center big">You have a bye this round. Sit back and enjoy a drink \u{1F378}</p>`;
+    else if (M) {
+      const seat = M.p.indexOf(myId), nm = i => esc(M.nm[i] || ''), myTurn = M.w == null && seat === M.t;
+      if (me.spkN !== T.r + ':' + mine + ':' + M.n) { me.spkN = T.r + ':' + mine + ':' + M.n; me.spkSel = null; }
+      const st = M.w === 'd' ? 'Draw! Replaying with sides swapped\u2026' : M.w === 0 || M.w === 1 ? (M.p[M.w] === myId ? `You win${M.ff ? ' (your opponent left)' : ''}! On to the next round \u{1F389}` : `${nm(M.w)} wins. You\u2019re out, but stick around and watch!`) : myTurn ? `Your move${M.chk ? ' (check!)' : ''}${g === 'ck' && M.j >= 0 ? '. Keep jumping!' : ''}` : `${nm(M.t)} is thinking\u2026`;
+      main = `<div class="spkm"><div class="mgh"><b>Your match</b><span>${marks[0]}: ${nm(0)} \u00B7 ${marks[1]}: ${nm(1)}</span>${M.dr ? `<small class="muted">Replay #${M.dr + 1} after a draw</small>` : ''}</div><p class="center mgs${myTurn ? ' go' : ''}">${st}</p>${spkBoardHTML(g, M, seat, me.spkSel, true)}</div>`;
+    } else main = `<p class="center">You\u2019re watching. Tap a match below to follow it.</p>`;
+    let watch = '';
+    if (wi >= 0 && wi !== mine) { const W = ms[wi]; watch = `<div class="spkm"><div class="mgh"><b>Watching</b><span>${esc(W.nm[0])} vs ${esc(W.nm[1])}</span></div>${spkBoardHTML(g, W, 0, null, false)}<div class="pu"><button type="button" class="ghost" data-a="spkw" data-i="-1">Stop watching</button></div></div>`; }
+    const live = ms.map((m, i) => m.bye || i === mine ? '' : `<button type="button" class="spkl${i === wi ? ' on' : ''}" data-a="spkw" data-i="${i}">${esc(m.nm[0])} vs ${esc(m.nm[1])}<small>${m.w === 0 || m.w === 1 ? esc(m.nm[m.w]) + ' won' : m.w === 'd' ? 'draw, replaying' : esc(m.nm[m.t]) + '\u2019s move'}</small></button>`).join('');
+    const rname = (k, n) => n - k === 1 ? 'Final' : n - k === 2 ? 'Semifinals' : 'Round ' + (k + 1);
+    const totalRounds = Math.max(T.rs.length, Math.ceil(Math.log2(Math.max(2, (T.rs[0] || []).reduce((a, m) => a + (m[3] ? 1 : 2), 0)))));
+    const bracket = `<div class="spkbr">${T.rs.map((ms2, k) => `<div class="col"><h4>${rname(k, totalRounds)}</h4>${ms2.map(m => `<div class="bm">${m[3] ? `<span class="w">${esc(m[0])}</span><span class="muted">bye</span>` : `<span class="${m[2] === 0 ? 'w' : m[2] === 1 ? 'l' : ''}">${esc(m[0])}</span><span class="${m[2] === 1 ? 'w' : m[2] === 0 ? 'l' : ''}">${esc(m[1])}</span>`}</div>`).join('')}</div>`).join('')}${T.ch ? `<div class="col"><h4>Champion</h4><div class="bm"><span class="w">\u{1F3C6} ${esc(T.ch)}</span></div></div>` : ''}</div>`;
+    return `<div class="spkh"><small>Welcome to</small><h2>The Speakeasy</h2><p>${MG[g].name} tournament${T.ch ? '' : ` \u00B7 ${rname(T.r - 1, totalRounds)}`}</p></div>${main}${watch}${live ? `<h3 class="spkt">Other tables</h3><div class="spkls">${live}</div>` : ''}<h3 class="spkt">The bracket</h3>${bracket}${mode === 'host' ? '' : '<p class="center muted">The host can take everyone back to trivia at any time.</p>'}`;
+  }
+  function spkClick(a, b) {
+    const s = view; if (!s || s.ph !== 'spk' || !s.tn) return;
+    if (a === 'spkw') { me.spkWatch = +b.dataset.i >= 0 ? +b.dataset.i : null; render(s.raw, s.recv, true); return; }
+    if (a !== 'spkc') return;
+    const g = s.tn.g, ms = s.tn.m || [], mi = ms.findIndex(m => (m.p || []).includes(myId)), M = ms[mi];
+    if (!M || M.bye || M.w != null || M.p.indexOf(myId) !== M.t || s.tn.ch) return;
+    const i = +b.dataset.i, send = m => { sfx('pick'); if (mode === 'host') { if (hostSpkMove(myId, mi, m)) broadcast(); } else presence({ mg: { k: rid(6), g, a: 'mv', m, tm: mi } }); };
+    if (g === 'ttt' || g === 'c4') send(i);
+    else {
+      const L = MG[g].legal(M, M.t), from = g === 'ck' && M.j >= 0 ? M.j : me.spkSel;
+      if (from != null && L.some(m => m[0] === from && m[1] === i)) { me.spkSel = null; send([from, i]); }
+      else me.spkSel = L.some(m => m[0] === i) ? i : null;
+    }
+    render(s.raw, s.recv, true);
   }
   function mgRender(s) {
     const el = ui && $('#tt-mg', ui); if (!el || !s || s.ph !== 'lobby' || (mgSolo && s.mg !== LOC)) return;
