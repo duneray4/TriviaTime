@@ -88,6 +88,19 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{colo
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .avs button img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 /* ---------- home ---------- */
+.support{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:10px 14px;border-radius:16px;background:linear-gradient(90deg,#ffffff0d,#ffc83d14);border:1px solid #ffc83d40;color:var(--ink);text-align:left}
+.support:hover{border-color:#ffc83d99}
+.support .cup{font-size:22px;line-height:1}
+.support span:nth-child(2){flex:1;display:grid;line-height:1.2}
+.support b{font-weight:900;font-size:14.5px}.support small{font-size:12px;color:var(--mute);font-weight:700}
+.support .qri svg{width:20px;height:20px;fill:var(--sun);opacity:.8;display:block}
+.ov .box.kofi{background:linear-gradient(180deg,#123f4d,#0a2a33);box-shadow:0 30px 60px #000a}
+.ov .kofi p{margin:0;color:var(--mute);font-weight:700}
+.ov .kofi .qr{background:#fff;border-radius:16px;padding:10px;width:min(62vw,210px);margin:4px auto 0}
+.ov .kofi .qr svg{display:block;width:100%;height:auto}
+.ov .kofi .qrcap{color:var(--mute);font-weight:700;margin-top:-4px}
+.ov .kofi a.big{text-decoration:none;display:block}
+
 html{overflow-x:clip}
 .home{gap:22px}
 @media(min-width:900px){#app:has(.home){max-width:1180px}.home{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:40px;min-height:calc(100vh - 56px)}}
@@ -127,7 +140,8 @@ html{overflow-x:clip}
 .tk-r{flex:1;align-items:center;text-align:center;background:#ffc83d}
 .tk-r b{font-family:"Lilita One";font-weight:400;font-size:26px;line-height:1}
 .ticket small{font-weight:800;font-size:13px;opacity:.75;margin-top:3px}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:520px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:#00000052;border:1px solid #ffffff24;border-radius:18px;padding:12px 6px;line-height:1.15;text-align:center}
 .tile svg{width:28px;height:28px;fill:var(--sun);margin-bottom:4px}
 .tile b{font-weight:900;font-size:15px}.tile small{font-size:12.5px;color:var(--mute);font-weight:700}
@@ -199,21 +213,22 @@ html{overflow-x:clip}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-05HD74N5KF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-05HD74N5KF');</script>
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1797320008"></script>
-<script src="questions-extra.js?v=1797320008"></script>
-<script src="flags.js?v=1797320008"></script>
-<script src="tunes.js?v=1797320008"></script>
-<script src="questions-picture.js?v=1797320008"></script>
-<script src="questions-daily.js?v=1797320008"></script>
-<script src="themes.js?v=1797320008"></script>
-<script src="avatars.js?v=1797320008"></script>
-<script src="firebase-config.js?v=1797320008"></script>
-<script src="multiplayer.js?v=1797320008"></script>
-<script src="feedback.js?v=1797320008"></script>
+<script src="questions.js?v=1797322932"></script>
+<script src="questions-extra.js?v=1797322932"></script>
+<script src="flags.js?v=1797322932"></script>
+<script src="tunes.js?v=1797322932"></script>
+<script src="questions-picture.js?v=1797322932"></script>
+<script src="questions-daily.js?v=1797322932"></script>
+<script src="themes.js?v=1797322932"></script>
+<script src="avatars.js?v=1797322932"></script>
+<script src="firebase-config.js?v=1797322932"></script>
+<script src="multiplayer.js?v=1797322932"></script>
+<script src="feedback.js?v=1797322932"></script>
 <script>
 {
 const Q = {};
@@ -466,6 +481,8 @@ const view = {
     const ic = {
       trophy: '<svg viewBox="0 0 24 24"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.7V18h3v3H8v-3h3v-2.3A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3zm0 5V8H6a3 3 0 0 0 1 2.2zm10 0v2.2A3 3 0 0 0 18 8z"/></svg>',
       pen: '<svg viewBox="0 0 24 24"><path d="M15.2 4.2l4.6 4.6L9 19.6 3.5 21l1.4-5.5zM17 2.5l1.6-1.6 4.5 4.5L21.5 7z"/></svg>',
+      qr: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z"/></svg>',
+      pad: '<svg viewBox="0 0 24 24"><path d="M7 6h10a5 5 0 0 1 4.9 6l-1 5a3 3 0 0 1-5.2 1.4L13.6 16h-3.2l-2.1 2.4A3 3 0 0 1 3.1 17l-1-5A5 5 0 0 1 7 6zm0 3v2H5v2h2v2h2v-2h2v-2H9V9zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm-2 3a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg>',
       medal: '<svg viewBox="0 0 24 24"><path d="M6 2h4l2 4 2-4h4l-3.6 7.2A7 7 0 1 1 9.6 9.2zm6 9a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 1.6l1.1 2.2 2.4.3-1.8 1.7.5 2.4L12 18l-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/></svg>'
     };
     const note = '<svg viewBox="0 0 64 64"><path d="M24 12l28-6v36a8 8 0 1 1-4-7V16l-20 4v26a8 8 0 1 1-4-7z" fill="#14262c"/></svg>';
@@ -474,7 +491,7 @@ const view = {
       <div class="hero">
         <div class="rays" aria-hidden="true"></div>
         <div class="floaters" aria-hidden="true">
-          <div class="fc f1">${window.TT_drawFlag ? TT_drawFlag('br') : ''}</div>
+          <div class="fc f1">${window.TT_drawFlag ? TT_drawFlag('us') : ''}</div>
           <div class="fc f2">${note}</div>
           <div class="fc f3"><span>?</span></div>
           <div class="fc f4">${clap}</div>
@@ -496,8 +513,10 @@ const view = {
           <button class="tile" data-act="season">${ic.trophy}<b>Season</b><small>${esc(SEASON_NAME)}</small></button>
           <button class="tile" data-go="custom">${ic.pen}<b>Custom rounds</b><small>Write your own</small></button>
           <button class="tile" data-go="badges">${ic.medal}<b>Badges</b><small>${earnedBadges().length} earned</small></button>
+          <button class="tile" data-act="games">${ic.pad}<b>Mini games</b><small>Play the computer</small></button>
         </div>
         ${window.TT_THEMES ? `<p class="lbl">Background</p><div class="themes">${TT_THEMES.map(t=>`<button data-th="${t.id}" aria-pressed="${TT_getTheme()===t.id}"><i style="--sw:${t.swatch}"></i>${t.label}</button>`).join('')}</div>` : ''}
+        <button class="support" data-act="kofi"><span class="cup" aria-hidden="true">☕</span><span><b>Support TriviaTime</b><small>Free, no ads · buy us a coffee</small></span><span class="qri" aria-hidden="true">${ic.qr}</span></button>
         ${best.length ? `<div class="best"><p class="lbl">Top scores on this device</p><ol>${best.slice(0,5).map((b,i)=>`<li><span>${i+1}. ${b.avatar ? av(b.avatar) + ' ' : ''}${esc(b.name)}</span><span>${b.score.toLocaleString()}</span></li>`).join('')}</ol></div>` : ''}
       </div>
     </section>`;
@@ -716,10 +735,14 @@ function hud(inQ){
 function render(){ app.innerHTML = view[S.screen](); if (S.paused) overlay('pause'); }
 
 /* ---------- overlays ---------- */
+const KOFI_URL = 'https://ko-fi.com/triviatime';
+const KOFI_QR = '<svg viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code for ko-fi.com/triviatime"><rect x="-2" y="-2" width="33" height="33" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM11 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM28 11h1v1h-1zM1 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM0 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM9 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM27 15h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM20 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM23 18h1v1h-1zM26 18h1v1h-1zM2 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM13 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1z" fill="#14262c"/></svg>';
 function overlay(kind){
   closeOv();
   const d = document.createElement('div'); d.className = 'ov'; d.id = 'ov';
-  d.innerHTML = kind === 'pause'
+  d.innerHTML = kind === 'kofi'
+    ? `<div class="box kofi"><h2>Support TriviaTime</h2><p>TriviaTime is free with no ads. If you're enjoying it, a coffee helps keep the questions coming.</p><div class="qr">${KOFI_QR}</div><small class="qrcap">Scan with your phone camera</small><a class="big" href="${KOFI_URL}" target="_blank" rel="noopener">Open Ko-fi</a><button class="ghost" data-act="closeov">Maybe later</button></div>`
+    : kind === 'pause'
     ? `<div class="box"><h2>Paused</h2><p>The clock is stopped.</p><button class="big" data-act="resume">${icons.play.replace('<svg','<svg width="20" height="20" style="vertical-align:-3px;fill:currentColor"')} Resume</button><button class="ghost" data-act="quit">Home</button></div>`
     : `<div class="box"><h2>Leave this game?</h2><p>Your score so far won't be saved.</p><button class="big" data-act="leave">Yes, go home</button><button class="ghost" data-act="stay">Keep playing</button></div>`;
   document.body.appendChild(d);
@@ -874,6 +897,9 @@ function act(a, b){
       ['rounds','diff','style','speed','power','wager'].forEach(k => { const el = document.getElementById('opt-' + k); if (el) { let v = el.value; if (['speed','power','wager'].includes(k)) v = v === '1'; if (k === 'rounds') v = +v || 3; S[k] = v; store.set('tt_' + k, v); } });
       Object.assign(S, {round:0, score:0, rounds_log:[], correct:0, asked:0, used:{}, log:[], usedCustom:false, seasonSaved:null, daily:null, final:false, pendingWager:false, wagerDone:false, newBadges:[], pu: S.power ? {fifty:1, time:1, dbl:1} : null});
       sfx.round(); go('cats'); break;
+    case 'kofi': sfx.click(); overlay('kofi'); break;
+    case 'closeov': sfx.click(); closeOv(); break;
+    case 'games': sfx.click(); if (window.TTMP && TTMP.games) TTMP.games(); break;
     case 'mp': sfx.click(); if (window.TTMP) TTMP.open(b?.dataset.mode); break;
     case 'next': next(); break;
     case 'nextround': sfx.click(); go('cats'); break;
