@@ -1010,7 +1010,7 @@
   const mgFresh = g => ({ ...MG[g].init(), t: 0, w: null, n: 0, lm: null, wl: null, chk: 0, rs: [0, 0], lft: 0 });
   const isCpu = id => typeof id === 'string' && id.startsWith('cpu:');
   const CPU_LV = { e: 'Easy', m: 'Medium', h: 'Hard' };
-  const cpuName = id => 'Computer (' + (CPU_LV[id.slice(4)] || 'Easy') + ')';
+  const cpuName = id => 'Computer' + (id.length > 6 ? ' ' + id.slice(6) : '') + ' (' + (CPU_LV[id[4]] || 'Easy') + ')';
   function mgSeatOf(S, g) { return S[g] = S[g] || { p: ['', ''], nm: ['', ''], ...mgFresh(g) }; }
   const mgName = id => isCpu(id) ? cpuName(id) : id === myId ? String(me.n || (mgSolo ? 'You' : 'Host')).slice(0, 16) : String(H?.pl?.[id]?.n || 'Player').slice(0, 16);
   function mgApply(S, id, a) {
@@ -1153,10 +1153,11 @@
   }
   function hostMg(id, a) { if (!H || H.ph !== 'lobby') return false; H.mg = H.mg || {}; return mgApply(H.mg, id, a); }
   /* ---- the Speakeasy: a knockout tournament of one mini game (host runs the bracket; every match plays at the same time) ---- */
-  function hostSpkOpen(g) {
+  function hostSpkOpen(g, nc, lv) {
     if (!H || mode !== 'host' || H.ph !== 'lobby' || !SPK_KEYS.includes(g)) return;
-    const ids = shuffle(Object.keys(H.pl).filter(id => H.pl[id].on));
-    if (ids.length < 2) { showErr('You need at least 2 players in the room for a tournament.'); return; }
+    nc = Math.max(0, Math.min(7, nc | 0)); lv = CPU_LV[lv] ? lv : 'm'; H.spkCpu = [nc, lv];
+    const ids = shuffle([...Object.keys(H.pl).filter(id => H.pl[id].on), ...Array.from({ length: nc }, (_, k) => `cpu:${lv}:${k + 1}`)]);
+    if (ids.length < 2) { showErr('A tournament needs at least 2 players. Pick some computer players in the Speakeasy box, or wait for friends to join.'); ui?.querySelector('.err')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     H.mg = {}; H.tn = { g, rounds: [], ch: '' };
     spkRound(ids); H.ph = 'spk'; broadcast();
   }
@@ -1181,6 +1182,8 @@
     broadcast();
   }
   function spkDecided(ms, M) {
+    if (M.w == null || spkDec.get(M) === (M.dr || 0)) return; spkDec.set(M, M.dr || 0); // once per decision
+    if (M.w === 'd' && (M.dr || 0) >= 2 && M.p.some(isCpu)) M.w = Math.random() < .5 ? 0 : 1; // a computer can draw forever (Hard tic tac toe), so the third draw is a coin toss
     if (M.w === 'd') setTimeout(() => { if (H?.tn && M.w === 'd') { M.p.reverse(); M.nm.reverse(); Object.assign(M, mgFresh(H.tn.g)); M.dr = (M.dr || 0) + 1; broadcast(); } }, 3000); // a draw is replayed with sides swapped
     else if (M.w === 0 || M.w === 1) setTimeout(() => spkAfter(ms), 3000);
   }
@@ -1195,7 +1198,7 @@
     const M = ms.find(m => !m.bye && m.p.includes(id) && m.w !== 0 && m.w !== 1); if (!M) return false;
     M.w = 1 - M.p.indexOf(id); M.ff = 1; spkDecided(ms, M); return true;
   }
-  const cpuTimers = new WeakMap(), spkWrap = new WeakMap();
+  const cpuTimers = new WeakMap(), spkWrap = new WeakMap(), spkDec = new WeakMap();
   function mgCpuTick(S, after) { // computer players move after a short "thinking" pause; timed games (Reaction Duel) tick here too
     if (!S) return;
     const T = cpuTimers.get(S) || {}; cpuTimers.set(S, T);
@@ -1205,7 +1208,7 @@
       for (const seat of [0, 1]) {
         const cid = st.p[seat], tk = g + seat; if (!isCpu(cid) || T[tk]) continue;
         if (!(G.simul ? G.wants(st, seat) : st.t === seat)) continue;
-        const key = st.n + ':' + (st.go || 0), lv = cid.slice(4);
+        const key = st.n + ':' + (st.go || 0), lv = cid[4];
         T[tk] = setTimeout(() => {
           T[tk] = null;
           const cur = S[g]; if (!cur || cur.w != null || cur.p[seat] !== cid) return;
@@ -1248,7 +1251,7 @@
     presence(p);
     render(s);
     if (H.ph === 'lobby' && H.mg) mgCpuTick(H.mg, broadcast);
-    if (H.ph === 'spk' && H.tn && MG[H.tn.g]?.tick) for (const M of H.tn.rounds[H.tn.rounds.length - 1] || []) if (!M.bye) { let W = spkWrap.get(M); if (!W) { W = { [H.tn.g]: M }; spkWrap.set(M, W); } mgCpuTick(W, broadcast); }
+    if (H.ph === 'spk' && H.tn && !H.tn.ch) { const ms = H.tn.rounds[H.tn.rounds.length - 1] || [], g = H.tn.g; for (const M of ms) if (!M.bye && M.w == null && (MG[g].tick || M.p.some(isCpu))) { let W = spkWrap.get(M); if (!W) { W = { [g]: M }; spkWrap.set(M, W); } mgCpuTick(W, () => { spkDecided(ms, M); broadcast(); }); } }
   }
   function hostStartRound() {
     if (H.ph === 'lobby') H.mg = {}; // mini games end when the trivia starts
@@ -2099,8 +2102,8 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     else if (a === 'tune') playTune(view?.q?.p);
     else if (a === 'tap') tapRace();
     else if (a && a.startsWith('mg')) mgClick(a, b);
-    else if (a === 'spk') { const sel = ui.querySelector('[data-spkg]'); hostSpkOpen(sel ? sel.value : 'c4'); }
-    else if (a === 'spkagain') { if (H?.tn) { const g = H.tn.g; H.ph = 'lobby'; H.tn = null; hostSpkOpen(g); } }
+    else if (a === 'spk') { const sel = ui.querySelector('[data-spkg]'), nc = ui.querySelector('[data-spkn]'), lv = ui.querySelector('[data-spkl]'); store.set('spkcpu', [nc ? +nc.value : 0, lv ? lv.value : 'm']); hostSpkOpen(sel ? sel.value : 'c4', nc ? +nc.value : 0, lv ? lv.value : 'm'); }
+    else if (a === 'spkagain') { if (H?.tn) { const g = H.tn.g, c = H.spkCpu || [0, 'm']; H.ph = 'lobby'; H.tn = null; hostSpkOpen(g, c[0], c[1]); } }
     else if (a === 'spkend') hostToLobby();
     else if (a && a.startsWith('spk')) spkClick(a, b);
     else if (a === 'lastcall') hostLastCall();
@@ -2204,7 +2207,7 @@ ${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" ma
 ${chk('teams', 'Team mode: two teams, points shared')}${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
 ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
 <button data-a="start" style="min-height:60px;font-size:20px">Start game</button>
-<div class="card spkopen"><h3>\u{1F3B7} The Speakeasy</h3><p class="muted">Fancy a break from trivia? Turn the room into a knockout tournament. Everyone gets paired up, all the matches play at the same time and winners move on until there\u2019s a champion.</p><div class="two" style="gap:10px;align-items:end"><label>Game<select data-spkg>${SPK_KEYS.map(k => `<option value="${k}"${k === 'c4' ? ' selected' : ''}>${MG[k].name}</option>`).join('')}</select></label><button type="button" data-a="spk">Open the Speakeasy</button></div></div>`;
+<div class="card spkopen"><h3>\u{1F3B7} The Speakeasy</h3><p class="muted">Fancy a break from trivia? Turn the room into a knockout tournament. Everyone gets paired up, all the matches play at the same time and winners move on until there\u2019s a champion.</p><div class="two" style="gap:10px;align-items:end"><label>Game<select data-spkg>${SPK_KEYS.map(k => `<option value="${k}"${k === 'c4' ? ' selected' : ''}>${MG[k].name}</option>`).join('')}</select></label><label>Computer players<select data-spkn>${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === ((store.get('spkcpu') || [])[0] ?? 0) ? ' selected' : ''}>${n ? n : 'None'}</option>`).join('')}</select></label><label>Computer skill<select data-spkl>${Object.entries(CPU_LV).map(([k, v]) => `<option value="${k}"${k === ((store.get('spkcpu') || [])[1] || 'm') ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div><p class="muted">Playing alone, or have an odd number? Add computer players to fill the bracket.</p><button type="button" data-a="spk">Open the Speakeasy</button></div>`;
       m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
 <p class="center">${me.tv ? `Join on your phone: go to <b>${esc(location.host || 'TriviaTime')}</b>, tap <b>Join</b> and type this code.` : mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
 <div class="card" id="tt-players">${playersHTML}</div>
