@@ -242,7 +242,8 @@
     const camOk = !!(navigator.mediaDevices?.getUserMedia) && !(window.claude?.use && !window.TT_FIREBASE);
     wrap.innerHTML = `<main><h2>Make your avatar</h2><div class="avwrap"><canvas width="240" height="240"></canvas><video playsinline muted hidden></video></div>
 <div class="pal">${cols.map((c, i) => `<button type="button" class="sw${i === 0 ? ' on' : ''}" data-col="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
-<div class="pu"><button type="button" class="ghost" data-sz="4">Thin</button><button type="button" class="ghost" data-sz="10">Medium</button><button type="button" class="ghost" data-sz="22">Thick</button><button type="button" class="ghost" data-fill>Fill background</button><button type="button" class="ghost" data-clear>Clear</button>${camOk ? '<button type="button" class="ghost" data-cam>Use camera</button>' : ''}</div>
+<div class="pu"><button type="button" class="ghost" data-sz="4">Thin</button><button type="button" class="ghost" data-sz="10">Medium</button><button type="button" class="ghost" data-sz="22">Thick</button><button type="button" class="ghost" data-fill>Fill background</button><button type="button" class="ghost" data-clear>Clear</button></div>
+<div class="pu"><button type="button" class="ghost" data-up>Upload a photo</button>${camOk ? '<button type="button" class="ghost" data-cam>Use camera</button>' : ''}<input type="file" accept="image/*" hidden data-file></div>
 <div class="pu"><button type="button" class="ghost" data-cancel>Cancel</button><button type="button" data-save>Save avatar</button></div><p class="muted center" data-msg></p></main>`;
     document.body.appendChild(wrap);
     const cv = wrap.querySelector('canvas'), cx = cv.getContext('2d'), vid = wrap.querySelector('video'), msg = wrap.querySelector('[data-msg]');
@@ -254,6 +255,15 @@
     cv.addEventListener('pointermove', e => { if (!down) return; const p = pos(e); cx.strokeStyle = col; cx.lineWidth = sz; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(...last); cx.lineTo(...p); cx.stroke(); last = p; });
     cv.addEventListener('pointerup', () => { down = false; });
     const dot = p => { cx.fillStyle = col; cx.beginPath(); cx.arc(p[0], p[1], sz / 2, 0, 7); cx.fill(); };
+    const fileIn = wrap.querySelector('[data-file]');
+    fileIn.addEventListener('change', () => {
+      const f = fileIn.files?.[0]; fileIn.value = ''; if (!f) return;
+      if (!/^image\//.test(f.type)) { msg.textContent = 'That file isn\u2019t a picture. Try a photo (JPG or PNG).'; return; }
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => { const w = im.naturalWidth, h = im.naturalHeight, m = Math.min(w, h); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 240, 240); cx.drawImage(im, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 240, 240); URL.revokeObjectURL(url); stopCam(); msg.textContent = 'Photo added. You can draw on top of it too.'; };
+      im.onerror = () => { URL.revokeObjectURL(url); msg.textContent = 'Couldn\u2019t open that picture. Try another one.'; };
+      im.src = url;
+    });
     const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; vid.hidden = true; cv.hidden = false; };
     const close = v => { stopCam(); wrap.remove(); if (typeof onDone === 'function') onDone(v); };
     wrap.addEventListener('click', async e => {
@@ -262,6 +272,7 @@
       else if (b.dataset.sz) sz = +b.dataset.sz;
       else if (b.hasAttribute('data-fill')) { cx.fillStyle = col; cx.fillRect(0, 0, 240, 240); }
       else if (b.hasAttribute('data-clear')) { cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 240, 240); }
+      else if (b.hasAttribute('data-up')) fileIn.click();
       else if (b.hasAttribute('data-cam')) {
         if (!stream) {
           try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } } }); vid.srcObject = stream; vid.hidden = false; cv.hidden = true; await vid.play(); b.textContent = 'Take photo'; }
@@ -997,7 +1008,7 @@
 @keyframes ttrise{0%{opacity:0;transform:translateY(10px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-220px) scale(1)}}
 .ttcf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;animation:ttfall 2.5s linear forwards}
 @keyframes ttfall{to{top:105vh;margin-left:var(--dx);rotate:540deg}}
-.ttav-ed{z-index:10000}.ttav-ed main{align-items:center}.ttav-ed .avwrap{width:min(300px,80vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;touch-action:none}.ttav-ed canvas,.ttav-ed video{width:100%;height:100%;display:block;object-fit:cover}.ttav-ed video{transform:scaleX(-1)}
+html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-image:none!important;color:#fff}.ttav-ed main{align-items:center}.ttav-ed .avwrap{width:min(300px,80vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;touch-action:none}.ttav-ed canvas,.ttav-ed video{width:100%;height:100%;display:block;object-fit:cover}.ttav-ed video{transform:scaleX(-1)}
 .ttav-ed .pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ttav-ed .sw{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.4)}.ttav-ed .sw.on{border-color:var(--tt-accent,#ffcf33);transform:scale(1.1)}
 @media (prefers-reduced-motion:reduce){.ttfl,.ttcf{animation:none!important;display:none}}
 .ttmp .hostbar{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
