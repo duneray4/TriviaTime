@@ -237,6 +237,65 @@
     return { ttt, c4, ck, ch };
   })();
   const MG_KEYS = ['ttt', 'c4', 'ck', 'ch'];
+  /* ---------- lobby mini games: computer player (runs in the browser; Easy = mostly random, Medium = short look-ahead, Hard = deeper search) ---------- */
+  const MGAI = (() => {
+    const pick = a => a[Math.random() * a.length | 0];
+    const next = (g, st, m) => { const r = MG[g].move(st, m); if (!r) return null; const n = { ...st, ...r }; delete n.same; n.t = r.same ? st.t : 1 - st.t; if (r.w === undefined) n.w = null; return n; };
+    const moves = (g, st) => g === 'ttt' ? [...st.b].map((x, i) => x === '.' ? i : -1).filter(i => i >= 0)
+      : g === 'c4' ? [3, 2, 4, 1, 5, 0, 6].filter(c => st.b[c] === '.')
+      : MG[g].legal(st, st.t).map(m => [m[0], m[1]]);
+    const PV = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+    function evalFor(g, st, me) { // score from player me's point of view
+      if (st.w != null) return st.w === 'd' ? 0 : st.w === me ? 100000 : -100000;
+      let s = 0;
+      if (g === 'ch') for (let i = 0; i < 64; i++) { const x = st.b[i]; if (x === '.') continue; const p = x.toLowerCase(), r = i >> 3, c = i & 7, own = MG.ch.own(x, me); let v = PV[p]; if (p === 'p' || p === 'n') v += 12 - 3 * (Math.abs(3.5 - r) + Math.abs(3.5 - c)); if (p === 'p') v += (MG.ch.white(x) ? 6 - r : r - 1) * 4; s += own ? v : -v; }
+      else if (g === 'ck') for (let i = 0; i < 64; i++) { const x = st.b[i]; if (x === '.') continue; const own = MG.ck.own(x, me), king = x === x.toUpperCase(), r = i >> 3; let v = king ? 170 : 100 + (x.toLowerCase() === 'r' ? 7 - r : r) * 3; s += own ? v : -v; }
+      else if (g === 'c4') {
+        const mine = 'RY'[me], theirs = 'RY'[1 - me];
+        for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+          const cells = []; for (let k = 0; k < 4; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= 6 || cc < 0 || cc >= 7) break; cells.push(st.b[rr * 7 + cc]); }
+          if (cells.length < 4) continue;
+          const a = cells.filter(x => x === mine).length, b = cells.filter(x => x === theirs).length;
+          if (a && !b) s += [0, 1, 6, 40][a]; else if (b && !a) s -= [0, 1, 7, 50][b];
+        }
+        for (let r = 0; r < 6; r++) { if (st.b[r * 7 + 3] === mine) s += 4; else if (st.b[r * 7 + 3] === theirs) s -= 4; }
+      }
+      return s;
+    }
+    function search(g, st, depth, a, b, me, deadline) {
+      if (st.w != null || depth === 0 || Date.now() > deadline) return evalFor(g, st, me) * (st.w != null ? 1 + depth : 1);
+      const ms = moves(g, st); if (!ms.length) return evalFor(g, st, me);
+      const maxing = st.t === me;
+      let best = maxing ? -Infinity : Infinity;
+      for (const m of ms) {
+        const n = next(g, st, m); if (!n) continue;
+        const v = search(g, n, n.t === st.t ? depth : depth - 1, a, b, me, deadline);
+        if (maxing) { if (v > best) best = v; if (v > a) a = v; } else { if (v < best) best = v; if (v < b) b = v; }
+        if (b <= a) break;
+      }
+      return best;
+    }
+    const DEPTH = { ttt: [0, 2, 9], c4: [0, 2, 6], ck: [0, 2, 6], ch: [0, 1, 3] };
+    function move(g, st, lv) {
+      const ms = moves(g, st); if (!ms.length) return null;
+      const L = lv === 'h' ? 2 : lv === 'm' ? 1 : 0, me = st.t;
+      if (L === 0) { // easy: grabs a win or a capture now and then, otherwise random
+        if (Math.random() < .5) for (const m of ms) { const n = next(g, st, m); if (n && n.w === me) return m; }
+        if ((g === 'ch' || g === 'ck') && Math.random() < .4) { const cap = ms.filter(m => g === 'ck' ? Math.abs(m[0] - m[1]) > 9 : st.b[m[1]] !== '.'); if (cap.length) return pick(cap); }
+        return pick(ms);
+      }
+      const deadline = Date.now() + (L === 2 ? 1000 : 300), depth = DEPTH[g][L];
+      let best = [], bv = -Infinity;
+      for (const m of ms) {
+        const n = next(g, st, m); if (!n) continue;
+        let v = search(g, n, n.t === st.t ? depth : depth - 1, -Infinity, Infinity, me, deadline);
+        if (L === 1) v += Math.random() * (g === 'ch' ? 40 : 6); // medium: a bit of randomness
+        if (v > bv + 0.001) { bv = v; best = [m]; } else if (Math.abs(v - bv) <= 0.001) best.push(m);
+      }
+      return best.length ? pick(best) : pick(ms);
+    }
+    return { move };
+  })();
 
   /* ---------- typed answers (fill in the blank): forgiving match ---------- */
   const norm = v => String(v ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').replace(/^\s*(the|a|an)\s+/, '').replace(/\s+/g, ' ').trim();
@@ -609,25 +668,37 @@
     r = top(x => x.a ? x.c / x.a : 0, x => x.a >= 3); if (r && r[1].a) out.push(['Best accuracy', nm(r[0]), `${Math.round(100 * r[1].c / r[1].a)}%`]);
     return out;
   }
-  /* lobby mini games, host side. Empty seats are '' (Firebase drops nulls inside arrays). */
+  /* lobby mini games, host side (the same code runs the solo "vs computer" screen on its own store). Empty seats are '' (Firebase drops nulls inside arrays).
+   * A computer player sits as 'cpu:e' / 'cpu:m' / 'cpu:h'. */
   const mgFresh = g => ({ ...MG[g].init(), t: 0, w: null, n: 0, lm: null, wl: null, chk: 0, rs: [0, 0], lft: 0 });
-  function mgState(g) { H.mg = H.mg || {}; return H.mg[g] = H.mg[g] || { p: ['', ''], nm: ['', ''], ...mgFresh(g) }; }
-  const mgName = id => id === myId ? String(me.n || 'Host').slice(0, 16) : String(H.pl[id]?.n || 'Player').slice(0, 16);
-  function hostMg(id, a) {
-    if (!H || H.ph !== 'lobby' || !a || !MG_KEYS.includes(a.g)) return false;
-    const g = a.g, st = mgState(g), seat = st.p.indexOf(id);
+  const isCpu = id => typeof id === 'string' && id.startsWith('cpu:');
+  const CPU_LV = { e: 'Easy', m: 'Medium', h: 'Hard' };
+  const cpuName = id => 'Computer (' + (CPU_LV[id.slice(4)] || 'Easy') + ')';
+  function mgSeatOf(S, g) { return S[g] = S[g] || { p: ['', ''], nm: ['', ''], ...mgFresh(g) }; }
+  const mgName = id => isCpu(id) ? cpuName(id) : id === myId ? String(me.n || (mgSolo ? 'You' : 'Host')).slice(0, 16) : String(H?.pl?.[id]?.n || 'Player').slice(0, 16);
+  function mgApply(S, id, a) {
+    if (!a || !MG_KEYS.includes(a.g)) return false;
+    const g = a.g, st = mgSeatOf(S, g), seat = st.p.indexOf(id), other = seat >= 0 ? 1 - seat : -1;
     if (a.a === 'sit') { // one game at a time: sitting here leaves any other game
       if (seat >= 0) return false;
       const free = st.p.indexOf(''); if (free < 0) return false;
-      for (const o of MG_KEYS) if (o !== g && H.mg[o]?.p.includes(id)) mgLeave(o, id);
+      for (const o of MG_KEYS) if (o !== g && S[o]?.p.includes(id)) mgLeave(S, o, id);
       if (st.w != null || (!st.p[0] && !st.p[1])) Object.assign(st, mgFresh(g)); // a finished or empty game starts fresh; otherwise the newcomer carries on
       st.p[free] = id; st.nm[free] = mgName(id); st.rs = [0, 0];
       return true;
     }
-    if (a.a === 'up') { if (seat < 0) return false; mgLeave(g, id); return true; }
-    if (a.a === 're' || a.a === 'rs') { // reset mid-game or rematch at the end: both players have to tap it
+    if (a.a === 'cpu') { // play the computer in the empty seat
+      if (seat < 0 || st.p[other]) return false;
+      const lv = CPU_LV[a.lv] ? a.lv : 'm', cid = 'cpu:' + lv;
+      if (st.w != null || st.lft || st.n) Object.assign(st, mgFresh(g));
+      st.p[other] = cid; st.nm[other] = cpuName(cid); st.rs = [0, 0];
+      return true;
+    }
+    if (a.a === 'up') { if (seat < 0) return false; mgLeave(S, g, id); return true; }
+    if (a.a === 're' || a.a === 'rs') { // reset mid-game or rematch at the end: both players have to tap it (the computer always agrees)
       if (seat < 0 || !st.p[0] || !st.p[1] || (a.a === 're') !== (st.w != null)) return false;
       st.rs = st.rs || [0, 0]; st.rs[seat] = st.rs[seat] ? 0 : 1;
+      if (isCpu(st.p[other])) st.rs[other] = st.rs[seat];
       if (st.rs[0] && st.rs[1]) { if (a.a === 're') { st.p.reverse(); st.nm.reverse(); } Object.assign(st, mgFresh(g)); }
       return true;
     }
@@ -635,17 +706,34 @@
       if (st.w != null || !st.p[0] || !st.p[1] || st.p[st.t] !== id) return false;
       const r = MG[g].move(st, a.m); if (!r) return false;
       const same = r.same; delete r.same;
-      Object.assign(st, { wl: null, chk: 0 }, r); if (!same) st.t = 1 - st.t; st.n++;
+      Object.assign(st, { wl: null, chk: 0 }, r); if (r.w === undefined) st.w = null; if (!same) st.t = 1 - st.t; st.n++;
       return true;
     }
     return false;
   }
-  function mgLeave(g, id) { // the seat frees up and the board stays, so someone else can take over; an empty game resets
-    const st = H.mg[g], i = st.p.indexOf(id); if (i < 0) return;
+  function mgLeave(S, g, id) { // the seat frees up and the board stays, so someone else can take over; an empty game (or one left to the computer) resets
+    const st = S[g], i = st.p.indexOf(id); if (i < 0) return;
     st.p[i] = ''; st.nm[i] = ''; st.rs = [0, 0];
+    if (isCpu(st.p[1 - i])) { st.p[1 - i] = ''; st.nm[1 - i] = ''; }
     if ((!st.p[0] && !st.p[1]) || st.w != null) Object.assign(st, mgFresh(g)); else st.lft = st.n + 1;
   }
-  function mgFree(id) { let ch = false; for (const g in (H?.mg || {})) if (H.mg[g].p.includes(id)) { mgLeave(g, id); ch = true; } return ch; }
+  function mgFree(id) { let ch = false; for (const g in (H?.mg || {})) if (H.mg[g].p.includes(id)) { mgLeave(H.mg, g, id); ch = true; } return ch; }
+  function hostMg(id, a) { if (!H || H.ph !== 'lobby') return false; H.mg = H.mg || {}; return mgApply(H.mg, id, a); }
+  const cpuTimers = new WeakMap();
+  function mgCpuTick(S, after) { // let any computer whose turn it is move, after a short "thinking" pause
+    if (!S) return;
+    const T = cpuTimers.get(S) || {}; cpuTimers.set(S, T);
+    for (const g of MG_KEYS) {
+      const st = S[g]; if (!st || st.w != null || !st.p[0] || !st.p[1] || !isCpu(st.p[st.t]) || T[g]) continue;
+      const key = st.n;
+      T[g] = setTimeout(() => {
+        T[g] = null;
+        const cur = S[g]; if (!cur || cur.n !== key || cur.w != null || !isCpu(cur.p[cur.t])) return;
+        const cid = cur.p[cur.t], m = MGAI.move(g, cur, cid.slice(4));
+        if (m != null && mgApply(S, cid, { g, a: 'mv', m })) after();
+      }, 450 + Math.random() * 350);
+    }
+  }
   function hostKick(id) {
     if (!H || mode !== 'host' || id === myId || !H.pl[id]) return;
     H.kk = [...(H.kk || []), id].slice(-20); mgFree(id); delete H.pl[id]; delete H.taps?.[id]; if (H.tm) delete H.tm[id];
@@ -677,6 +765,7 @@
     if (JSON.stringify(p).length > 3900) { s.pl = s.pl.slice(0, 8); }
     presence(p);
     render(s);
+    if (H.ph === 'lobby' && H.mg) mgCpuTick(H.mg, broadcast);
   }
   function hostStartRound() {
     if (H.ph === 'lobby') H.mg = {}; // mini games end when the trivia starts
@@ -1251,6 +1340,8 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
   }
 
   function screen(name, arg) {
+    mgSolo = name === 'games';
+    if (name === 'games') { const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = ''; $('#tt-home', ui).textContent = 'Home'; $('#tt-rx', ui).hidden = true; delete m.dataset.cj; me.mgOpen = null; m.innerHTML = `<h2>Mini games</h2><div class="card" id="tt-mg"></div>`; mgRender(mgView()); return; }
     const m = $('#tt-main', ui); hostBar(null); $('#tt-who', ui).textContent = ''; $('#tt-home', ui).textContent = 'Home'; $('#tt-rx', ui).hidden = true; delete m.dataset.cj;
     if (name === 'wait') { m.innerHTML = `<div class="spin"></div><p class="big">${arg}</p>`; return; }
     if (name === 'menu') {
@@ -1573,8 +1664,12 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
   /* lobby mini games, player side */
   const MG_ICON = { ttt: '\u274C\u2B55', c4: '\u{1F534}\u{1F7E1}', ck: '\u26AB\u{1F534}', ch: '\u265E' };
   const CH_GLYPH = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F' };
+  let mgSolo = false; const LOC = {}; // solo "vs computer" games live only on this device
+  const mgView = () => mgSolo ? { ph: 'lobby', mg: LOC } : view;
+  const soloRefresh = () => { mgRender(mgView()); mgCpuTick(LOC, soloRefresh); };
   function mgSend(a) {
-    if (mode === 'host') { if (hostMg(myId, a)) broadcast(); }
+    if (mgSolo) { if (mgApply(LOC, myId, a)) soloRefresh(); }
+    else if (mode === 'host') { if (hostMg(myId, a)) broadcast(); }
     else presence({ mg: { k: rid(6), ...a } });
   }
   function mgCellHTML(g, st, i, sel, targets) {
@@ -1613,25 +1708,30 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
       panel = `<div class="mgp"><div class="mgh"><b>${MG[g].name}</b><span class="muted">${marks[0]}: ${who(0)} \u00B7 ${marks[1]}: ${who(1)}</span></div>
 <p class="center mgs${myTurn ? ' go' : ''}">${status}</p>
 <div class="mgb ${g}">${order.map(i => mgCellHTML(g, st, i, sel, targets)).join('')}</div>
-<div class="pu">${seat < 0 && st.p.includes('') ? `<button type="button" data-a="mgsit">${elsewhere ? 'Switch to this game' : 'Take the seat'}</button>` : ''}${seat >= 0 && full && st.w != null ? `<button type="button" data-a="mgre">${rs[seat] ? 'Waiting for ' + nmOf(st, other) + '\u2026 (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants a rematch! Tap to play again' : 'Rematch'}</button>` : ''}${seat >= 0 && full && st.w == null && st.n > 0 ? `<button type="button" class="ghost" data-a="mgrs">${rs[seat] ? 'Reset asked. Waiting for ' + nmOf(st, other) + ' (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants to reset. Tap to agree' : 'Reset board'}</button>` : ''}${seat >= 0 ? '<button type="button" class="ghost" data-a="mgup">Leave this game</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
+<div class="pu">${seat < 0 && st.p.includes('') ? `<button type="button" data-a="mgsit">${elsewhere ? 'Switch to this game' : 'Take the seat'}</button>` : ''}${seat >= 0 && full && st.w != null ? `<button type="button" data-a="mgre">${mgSolo ? 'Play again' : rs[seat] ? 'Waiting for ' + nmOf(st, other) + '\u2026 (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants a rematch! Tap to play again' : 'Rematch'}</button>` : ''}${seat >= 0 && full && st.w == null && st.n > 0 ? `<button type="button" class="ghost" data-a="mgrs">${rs[seat] ? 'Reset asked. Waiting for ' + nmOf(st, other) + ' (tap to cancel)' : rs[other] ? nmOf(st, other) + ' wants to reset. Tap to agree' : 'Reset board'}</button>` : ''}${seat >= 0 && !mgSolo ? '<button type="button" class="ghost" data-a="mgup">Leave this game</button>' : ''}${mgSolo && seat >= 0 && st.w == null && st.n > 0 ? '<button type="button" class="ghost" data-a="mgrs">Start over</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
+${seat >= 0 && !full && !mgSolo ? `<p class="center muted" style="margin:6px 0 2px">Nobody yet? Play the computer:</p><div class="pu">${Object.entries(CPU_LV).map(([k, v]) => `<button type="button" class="ghost" data-a="mgcpu" data-lv="${k}">${v}</button>`).join('')}</div>` : ''}
 ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
 ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</div>`;
       if (st.w != null && me.mgW !== g + st.n) { me.mgW = g + st.n; sfx(st.w !== 'd' && st.p[st.w] === myId ? 'win' : 'reveal'); }
     }
+    if (mgSolo) { const lv = me.cpuLv || store.get('cpulv') || 'm'; return `<p class="muted">Pick how good the computer is, then tap a game.</p><div class="pu lvl">${Object.entries(CPU_LV).map(([k, v]) => `<button type="button" class="${k === lv ? '' : 'ghost'}" data-a="mglv" data-lv="${k}">${v}</button>`).join('')}</div><div class="mgts">${tiles}</div>${panel}`; }
     return `<h3>Mini games while you wait</h3><p class="muted">The first two people to tap a game play it. Everyone else can watch.</p><div class="mgts">${tiles}</div>${panel}`;
   }
   function mgRender(s) {
-    const el = ui && $('#tt-mg', ui); if (!el || !s || s.ph !== 'lobby') return;
+    const el = ui && $('#tt-mg', ui); if (!el || !s || s.ph !== 'lobby' || (mgSolo && s.mg !== LOC)) return;
     const h = mgHTML(s); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
   }
   function mgClick(a, b) {
-    const s = view; if (!s || s.ph !== 'lobby') return;
+    const s = mgView(); if (!s || s.ph !== 'lobby') return;
+    if (a === 'mglv') { me.cpuLv = CPU_LV[b.dataset.lv] ? b.dataset.lv : 'm'; store.set('cpulv', me.cpuLv); for (const k of MG_KEYS) if (LOC[k] && (LOC[k].n === 0 || LOC[k].w != null)) delete LOC[k]; if (me.mgOpen && !LOC[me.mgOpen]) { const g0 = me.mgOpen; mgSend({ g: g0, a: 'sit' }); mgSend({ g: g0, a: 'cpu', lv: me.cpuLv }); } mgRender(s); return; }
     const g = a === 'mgopen' ? b.dataset.g : me.mgOpen; if (!MG[g]) return;
     const st = s.mg?.[g], p = st?.p || ['', ''];
     const playing = MG_KEYS.find(o => s.mg?.[o]?.p?.includes(myId)), pst = playing && s.mg[playing], live = pst && pst.p[0] && pst.p[1] && pst.w == null;
     const warn = (key, text) => { if (me.mgSure === key) { me.mgSure = null; me.mgWarn = null; return true; } me.mgSure = key; me.mgWarn = text; clearTimeout(me.mgSureT); me.mgSureT = setTimeout(() => { me.mgSure = null; me.mgWarn = null; mgRender(view); }, 5000); return false; };
     if (a !== 'mgsit' && a !== 'mgup') { me.mgSure = null; me.mgWarn = null; }
-    if (a === 'mgopen') { me.mgOpen = g; me.mgSel = null; if (!playing && !p.includes(myId) && p.includes('')) mgSend({ g, a: 'sit' }); sfx('pick'); }
+    if (a === 'mgopen' && mgSolo) { me.mgOpen = g; me.mgSel = null; if (!p.includes(myId)) mgSend({ g, a: 'sit' }); if (!LOC[g]?.p.some(isCpu)) mgSend({ g, a: 'cpu', lv: me.cpuLv || store.get('cpulv') || 'm' }); sfx('pick'); }
+    else if (a === 'mgopen') { me.mgOpen = g; me.mgSel = null; if (!playing && !p.includes(myId) && p.includes('')) mgSend({ g, a: 'sit' }); sfx('pick'); }
+    else if (a === 'mgcpu') { mgSend({ g, a: 'cpu', lv: b.dataset.lv }); }
     else if (a === 'mgsit') { if (!playing || !live || warn('sit' + g, `You\u2019re in the middle of ${MG[playing].name}. Tap again to leave it and switch.`)) mgSend({ g, a: 'sit' }); }
     else if (a === 'mgup') { if (!live || warn('up' + g, 'Leave this game? Someone else can take your seat and carry on. Tap again to leave.')) { mgSend({ g, a: 'up' }); } }
     else if (a === 'mgre') mgSend({ g, a: 're' });
@@ -1648,7 +1748,7 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
         else me.mgSel = null;
       }
     }
-    mgRender(view);
+    mgRender(mgView());
   }
   function tapRace() {
     if (!view || view.ph !== 'lobby' || !mode) return;
@@ -1731,6 +1831,7 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
         if (keep && other) { other.hidden = true; keep.insertAdjacentHTML('afterend', `<button type="button" class="ghost" data-a="menuboth">${m === 'host' ? 'Joining a friend\u2019s game instead?' : 'Hosting instead?'}</button>`); const f = keep.querySelector(m === 'join' ? 'input[name=code]' : 'input[name=name]'); if (f && (m === 'join' || !f.value)) setTimeout(() => f.focus(), 50); keep.scrollIntoView({ block: 'start' }); }
       }
     },
+    games() { mount(); screen('games'); }, // solo: tic tac toe, Connect Four, checkers and chess against the computer
     get active() { return !!ui; },
     matchAnswer, typeable: typeableItem, typedForm, editAvatar, confetti,
     avatarHTML: (id, n, size) => avatarHTML(id, n, size)
