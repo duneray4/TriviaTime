@@ -218,17 +218,17 @@ html{overflow-x:clip}
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1797324141"></script>
-<script src="questions-extra.js?v=1797324141"></script>
-<script src="flags.js?v=1797324141"></script>
-<script src="tunes.js?v=1797324141"></script>
-<script src="questions-picture.js?v=1797324141"></script>
-<script src="questions-daily.js?v=1797324141"></script>
-<script src="themes.js?v=1797324141"></script>
-<script src="avatars.js?v=1797324141"></script>
-<script src="firebase-config.js?v=1797324141"></script>
-<script src="multiplayer.js?v=1797324141"></script>
-<script src="feedback.js?v=1797324141"></script>
+<script src="questions.js?v=1797324196"></script>
+<script src="questions-extra.js?v=1797324196"></script>
+<script src="flags.js?v=1797324196"></script>
+<script src="tunes.js?v=1797324196"></script>
+<script src="questions-picture.js?v=1797324196"></script>
+<script src="questions-daily.js?v=1797324196"></script>
+<script src="themes.js?v=1797324196"></script>
+<script src="avatars.js?v=1797324196"></script>
+<script src="firebase-config.js?v=1797324196"></script>
+<script src="multiplayer.js?v=1797324196"></script>
+<script src="feedback.js?v=1797324196"></script>
 <script>
 {
 const Q = {};
@@ -510,7 +510,7 @@ const view = {
           <span class="tk-r">${dPlayed ? `<b>${(+dm.score || 0).toLocaleString()}</b><small>${+dm.right || 0} of 5 · see the board</small>` : '<b>Play</b><small>5 questions · 1 try</small>'}</span>
         </button>
         <div class="tiles">
-          <button class="tile" data-act="season">${ic.trophy}<b>Season</b><small>${esc(SEASON_NAME)}</small></button>
+          <button class="tile" data-act="boards">${ic.trophy}<b>Season</b><small>${esc(SEASON_NAME)}</small></button>
           <button class="tile" data-go="custom">${ic.pen}<b>Custom rounds</b><small>Write your own</small></button>
           <button class="tile" data-go="badges">${ic.medal}<b>Badges</b><small>${earnedBadges().length} earned</small></button>
           <button class="tile" data-act="games">${ic.pad}<b>Mini games</b><small>Play the computer</small></button>
@@ -842,6 +842,7 @@ document.body.addEventListener('click', e => { const b = e.target.closest('#ov b
 function cedRead(){ const n = document.getElementById('cname'); if (n && S.ced) S.ced.name = n.value.trim().slice(0, 30); }
 function act(a, b){
   switch (a) {
+    case 'boards': sfx.click(); if (!(window.TTMP?.boards?.('month'))) { go('season'); loadSeason(); } break;
     case 'season': sfx.click(); go('season'); loadSeason(); break;
     case 'daily': sfx.click(); stopTimer(); clearNext(); { const keep = {name: S.name, avatar: S.avatar}; S = Object.assign(fresh(), keep); } go('daily'); loadDaily(); break;
     case 'dailygo': {
