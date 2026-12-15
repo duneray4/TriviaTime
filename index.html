@@ -270,18 +270,18 @@ html{overflow-x:clip}
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1797362837"></script>
-<script src="questions-extra.js?v=1797362837"></script>
-<script src="flags.js?v=1797362837"></script>
-<script src="tunes.js?v=1797362837"></script>
-<script src="questions-picture.js?v=1797362837"></script>
-<script src="questions-photo.js?v=1797362837"></script>
-<script src="questions-daily.js?v=1797362837"></script>
-<script src="themes.js?v=1797362837"></script>
-<script src="avatars.js?v=1797362837"></script>
-<script src="firebase-config.js?v=1797362837"></script>
-<script src="multiplayer.js?v=1797362837"></script>
-<script src="feedback.js?v=1797362837"></script>
+<script src="questions.js?v=1797362950"></script>
+<script src="questions-extra.js?v=1797362950"></script>
+<script src="flags.js?v=1797362950"></script>
+<script src="tunes.js?v=1797362950"></script>
+<script src="questions-picture.js?v=1797362950"></script>
+<script src="questions-photo.js?v=1797362950"></script>
+<script src="questions-daily.js?v=1797362950"></script>
+<script src="themes.js?v=1797362950"></script>
+<script src="avatars.js?v=1797362950"></script>
+<script src="firebase-config.js?v=1797362950"></script>
+<script src="multiplayer.js?v=1797362950"></script>
+<script src="feedback.js?v=1797362950"></script>
 <script>
 {
 const Q = {};
@@ -875,7 +875,8 @@ function confetti(){
 }
 
 /* ---------- game flow ---------- */
-function go(screen){ S.screen = screen; if (screen !== 'home') music.stop(); render(); window.scrollTo(0,0); }
+function go(screen){ S.screen = screen; if (screen !== 'home') music.stop(); else if (ac && !document.querySelector('.ttmp')) music.start(); render(); window.scrollTo(0,0); }
+addEventListener('pointerdown', () => { if (S.screen === 'home' && !document.querySelector('.ttmp')) { audio(); setTimeout(() => S.screen === 'home' && !document.querySelector('.ttmp') && music.start(), 50); } }, {once: true});
 function flash(ok, gain){
   document.querySelector('.fx')?.remove();
   const el = document.createElement('div'); el.className = 'fx ' + (ok ? 'ok' : 'no'); el.setAttribute('aria-hidden', 'true');
@@ -970,7 +971,7 @@ function skip(){
 
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  audio(); if (S.screen === 'home' && !b.dataset.go && !['mp','games','boards','music','mute'].includes(b.dataset.act)) music.start();
+  audio();
   if (b.dataset.go) { sfx.click(); go(b.dataset.go); return; }
   if (b.dataset.r) { S.rounds = Math.max(1, Math.min(10, S.rounds + +b.dataset.r)); document.getElementById('rn').textContent = S.rounds; sfx.click(); return; }
   if (b.dataset.d) { S.diff = b.dataset.d; document.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x.dataset.d === S.diff)); sfx.click(); return; }
@@ -993,7 +994,7 @@ document.body.addEventListener('click', e => { const b = e.target.closest('#ov b
 function cedRead(){ const n = document.getElementById('cname'); if (n && S.ced) S.ced.name = n.value.trim().slice(0, 30); }
 function act(a, b){
   switch (a) {
-    case 'boards': sfx.click(); if (!(window.TTMP?.boards?.('month'))) { go('season'); loadSeason(); } break;
+    case 'boards': sfx.click(); music.stop(); if (!(window.TTMP?.boards?.('month'))) { go('season'); loadSeason(); } break;
     case 'season': sfx.click(); go('season'); loadSeason(); break;
     case 'daily': sfx.click(); stopTimer(); clearNext(); { const keep = {name: S.name, avatar: S.avatar}; S = Object.assign(fresh(), keep); } go('daily'); loadDaily(); break;
     case 'dailygo': {
@@ -1053,8 +1054,8 @@ function act(a, b){
     case 'install': sfx.click(); if (installEvt) { const e = installEvt; e.prompt(); e.userChoice?.finally?.(() => { installEvt = null; render(); }); } else overlay('install'); break;
     case 'credits': sfx.click(); overlay('credits'); break;
     case 'closeov': sfx.click(); closeOv(); break;
-    case 'games': sfx.click(); if (window.TTMP && TTMP.games) TTMP.games(); break;
-    case 'mp': sfx.click(); if (window.TTMP) TTMP.open(b?.dataset.mode); break;
+    case 'games': sfx.click(); music.stop(); if (window.TTMP && TTMP.games) TTMP.games(); break;
+    case 'mp': sfx.click(); music.stop(); if (window.TTMP) TTMP.open(b?.dataset.mode); break;
     case 'next': next(); break;
     case 'nextround': sfx.click(); go('cats'); break;
     case 'again': { const keep = {name:S.name, rounds:S.rounds, diff:S.diff, speed:S.speed, power:S.power, avatar:S.avatar, style:S.style, wager:S.wager}; S = Object.assign(fresh(), keep); go('setup'); break; }
