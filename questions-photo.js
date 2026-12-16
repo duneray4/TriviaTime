@@ -6,6 +6,22 @@ Object.assign(window.TT_PIC, {
  "Famous Landmarks": {
   "e": [
    [
+    "pics/landmarks/great-wall-of-china.jpg",
+    "Great Wall of China",
+    "Hadrian's Wall",
+    "Berlin Wall",
+    "Walls of Dubrovnik",
+    []
+   ],
+   [
+    "pics/landmarks/pyramids-of-giza.jpg",
+    "Pyramids of Giza",
+    "Chichen Itza",
+    "Teotihuacan",
+    "Pyramid of Djoser",
+    []
+   ],
+   [
     "pics/landmarks/sydney-opera-house.jpg",
     "Sydney Opera House",
     "Guggenheim Bilbao",
@@ -39,6 +55,14 @@ Object.assign(window.TT_PIC, {
    ]
   ],
   "m": [
+   [
+    "pics/landmarks/leaning-tower-of-pisa.jpg",
+    "Leaning Tower of Pisa",
+    "Big Ben",
+    "Torre del Mangia",
+    "Belfry of Bruges",
+    []
+   ],
    [
     "pics/landmarks/petra.jpg",
     "Petra",
@@ -86,11 +110,29 @@ Object.assign(window.TT_PIC, {
 });
 Object.assign(window.TT_PIC_LEAD, {"Famous Landmarks": "Which famous landmark is this?"});
 window.TT_PHOTO_CREDITS = {
+"pics/landmarks/great-wall-of-china.jpg": {
+"file": "File:Great Wall of China July 2006.JPG",
+"license": "CC0",
+"author": "Velatrix",
+"url": "https://commons.wikimedia.org/wiki/File%3AGreat_Wall_of_China_July_2006.JPG"
+},
+"pics/landmarks/pyramids-of-giza.jpg": {
+"file": "File:Great Sphinx of Giza (أبو الهول).jpg",
+"license": "CC BY-SA 4.0",
+"author": "Petar Milošević",
+"url": "https://commons.wikimedia.org/wiki/File%3AGreat_Sphinx_of_Giza_%28%D8%A3%D8%A8%D9%88_%D8%A7%D9%84%D9%87%D9%88%D9%84%29.jpg"
+},
 "pics/landmarks/sydney-opera-house.jpg": {
 "file": "File:Sydney Opera House - Dec 2008.jpg",
 "license": "CC BY-SA 3.0",
 "author": "Diliff",
 "url": "https://commons.wikimedia.org/wiki/File%3ASydney_Opera_House_-_Dec_2008.jpg"
+},
+"pics/landmarks/leaning-tower-of-pisa.jpg": {
+"file": "File:The Duomo and Tower of Pisa at sunrise.jpg",
+"license": "CC BY-SA 4.0",
+"author": "MHoser",
+"url": "https://commons.wikimedia.org/wiki/File%3AThe_Duomo_and_Tower_of_Pisa_at_sunrise.jpg"
 },
 "pics/landmarks/mount-rushmore.jpg": {
 "file": "File:Dean Franklin - 06.04.03 Mount Rushmore Monument (by-sa).jpg",

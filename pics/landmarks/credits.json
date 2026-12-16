@@ -1,56 +1,74 @@
 {
- "sydney-opera-house": {
-  "file": "File:Sydney Opera House - Dec 2008.jpg",
-  "license": "CC BY-SA 3.0",
-  "author": "Diliff",
-  "url": "https://commons.wikimedia.org/wiki/File%3ASydney_Opera_House_-_Dec_2008.jpg"
- },
- "mount-rushmore": {
-  "file": "File:Dean Franklin - 06.04.03 Mount Rushmore Monument (by-sa).jpg",
-  "license": "Public domain",
-  "author": "Dean Franklin",
-  "url": "https://commons.wikimedia.org/wiki/File%3ADean_Franklin_-_06.04.03_Mount_Rushmore_Monument_%28by-sa%29.jpg"
- },
- "tower-bridge": {
-  "file": "File:Tower Bridge London Feb 2006.jpg",
-  "license": "CC BY-SA 3.0",
-  "author": "Diliff",
-  "url": "https://commons.wikimedia.org/wiki/File%3ATower_Bridge_London_Feb_2006.jpg"
- },
- "arc-de-triomphe": {
-  "file": "File:Arc de Triomphe de l'\u00c9toile at night vertical fix.jpg",
-  "license": "CC0",
-  "author": "Wilfredo Rodr\u00edguez (Wilfredor)",
-  "url": "https://commons.wikimedia.org/wiki/File%3AArc_de_Triomphe_de_l%27%C3%89toile_at_night_vertical_fix.jpg"
- },
- "brandenburg-gate": {
-  "file": "File:Brandenburg Gate Quadriga at Night.jpg",
-  "license": "CC BY-SA 2.5",
-  "author": "\u05d0 (Aleph)\n\nCreator: Johann Gottfried Schadow",
-  "url": "https://commons.wikimedia.org/wiki/File%3ABrandenburg_Gate_Quadriga_at_Night.jpg"
- },
- "petra": {
-  "file": "File:Al Khazneh Petra edit 2.jpg",
-  "license": "CC BY-SA 2.0",
-  "author": "Al_Khazneh_Petra.jpg: Graham Racher from London, UK\nderivative work: MrPanyGoff",
-  "url": "https://commons.wikimedia.org/wiki/File%3AAl_Khazneh_Petra_edit_2.jpg"
- },
- "angkor-wat": {
-  "file": "File:Angkor Wat with its reflection (cropped).jpg",
-  "license": "CC BY-SA 4.0",
-  "author": "Satdeep Gill",
-  "url": "https://commons.wikimedia.org/wiki/File%3AAngkor_Wat_with_its_reflection_%28cropped%29.jpg"
- },
- "petronas-towers": {
-  "file": "File:Petronas Towers at Night - from the base upwards.jpg",
-  "license": "CC BY-SA 3.0",
-  "author": "Dcubillas",
-  "url": "https://commons.wikimedia.org/wiki/File%3APetronas_Towers_at_Night_-_from_the_base_upwards.jpg"
- },
- "hagia-sophia": {
-  "file": "File:Hagia Sophia Mars 2013.jpg",
-  "license": "CC BY-SA 3.0",
-  "author": "Arild V\u00e5gen",
-  "url": "https://commons.wikimedia.org/wiki/File%3AHagia_Sophia_Mars_2013.jpg"
- }
+"sydney-opera-house": {
+"file": "File:Sydney Opera House - Dec 2008.jpg",
+"license": "CC BY-SA 3.0",
+"author": "Diliff",
+"url": "https://commons.wikimedia.org/wiki/File%3ASydney_Opera_House_-_Dec_2008.jpg"
+},
+"mount-rushmore": {
+"file": "File:Dean Franklin - 06.04.03 Mount Rushmore Monument (by-sa).jpg",
+"license": "Public domain",
+"author": "Dean Franklin",
+"url": "https://commons.wikimedia.org/wiki/File%3ADean_Franklin_-_06.04.03_Mount_Rushmore_Monument_%28by-sa%29.jpg"
+},
+"tower-bridge": {
+"file": "File:Tower Bridge London Feb 2006.jpg",
+"license": "CC BY-SA 3.0",
+"author": "Diliff",
+"url": "https://commons.wikimedia.org/wiki/File%3ATower_Bridge_London_Feb_2006.jpg"
+},
+"arc-de-triomphe": {
+"file": "File:Arc de Triomphe de l'\u00c9toile at night vertical fix.jpg",
+"license": "CC0",
+"author": "Wilfredo Rodr\u00edguez (Wilfredor)",
+"url": "https://commons.wikimedia.org/wiki/File%3AArc_de_Triomphe_de_l%27%C3%89toile_at_night_vertical_fix.jpg"
+},
+"brandenburg-gate": {
+"file": "File:Brandenburg Gate Quadriga at Night.jpg",
+"license": "CC BY-SA 2.5",
+"author": "\u05d0 (Aleph)\n\nCreator: Johann Gottfried Schadow",
+"url": "https://commons.wikimedia.org/wiki/File%3ABrandenburg_Gate_Quadriga_at_Night.jpg"
+},
+"petra": {
+"file": "File:Al Khazneh Petra edit 2.jpg",
+"license": "CC BY-SA 2.0",
+"author": "Al_Khazneh_Petra.jpg: Graham Racher from London, UK\nderivative work: MrPanyGoff",
+"url": "https://commons.wikimedia.org/wiki/File%3AAl_Khazneh_Petra_edit_2.jpg"
+},
+"angkor-wat": {
+"file": "File:Angkor Wat with its reflection (cropped).jpg",
+"license": "CC BY-SA 4.0",
+"author": "Satdeep Gill",
+"url": "https://commons.wikimedia.org/wiki/File%3AAngkor_Wat_with_its_reflection_%28cropped%29.jpg"
+},
+"petronas-towers": {
+"file": "File:Petronas Towers at Night - from the base upwards.jpg",
+"license": "CC BY-SA 3.0",
+"author": "Dcubillas",
+"url": "https://commons.wikimedia.org/wiki/File%3APetronas_Towers_at_Night_-_from_the_base_upwards.jpg"
+},
+"hagia-sophia": {
+"file": "File:Hagia Sophia Mars 2013.jpg",
+"license": "CC BY-SA 3.0",
+"author": "Arild V\u00e5gen",
+"url": "https://commons.wikimedia.org/wiki/File%3AHagia_Sophia_Mars_2013.jpg"
+},
+"great-wall-of-china": {
+"file": "File:Great Wall of China July 2006.JPG",
+"license": "CC0",
+"author": "Velatrix",
+"url": "https://commons.wikimedia.org/wiki/File%3AGreat_Wall_of_China_July_2006.JPG"
+},
+"pyramids-of-giza": {
+"file": "File:Great Sphinx of Giza (\u0623\u0628\u0648 \u0627\u0644\u0647\u0648\u0644).jpg",
+"license": "CC BY-SA 4.0",
+"author": "Petar Milo\u0161evi\u0107",
+"url": "https://commons.wikimedia.org/wiki/File%3AGreat_Sphinx_of_Giza_%28%D8%A3%D8%A8%D9%88_%D8%A7%D9%84%D9%87%D9%88%D9%84%29.jpg"
+},
+"leaning-tower-of-pisa": {
+"file": "File:The Duomo and Tower of Pisa at sunrise.jpg",
+"license": "CC BY-SA 4.0",
+"author": "MHoser",
+"url": "https://commons.wikimedia.org/wiki/File%3AThe_Duomo_and_Tower_of_Pisa_at_sunrise.jpg"
+}
 }
