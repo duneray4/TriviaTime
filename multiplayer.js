@@ -1402,7 +1402,7 @@
     if (A[id] || (q.ty === 't' ? !(typeof c === 'string' && c.trim()) : !(c >= 0 && c < 4))) return false;
     if (q.ty === 't') c = c.trim().slice(0, 60);
     const frac = Math.max(0, Math.min(1, (H.dl - Date.now()) / (H.cfg.secs * 1000)));
-    const base = { e: 100, m: 200, h: 300 }[q.d] || 200, ok = q.ty === 't' ? matchAnswer(c, q.ans, q.alts) : c === q.k, pt = ok ? Math.round(base * (H.cfg.speed ? 1 + 0.5 * frac : 1)) : 0; // same rule as solo: 100/200/300, + up to 50% for speed only if the host turned it on
+    const base = { e: 100, m: 200, h: 300 }[q.d] || 200, ok = q.ty === 't' ? matchAnswer(c, q.ans, q.alts) : c === q.k, pt = ok ? Math.round(base * (H.cfg.speed || (H.cfg.blur && q.p?.k === 'img') ? 1 + 0.5 * frac : 1)) : 0; // same rule as solo: 100/200/300, + up to 50% for speed only if the host turned it on
     const dbl = H.cfg.pu && H.pu[k]?.[id]?.d;
     let pts = ok && dbl ? pt * 2 : pt;
     if (H.wgQ) pts = ok ? (H.wg?.[id] || 0) : -(H.wg?.[id] || 0);
@@ -1882,7 +1882,7 @@ html body .ttmp.spk{background:radial-gradient(ellipse at 50% 0,#3a2614 0,#1a100
 .ttmp .spkt{font-family:Georgia,serif;color:#d4a84b;margin:14px 0 6px}.ttmp .spkls{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ttmp .spkl{display:flex;flex-direction:column;padding:8px;background:rgba(212,168,75,.1);color:inherit;border:1px solid rgba(212,168,75,.35);border-radius:10px;font:inherit;font-size:14px}.ttmp .spkl.on{outline:2px solid #d4a84b}.ttmp .spkl small{opacity:.75}
 .ttmp .spkbr{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.ttmp .spkbr .col{display:flex;flex-direction:column;justify-content:space-around;gap:8px;min-width:120px}.ttmp .spkbr h4{margin:0;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#d4a84b}.ttmp .bm{display:flex;flex-direction:column;border:1px solid rgba(212,168,75,.4);border-radius:8px;overflow:hidden;font-size:14px}.ttmp .bm span{padding:4px 8px}.ttmp .bm span+span{border-top:1px solid rgba(212,168,75,.25)}.ttmp .bm .w{color:#f5d48a;font-weight:800;background:rgba(212,168,75,.15)}.ttmp .bm .l{opacity:.45;text-decoration:line-through}
 .ttmp .spkch{text-align:center;padding:16px 0}.ttmp .spkch .tro{font-size:72px;animation:ttpop .6s}.ttmp .spkch h2{font-family:Georgia,serif;font-size:clamp(32px,10vw,52px);color:#f5d48a;margin:0}.ttmp.spk .hostbar button:not(.ghost),.ttmp .spkopen button[data-a=spk]{background:#d4a84b;color:#1a100a}.ttmp .spkopen{border:1px solid rgba(212,168,75,.5)}
-.ttmp .pic{text-align:center;margin:10px 0}.ttmp .pic.photo img{display:block;margin:0 auto;max-width:min(460px,94%);max-height:42vh;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);object-fit:contain;background:#0c0a20}.ttmp .pic.emoji{font-size:clamp(52px,16vw,104px);line-height:1.15;letter-spacing:.05em}.ttmp .pic.flag svg{display:block;width:min(340px,86%);height:auto;margin:0 auto;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.ttmp .pic{text-align:center;margin:10px 0}.ttmp .pic.photo img{transition:filter .25s linear;display:block;margin:0 auto;max-width:min(460px,94%);max-height:42vh;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);object-fit:contain;background:#0c0a20}.ttmp .pic.emoji{font-size:clamp(52px,16vw,104px);line-height:1.15;letter-spacing:.05em}.ttmp .pic.flag svg{display:block;width:min(340px,86%);height:auto;margin:0 auto;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .ttmp .pu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.ttmp .pu:empty{display:none}
 .ttmp .opt.gone{visibility:hidden}
 .ttmp .whoans{gap:10px}.ttmp .wa{display:grid;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}.ttmp .wa.ok{background:rgba(47,191,113,.25)}
@@ -1930,7 +1930,7 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
       const k = e.target?.dataset?.cfg; if (!k || !H || H.ph !== 'lobby' || mode !== 'host') return;
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, cfg = { ...H.cfg };
       if (k === 'cat') { const cr = v.startsWith('custom:') ? customs()[+v.slice(7)] : null; cfg.cat = v; cfg.catName = cr ? String(cr.name || 'Custom round').slice(0, 30) : catLabel(v); }
-      else if (k === 'speed' || k === 'pu' || k === 'wager' || k === 'teams') { cfg[k] = !!v; store.set(k, !!v); }
+      else if (k === 'speed' || k === 'pu' || k === 'wager' || k === 'teams' || k === 'blur') { cfg[k] = !!v; store.set(k, !!v); }
       else if (k === 'season') { cfg.season = String(v).trim().slice(0, 30); store.set('season', cfg.season); }
       else cfg[k] = k === 'diff' || k === 'mode' || k === 'rtype' ? v : +v;
       if (k === 'rtype') store.set('rtype', v);
@@ -1999,6 +1999,7 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
 <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="play" checked style="width:24px;min-height:24px"> I'm playing too</label>
 <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="speed"${store.get('speed') ? ' checked' : ''} style="width:24px;min-height:24px"> Speed bonus (faster correct answers score up to 50% more)</label>
 ${window.TT_FIREBASE ? `<label>Season name, to track wins all month (optional)<input name="season" maxlength="30" list="tt-crewlist" autocomplete="off" value="${esc(store.get('season') || '')}" placeholder="e.g. Friday night crew">${crewList()}</label>` : ''}
+<label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="blur"${store.get('blur') ? ' checked' : ''} style="width:24px;min-height:24px"> Blur reveal (photo rounds start blurry and sharpen; faster answers score more)</label>
 <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" name="pu"${store.get('pu') ? ' checked' : ''} style="width:24px;min-height:24px"> Power-ups (everyone gets one 50/50 and one Double points per game)</label>
 <label>Winning catchphrase (optional)<input name="cp" maxlength="40" value="${esc(myCatch() || '')}" placeholder="e.g. Too easy!"></label>
 <button>Create room</button>
@@ -2071,9 +2072,9 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     if (f.dataset.f === 'host') {
       me.n = String(d.name || '').trim().slice(0, 16) || 'Host'; store.set('name', me.n);
       store.set('speed', !!d.speed);
-      store.set('pu', !!d.pu); store.set('mode', d.mode === 'text' ? 'text' : 'mc'); if (d.season != null) store.set('season', String(d.season).trim().slice(0, 30));
+      store.set('pu', !!d.pu); store.set('blur', !!d.blur); store.set('mode', d.mode === 'text' ? 'text' : 'mc'); if (d.season != null) store.set('season', String(d.season).trim().slice(0, 30));
       const cat = String(d.cat), cr = cat.startsWith('custom:') ? customs()[+cat.slice(7)] : null;
-      host({ cat, catName: cr ? String(cr.name || 'Custom round').slice(0, 30) : catLabel(cat), diff: String(d.diff), rounds: +d.rounds || 3, secs: +d.secs || 20, theme: typeof window.TT_getTheme === 'function' ? String(window.TT_getTheme() || '') : '', rtype: store.get('rtype') || 'classic', wager: !!store.get('wager'), teams: !!store.get('teams'), speed: !!d.speed, pu: !!d.pu, mode: d.mode === 'text' ? 'text' : 'mc', season: String(d.season || '').trim().slice(0, 30) }, !!d.play);
+      host({ cat, catName: cr ? String(cr.name || 'Custom round').slice(0, 30) : catLabel(cat), diff: String(d.diff), rounds: +d.rounds || 3, secs: +d.secs || 20, theme: typeof window.TT_getTheme === 'function' ? String(window.TT_getTheme() || '') : '', rtype: store.get('rtype') || 'classic', wager: !!store.get('wager'), teams: !!store.get('teams'), speed: !!d.speed, pu: !!d.pu, blur: !!d.blur, mode: d.mode === 'text' ? 'text' : 'mc', season: String(d.season || '').trim().slice(0, 30) }, !!d.play);
     }
   }
   function onClick(e) {
@@ -2204,7 +2205,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
 <label>Answer style<select data-cfg="mode"><option value="mc">Multiple choice</option><option value="text"${s.cfg.mode === 'text' ? ' selected' : ''}>Type the answer</option></select></label>
 <label>Seconds per question<select data-cfg="secs">${[10, 15, 20, 30, 45].map(n => `<option${n === s.cfg.secs ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 ${window.TT_FIREBASE ? `<label>Season name (optional)<input data-cfg="season" maxlength="30" list="tt-crewlist" autocomplete="off" value="${esc(s.cfg.season || '')}" placeholder="e.g. Friday night crew">${crewList()}</label>` : ''}</div>${window.TT_FIREBASE && s.cfg.season ? `<div id="tt-reg">${regHTML(s)}</div>` : ''}
-${chk('teams', 'Team mode: two teams, points shared')}${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}</div>
+${chk('teams', 'Team mode: two teams, points shared')}${chk('wager', 'Wager final: bet points on the last question')}${chk('speed', 'Speed bonus (faster correct answers score up to 50% more)')}${chk('pu', 'Power-ups (one 50/50 and one Double points each)')}${chk('blur', 'Blur reveal: photos start blurry and sharpen; faster answers score more')}</div>
 ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
 <button data-a="start" style="min-height:60px;font-size:20px">Start game</button>
 <div class="card spkopen"><h3>\u{1F3B7} The Speakeasy</h3><p class="muted">Fancy a break from trivia? Turn the room into a knockout tournament. Everyone gets paired up, all the matches play at the same time and winners move on until there\u2019s a champion.</p><div class="two" style="gap:10px;align-items:end"><label>Game<select data-spkg>${SPK_KEYS.map(k => `<option value="${k}"${k === 'c4' ? ' selected' : ''}>${MG[k].name}</option>`).join('')}</select></label><label>Computer players<select data-spkn>${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === ((store.get('spkcpu') || [])[0] ?? 0) ? ' selected' : ''}>${n ? n : 'None'}</option>`).join('')}</select></label><label>Computer skill<select data-spkl>${Object.entries(CPU_LV).map(([k, v]) => `<option value="${k}"${k === ((store.get('spkcpu') || [])[1] || 'm') ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div><p class="muted">Playing alone, or have an odd number? Add computer players to fill the bracket.</p><button type="button" data-a="spk">Open the Speakeasy</button></div>`;
@@ -2568,7 +2569,7 @@ ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
     if (!p || typeof p !== 'object') return '';
     if (p.k === 'emoji') return `<div class="pic emoji">${esc(p.v)}</div>`;
     if (p.k === 'flag') { const svg = typeof window.TT_drawFlag === 'function' ? window.TT_drawFlag(String(p.v)) : ''; return svg ? `<div class="pic flag">${svg}</div>` : ''; } // drawn by flags.js from its own table; unknown codes give ''
-    if (p.k === 'img') return /^[a-z0-9][a-z0-9\/._-]*\.(jpe?g|png|webp|gif)$/i.test(String(p.v)) && !String(p.v).includes('..') ? `<div class="pic photo"><img src="${esc(p.v)}" alt="Mystery photo" draggable="false"></div>` : '';
+    if (p.k === 'img') return /^[a-z0-9][a-z0-9\/._-]*\.(jpe?g|png|webp|gif)$/i.test(String(p.v)) && !String(p.v).includes('..') ? `<div class="pic photo"><img src="${esc(p.v)}" alt="Mystery photo" draggable="false"${view?.cfg?.blur && view.ph === 'q' ? ' style="filter:blur(22px)"' : ''}></div>` : '';
     if (p.k === 'tune') return `<div class="pic"><button type="button" class="ghost" data-a="tune">\u25B6 Play the tune again</button></div>`;
     return '';
   }
@@ -2610,7 +2611,7 @@ ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
     const d = document.createElement('div'); d.className = 'ttintro'; d.innerHTML = `<b>${esc(big)}</b>${small ? `<small>${esc(small)}</small>` : ''}`;
     ui.appendChild(d); setTimeout(() => d.remove(), 1500);
   }
-  function setBar(f, s) { const b = $('#tt-bar', ui); if (b) { b.style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; b.style.background = f < .25 && s.ph === 'q' ? '#e84a5f' : ''; b.classList.toggle('hurry', f < .25 && f > 0 && s.ph === 'q'); } }
+  function setBar(f, s) { const im = s?.cfg?.blur && $('.pic.photo img', ui); if (im) im.style.filter = s.ph === 'q' ? `blur(${(Math.max(0, Math.min(1, f)) * 22).toFixed(1)}px)` : ''; const b = $('#tt-bar', ui); if (b) { b.style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; b.style.background = f < .25 && s.ph === 'q' ? '#e84a5f' : ''; b.classList.toggle('hurry', f < .25 && f > 0 && s.ph === 'q'); } }
 
   if (location.hash === '#mock') window.__TTH = () => H; // local test hook only
   window.TTMP = {
