@@ -271,18 +271,18 @@ html{overflow-x:clip}
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1797404517"></script>
-<script src="questions-extra.js?v=1797404517"></script>
-<script src="flags.js?v=1797404517"></script>
-<script src="tunes.js?v=1797404517"></script>
-<script src="questions-picture.js?v=1797404517"></script>
-<script src="questions-photo.js?v=1797404517"></script>
-<script src="questions-daily.js?v=1797404517"></script>
-<script src="themes.js?v=1797404517"></script>
-<script src="avatars.js?v=1797404517"></script>
-<script src="firebase-config.js?v=1797404517"></script>
-<script src="multiplayer.js?v=1797404517"></script>
-<script src="feedback.js?v=1797404517"></script>
+<script src="questions.js?v=1797511751"></script>
+<script src="questions-extra.js?v=1797511751"></script>
+<script src="flags.js?v=1797511751"></script>
+<script src="tunes.js?v=1797511751"></script>
+<script src="questions-picture.js?v=1797511751"></script>
+<script src="questions-photo.js?v=1797511751"></script>
+<script src="questions-daily.js?v=1797511751"></script>
+<script src="themes.js?v=1797511751"></script>
+<script src="avatars.js?v=1797511751"></script>
+<script src="firebase-config.js?v=1797511751"></script>
+<script src="multiplayer.js?v=1797511751"></script>
+<script src="feedback.js?v=1797511751"></script>
 <script>
 {
 const Q = {};
@@ -619,7 +619,7 @@ const view = {
         </div>
         <button class="ticket" data-act="daily">
           <span class="tk-l"><b>Daily challenge</b><small>${esc(dLabel)}</small></span>
-          <span class="tk-r">${dPlayed ? `<b>${(+dm.score || 0).toLocaleString()}</b><small>${+dm.right || 0} of 5 · see the board</small>` : '<b>Play</b><small>5 questions · 1 try</small>'}</span>
+          <span class="tk-r">${dPlayed ? `<b>${(+dm.score || 0).toLocaleString()}</b><small>${+dm.right || 0} of 5 · see the board</small>` : '<b>Play</b><small>5 questions · speed counts</small>'}</span>
         </button>
         <div class="tiles">
           <button class="tile" data-act="boards">${ic.trophy}<b>Season</b><small>${esc(SEASON_NAME)}</small></button>
@@ -741,7 +741,7 @@ Object.assign(view, {
     const d = today(), mine = store.get('tt_daily', {}), played = mine.date === d;
     return `<section class="screen">
       <div class="row"><button class="ic" data-go="home" aria-label="Home">${icons.home}</button><h2>Daily challenge</h2></div>
-      <p class="note">Everyone gets the same 5 questions today, from easy to hard. One try per day.</p>
+      <p class="note">Everyone gets the same 5 questions today, from easy to hard. One try per day. Answer fast: a right answer is worth more the quicker you get it.</p>
       ${played ? `<div class="total"><div><p style="font-weight:800">Your score today</p><p style="color:#4b6870;font-weight:700">${mine.right} of 5 right</p></div><span class="disp">${(+mine.score).toLocaleString()}</span></div>`
         : `<div class="foot" style="margin-top:0;padding-top:18px"><button class="big" data-act="dailygo">Play today's 5</button></div>`}
       <p class="lbl">Today's board</p>
@@ -916,7 +916,7 @@ function answer(i, typed){
     S.gain = ok ? S.bet : -S.bet; S.score += S.gain; S.roundPts = S.gain;
     if (ok) { S.correct++; sfx.right(); } else (i === -1 ? sfx.timeup : sfx.wrong)();
   } else if (ok) {
-    S.gain = Math.round(100 * DIFF[q.d || S.diff].mult * (1 + (S.speed ? .5 * Math.min(TIME, S.left) / TIME : 0)) / 10) * 10 * (S.dbl ? 2 : 1);
+    S.gain = Math.round(100 * DIFF[q.d || S.diff].mult * (S.daily ? .5 + Math.min(TIME, S.left) / TIME : 1 + (S.speed ? .5 * Math.min(TIME, S.left) / TIME : 0)) / 10) * 10 * (S.dbl ? 2 : 1);
     S.score += S.gain; S.roundPts += S.gain; S.correct++; S.roundRight = (S.roundRight || 0) + 1; sfx.right();
   } else (i === -1 ? sfx.timeup : sfx.wrong)();
   render(); flash(ok, S.gain);
