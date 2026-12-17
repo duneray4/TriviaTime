@@ -272,18 +272,18 @@ html{overflow-x:clip}
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1797512358"></script>
-<script src="questions-extra.js?v=1797512358"></script>
-<script src="flags.js?v=1797512358"></script>
-<script src="tunes.js?v=1797512358"></script>
-<script src="questions-picture.js?v=1797512358"></script>
-<script src="questions-photo.js?v=1797512358"></script>
-<script src="questions-daily.js?v=1797512358"></script>
-<script src="themes.js?v=1797512358"></script>
-<script src="avatars.js?v=1797512358"></script>
-<script src="firebase-config.js?v=1797512358"></script>
-<script src="multiplayer.js?v=1797512358"></script>
-<script src="feedback.js?v=1797512358"></script>
+<script src="questions.js?v=1797512530"></script>
+<script src="questions-extra.js?v=1797512530"></script>
+<script src="flags.js?v=1797512530"></script>
+<script src="tunes.js?v=1797512530"></script>
+<script src="questions-picture.js?v=1797512530"></script>
+<script src="questions-photo.js?v=1797512530"></script>
+<script src="questions-daily.js?v=1797512530"></script>
+<script src="themes.js?v=1797512530"></script>
+<script src="avatars.js?v=1797512530"></script>
+<script src="firebase-config.js?v=1797512530"></script>
+<script src="multiplayer.js?v=1797512530"></script>
+<script src="feedback.js?v=1797512530"></script>
 <script>
 {
 const Q = {};
@@ -426,7 +426,7 @@ window.TT_DAILY_BOARD = {
 };
 
 let S; // game state
-const fresh = () => ({screen:'home', name: store.get('tt_name',''), rounds: store.get('tt_rounds',3), diff: store.get('tt_diff','m'), speed: store.get('tt_speed', false), avatar: store.get('tt_avatar', 'ace'), power: store.get('tt_power', false), style: store.get('tt_style', 'mc'), wager: store.get('tt_wager', false), blur: store.get('tt_blur', false), log: [], daily: null, final: false, pendingWager: false, wagerDone: false, newBadges: [], pu: null, hidden: [], dbl: false, ced: null, usedCustom: false,
+const fresh = () => ({screen:'home', name: store.get('tt_name',''), rounds: store.get('tt_rounds',3), diff: store.get('tt_diff','m'), speed: store.get('tt_speed', false), avatar: store.get('tt_avatar', 'ace'), power: store.get('tt_power', false), style: store.get('tt_style', 'mc'), wager: store.get('tt_wager', false), blur: !!store.get('ttmp.blur', false), log: [], daily: null, final: false, pendingWager: false, wagerDone: false, newBadges: [], pu: null, hidden: [], dbl: false, ced: null, usedCustom: false,
   round:0, qi:0, score:0, rounds_log:[], used:{}, cat:null, qs:[], picked:null, left:TIME, correct:0, asked:0, paused:false});
 
 /* ---------- sound ---------- */
@@ -882,7 +882,7 @@ function confetti(){
 function go(screen){ S.screen = screen; if (screen !== 'home') music.stop(); else if (ac && !document.querySelector('.ttmp')) music.start(); render(); window.scrollTo(0,0); }
 addEventListener('pointerdown', () => { if (S.screen === 'home' && !document.querySelector('.ttmp')) { audio(); setTimeout(() => S.screen === 'home' && !document.querySelector('.ttmp') && music.start(), 50); } }, {once: true});
 const isBlur = q => !!(S.blur && !S.daily && q?.pic?.kind === 'photo');
-const blurPx = () => Math.round(28 * Math.pow(Math.max(0, Math.min(1, S.left / TIME)), 1.4) * 10) / 10;
+const blurPx = () => Math.round(22 * Math.max(0, Math.min(1, S.left / TIME)) * 10) / 10;
 function flash(ok, gain){
   document.querySelector('.fx')?.remove();
   const el = document.createElement('div'); el.className = 'fx ' + (ok ? 'ok' : 'no'); el.setAttribute('aria-hidden', 'true');
@@ -921,7 +921,7 @@ function answer(i, typed){
     S.gain = ok ? S.bet : -S.bet; S.score += S.gain; S.roundPts = S.gain;
     if (ok) { S.correct++; sfx.right(); } else (i === -1 ? sfx.timeup : sfx.wrong)();
   } else if (ok) {
-    S.gain = Math.round(100 * DIFF[q.d || S.diff].mult * (S.daily || isBlur(q) ? .5 + Math.min(TIME, S.left) / TIME : 1 + (S.speed ? .5 * Math.min(TIME, S.left) / TIME : 0)) / 10) * 10 * (S.dbl ? 2 : 1);
+    S.gain = Math.round(100 * DIFF[q.d || S.diff].mult * (S.daily ? .5 + Math.min(TIME, S.left) / TIME : 1 + (S.speed || isBlur(q) ? .5 * Math.min(TIME, S.left) / TIME : 0)) / 10) * 10 * (S.dbl ? 2 : 1);
     S.score += S.gain; S.roundPts += S.gain; S.correct++; S.roundRight = (S.roundRight || 0) + 1; sfx.right();
   } else (i === -1 ? sfx.timeup : sfx.wrong)();
   render(); flash(ok, S.gain);
@@ -993,7 +993,7 @@ app.addEventListener('click', e => {
 app.addEventListener('change', e => {
   const el = e.target, k = el.dataset?.opt; if (!k) return;
   let v = el.value; if (['speed','power','wager','blur'].includes(k)) v = v === '1'; if (k === 'rounds') v = Math.max(1, Math.min(10, +v || 3));
-  S[k] = v; store.set('tt_' + k, v); sfx.click();
+  S[k] = v; store.set(k === 'blur' ? 'ttmp.blur' : 'tt_' + k, v); sfx.click();
 });
 app.addEventListener('submit', e => { if (e.target.id !== 'tform') return; e.preventDefault(); const v = document.getElementById('tans').value; if (v.trim() && S.picked === null) answer(0, v); });
 document.body.addEventListener('click', e => { const b = e.target.closest('#ov button'); if (b) act(b.dataset.act); });
@@ -1053,7 +1053,7 @@ function act(a, b){
     case 'begin':
       S.name = document.getElementById('name').value.trim().slice(0,16);
       store.set('tt_name', S.name); store.set('tt_rounds', S.rounds); store.set('tt_diff', S.diff); store.set('tt_speed', S.speed); store.set('tt_power', S.power);
-      ['rounds','diff','style','speed','power','wager','blur'].forEach(k => { const el = document.getElementById('opt-' + k); if (el) { let v = el.value; if (['speed','power','wager','blur'].includes(k)) v = v === '1'; if (k === 'rounds') v = +v || 3; S[k] = v; store.set('tt_' + k, v); } });
+      ['rounds','diff','style','speed','power','wager','blur'].forEach(k => { const el = document.getElementById('opt-' + k); if (el) { let v = el.value; if (['speed','power','wager','blur'].includes(k)) v = v === '1'; if (k === 'rounds') v = +v || 3; S[k] = v; store.set(k === 'blur' ? 'ttmp.blur' : 'tt_' + k, v); } });
       Object.assign(S, {round:0, score:0, rounds_log:[], correct:0, asked:0, used:{}, log:[], usedCustom:false, seasonSaved:null, daily:null, final:false, pendingWager:false, wagerDone:false, newBadges:[], pu: S.power ? {fifty:1, time:1, dbl:1} : null});
       sfx.round(); go('cats'); break;
     case 'kofi': sfx.click(); overlay('kofi'); break;
