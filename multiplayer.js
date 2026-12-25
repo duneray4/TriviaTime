@@ -712,6 +712,64 @@
     const rx = { e, t: Date.now(), n: String(me.n || (mode === 'host' ? 'Host' : 'Player')).slice(0, 16) };
     presence({ rx }); floatEmoji(e, 'You', myId);
   }
+  /* waiting-room chat: everyone keeps their last few messages in their own presence (cm), so no new database paths are needed */
+  const CHAT = new Map(); let chatSeen = 0;
+  const QUICK = ['Ready when you are!', 'One sec!', 'Let\u2019s go!', 'Who else is coming?'];
+  function chatAdd(from, c, mine) {
+    if (!c || typeof c.x !== 'string' || !c.x.trim()) return false;
+    const t = Number(c.t) || 0, k = from + ':' + t; if (CHAT.has(k)) return false;
+    CHAT.set(k, { t, x: c.x.slice(0, 120), n: String(c.n || '').slice(0, 16) || 'Player', from, mine });
+    if (CHAT.size > 60) [...CHAT.entries()].sort((a, b) => a[1].t - b[1].t).slice(0, CHAT.size - 60).forEach(([k]) => CHAT.delete(k));
+    return true;
+  }
+  function chatSend(x) {
+    x = String(x || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!x || !room || !mode || me.tv || !view || view.ph !== 'lobby') return false;
+    const now = Date.now(); if (now - (me.chatT || 0) < 1000) return false; me.chatT = now;
+    const c = { t: now, x, n: String(me.n || (mode === 'host' ? 'Host' : 'Player')).slice(0, 16) };
+    me.cm = [...(me.cm || []), c].slice(-4); presence({ cm: me.cm });
+    chatAdd(mode === 'host' ? 'host' : myId, c, true); chatRender(); return true;
+  }
+  function chatOnPeers(peers) {
+    let nw = false;
+    for (const p of peers) {
+      if (p.sameTab) continue;
+      const pr = p.presence || {}, from = pr.r === 'h' ? 'host' : pr.id;
+      if (typeof from !== 'string' || !Array.isArray(pr.cm)) continue;
+      for (const c of pr.cm.slice(-4)) if (chatAdd(from, c, false)) nw = true;
+    }
+    if (nw) chatRender();
+  }
+  function chatRender() {
+    const l = ui && $('#tt-chatl', ui); if (!l) return;
+    const mu = (mode === 'host' ? H?.mu : view?.mu) || [];
+    const ms = [...CHAT.values()].filter(c => c.from === 'host' || !mu.includes(c.from)).sort((a, b) => a.t - b.t).slice(-30);
+    const h = ms.length ? ms.map(c => `<div class="cmsg${c.mine ? ' me' : ''}"><b>${esc(c.mine ? 'You' : c.n + (c.from === 'host' ? ' (host)' : ''))}</b> ${esc(c.x)}</div>`).join('') : '<p class="muted center">No messages yet. Say hi!</p>';
+    if (l.dataset.h !== h) { const end = !l.dataset.h || l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = h; l.dataset.h = h; if (end) l.scrollTop = l.scrollHeight; }
+    const last = ms.reduce((m, c) => Math.max(m, c.mine ? 0 : c.t), 0);
+    if (last > chatSeen) { if (chatSeen) sfx('pick'); chatSeen = last; }
+  }
+  function chatCardHTML() {
+    return `<div class="card chat"><h3>\u{1F4AC} Waiting-room chat</h3><div id="tt-chatl" class="chatl"></div>${me.tv ? '' : `<div class="quick">${QUICK.map(q => `<button type="button" class="ghost" data-a="qchat" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><form data-f="chat" class="chatf"><input name="x" maxlength="120" autocomplete="off" placeholder="Type a message\u2026" value="${esc(me.chatDraft || '')}"><button>Send</button></form>`}</div>`;
+  }
+  function lobbyRc(s) {
+    if (mode !== 'player' || !s.rc || me.rcSeen === s.rc) return;
+    const first = me.rcSeen == null; me.rcSeen = s.rc; if (first && Date.now() - s.rc > 15000) return; // joined long after the check: don't nudge
+    if (me.rdK !== s.lb && !me.tv) { floatEmoji('\u{1F514}', 'Ready check! Tap Ready', null); sfx('board'); ui?.querySelector('.readybtn')?.classList.add('nudge'); setTimeout(() => ui?.querySelector('.readybtn')?.classList.remove('nudge'), 2500); }
+  }
+  function readyHTML(s) {
+    if (me.tv) return '';
+    const pl = (s.pl || []).filter(p => p.on && !p.h && p.id !== (mode === 'host' ? myId : ''));
+    if (mode === 'player') {
+      const on = me.rdK === s.lb;
+      return `<button type="button" class="readybtn${on ? ' on' : ''}" data-a="ready">${on ? '\u2705 You\u2019re ready! <small>(tap to undo)</small>' : '\u270B Tap when you\u2019re ready'}</button><p class="center muted">${pl.filter(p => p.rd).length} of ${pl.length} ready</p>`;
+    }
+    const others = pl.filter(p => p.id !== myId), r = others.filter(p => p.rd).length;
+    if (!others.length) return '';
+    const all = r === others.length, k = s.lb + ':' + others.length;
+    if (all && me.allRd !== k) { me.allRd = k; sfx('board'); } else if (!all) me.allRd = null;
+    return `<div class="readybar${all ? ' all' : ''}"><span>${all ? `\u{1F389} Everyone\u2019s ready! Tap <b>Start game</b>.` : `\u2705 ${r} of ${others.length} ready${r ? '' : ' so far'}`}</span>${!all ? `<button type="button" class="ghost" data-a="rcheck">\u{1F514} Ready check</button>` : ''}${!all && r ? `<small class="muted">Waiting on ${esc(others.filter(p => !p.rd).map(p => p.n).slice(0, 6).join(', '))}</small>` : ''}</div>`;
+  }
   function fxOnPeers(peers) {
     for (const p of peers) {
       if (p.sameTab) continue;
@@ -882,9 +940,9 @@
         };
         const rebuild = () => {
           const out = [];
-          if (hostRaw && hostRaw.s) { const st = { ...hostRaw.s, pl: hostRaw.s.pl || [] }; out.push(mk('host', { r: 'h', s: st, rx: hostRaw.rx || null }, mine.r === 'h')); }
+          if (hostRaw && hostRaw.s) { const st = { ...hostRaw.s, pl: hostRaw.s.pl || [] }; out.push(mk('host', { r: 'h', s: st, rx: hostRaw.rx || null, cm: hostRaw.cm || null }, mine.r === 'h')); }
           let avChanged = false;
-          for (const pid in playersRaw) { const v = playersRaw[pid] || {}; if (okImg(v.img)) { if (AVIMG[pid] !== v.img) avChanged = true; AVIMG[pid] = v.img; } else if (pid !== myId && AVIMG[pid]) { delete AVIMG[pid]; avChanged = true; } if (v.ho) continue; out.push(mk('p-' + pid, { r: 'p', id: pid, n: v.n, v: v.v || '', a: v.a || null, pu: v.pu || null, bz: v.bz || null, wg: v.wg || null, rx: v.rx || null, tp: v.tp || null, ti: v.ti || null, cp: v.cp || null, mg: v.mg || null }, mine.r === 'p' && pid === myId)); }
+          for (const pid in playersRaw) { const v = playersRaw[pid] || {}; if (okImg(v.img)) { if (AVIMG[pid] !== v.img) avChanged = true; AVIMG[pid] = v.img; } else if (pid !== myId && AVIMG[pid]) { delete AVIMG[pid]; avChanged = true; } if (v.ho) continue; out.push(mk('p-' + pid, { r: 'p', id: pid, n: v.n, v: v.v || '', a: v.a || null, pu: v.pu || null, bz: v.bz || null, wg: v.wg || null, rx: v.rx || null, tp: v.tp || null, ti: v.ti || null, cp: v.cp || null, mg: v.mg || null, cm: v.cm || null, rd: v.rd || null }, mine.r === 'p' && pid === myId)); }
           list = Object.freeze(out);
           fns.forEach(f => { try { f({ peers: list, joined: [], left: [], updated: [] }); } catch (e) { console.error(e); } });
           if (avChanged) setTimeout(() => { if (view) render(view.raw, view.recv, true); });
@@ -901,10 +959,10 @@
             mine = { ...mine }; for (const k in patch) patch[k] === null ? delete mine[k] : mine[k] = patch[k];
             if (mine.r === 'h') {
               if (!myRef) { myRef = base.child('host'); myRef.onDisconnect().remove(); }
-              await myRef.set(lastVal = { s: JSON.parse(JSON.stringify(mine.s)), at: firebase.database.ServerValue.TIMESTAMP, rx: mine.rx || null });
+              await myRef.set(lastVal = { s: JSON.parse(JSON.stringify(mine.s)), at: firebase.database.ServerValue.TIMESTAMP, rx: mine.rx || null, cm: mine.cm || null });
             } else if (mine.r === 'p') {
               if (!myRef) { myRef = base.child('players/' + myId); myRef.onDisconnect().remove(); }
-              await myRef.set(lastVal = { img: okImg(mine.img) ? mine.img : null, n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null, bz: mine.bz || null, wg: mine.wg || null, rx: mine.rx || null, tp: mine.tp || null, ti: mine.ti || null, cp: mine.cp || null, mg: mine.mg || null });
+              await myRef.set(lastVal = { img: okImg(mine.img) ? mine.img : null, n: String(mine.n || 'Player').slice(0, 16), v: String(mine.v || '').slice(0, 24), a: mine.a || null, pu: mine.pu || null, bz: mine.bz || null, wg: mine.wg || null, rx: mine.rx || null, tp: mine.tp || null, ti: mine.ti || null, cp: mine.cp || null, mg: mine.mg || null, cm: mine.cm || null, rd: mine.rd || null });
             }
           },
           async hostAvatar(n, img) { const r = base.child('players/' + myId); if (!img) return r.remove(); r.onDisconnect().remove(); return r.set({ n: String(n || 'Host').slice(0, 16), img, ho: 1 }); },
@@ -984,10 +1042,10 @@
         m: cur.map(m => m.bye ? { bye: 1, p: m.p, nm: m.nm } : (({ rs, lft, ...o }) => ({ ...o, dr: m.dr || 0, ff: m.ff || 0 }))(m)) };
     }
     if (H.ph === 'lobby' && H.mg) { const mg = {}; for (const g of MG_KEYS) if (H.mg[g] && (H.mg[g].p[0] || H.mg[g].p[1])) mg[g] = H.mg[g]; if (H.mg.bj?.p?.length) mg.bj = bjPublic(H.mg.bj); if (Object.keys(mg).length) st.mg = mg; }
-    if (H.ph === 'lobby') { st.lb = H.lb; const tp = Object.entries(H.taps || {}).filter(([id, c]) => c > 0 && H.pl[id]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (tp.length) st.tp = tp.map(([id, c]) => [String(H.pl[id].n).slice(0, 16), c]); }
+    if (H.ph === 'lobby') { st.lb = H.lb; if (H.rc) st.rc = H.rc; const tp = Object.entries(H.taps || {}).filter(([id, c]) => c > 0 && H.pl[id]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (tp.length) st.tp = tp.map(([id, c]) => [String(H.pl[id].n).slice(0, 16), c]); }
     if (H.ph === 'q' && H.lc) st.lc = H.lc;
     if (H.ph === 'final') { st.aw = awards(); const w = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0))[0]; if (w && w[1].cp && w[1].sc > 0 && !H.cfg.teams) st.cp = [String(w[1].n).slice(0, 16), w[1].cp]; }
-    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, ...((H.ph === 'rev' || H.ph === 'q') && H.wgQ && H.wg?.[id] != null ? { w: H.wg[id] } : {}), on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}), ...(H.cfg.teams ? { t: H.tm[id] } : {}), ...(p.ti && (H.ph === 'lobby' || H.ph === 'board' || H.ph === 'final') ? { ti: p.ti } : {}) }));
+    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, ...((H.ph === 'rev' || H.ph === 'q') && H.wgQ && H.wg?.[id] != null ? { w: H.wg[id] } : {}), on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}), ...(H.cfg.teams ? { t: H.tm[id] } : {}), ...(p.ti && (H.ph === 'lobby' || H.ph === 'board' || H.ph === 'final') ? { ti: p.ti } : {}), ...(H.ph === 'lobby' && p.rd && p.on ? { rd: 1 } : {}), ...(H.ph === 'lobby' && id === myId ? { h: 1 } : {}) }));
     return st;
   }
   function assignTeams() { // newcomers join the smaller team; the host can tap names in the lobby to switch
@@ -1360,7 +1418,7 @@
     if (!H) return;
     clearInterval(tickT); clearTimeout(revealT);
     for (const id in H.pl) { H.pl[id].sc = 0; H.pl[id].last = null; H.pl[id].used = ''; }
-    H.rd = 0; H.qi = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; H.paused = false; H.wgDone = 0; H.wgQ = false; H.wg = {}; H.seat = null; H.seatN = 0; H.tn = null; H.sx = {}; H.taps = {}; H.lb = (H.lb || 1) + 1; H.lc = 0;
+    H.rd = 0; H.qi = 0; H.ph = 'lobby'; H.ans = {}; H.tb = null; H.subm = 0; H.pu = {}; H.paused = false; H.wgDone = 0; H.wgQ = false; H.wg = {}; H.seat = null; H.seatN = 0; H.tn = null; H.sx = {}; H.taps = {}; H.lb = (H.lb || 1) + 1; H.lc = 0; H.rc = 0; Object.values(H.pl).forEach(p => { p.rd = 0; });
     broadcast();
   }
   function hostAdvance() { // host "Skip / Next" button
@@ -1443,6 +1501,7 @@
         H.pl[id] = { n, v, sc: 0, last: null, on: true, used: '' }; changed = true; sfx('join'); }
       else if (!H.pl[id].on || H.pl[id].n !== n || H.pl[id].v !== v) { H.pl[id].on = true; H.pl[id].n = n; H.pl[id].v = v; changed = true; }
       { const ti = typeof pr.ti === 'string' ? pr.ti.slice(0, 24) : null, cp = typeof pr.cp === 'string' ? pr.cp.trim().slice(0, 40) || null : null, P = H.pl[id]; if (P && (P.ti !== ti || P.cp !== cp)) { P.ti = ti; P.cp = cp; changed = true; } }
+      { const rd = H.ph === 'lobby' && pr.rd === H.lb ? 1 : 0, P = H.pl[id]; if (P && (P.rd || 0) !== rd) { P.rd = rd; changed = true; } }
       if (H.ph === 'lobby' && pr.tp && pr.tp.k === H.lb) { const c = Math.max(0, Math.min(9999, Number(pr.tp.c) | 0)); if ((H.taps[id] || 0) !== c) { H.taps[id] = c; changed = true; } }
       if (pr.mg && typeof pr.mg.k === 'string' && (H.mgK = H.mgK || {})[id] !== pr.mg.k) { H.mgK[id] = pr.mg.k; if (pr.mg.tm != null ? hostSpkMove(id, pr.mg.tm | 0, pr.mg.m) : hostMg(id, pr.mg)) changed = true; }
       if (pr.bz && pr.bz.k === curKey() && hostBuzz(id)) changed = true;
@@ -1475,12 +1534,13 @@
     if (room) { try { offPeers?.(); await room.leave(); } catch { } }
     room = await ns.join('tt-' + code.toLowerCase());
     rxSeen.clear();
-    offPeers = room.onPeers(ch => { (mode === 'host' ? hostOnPeers : playerOnPeers)(ch.peers); fxOnPeers(ch.peers); }, e => showErr('Lost the connection (' + esc(e.code) + ').'));
+    offPeers = room.onPeers(ch => { (mode === 'host' ? hostOnPeers : playerOnPeers)(ch.peers); fxOnPeers(ch.peers); chatOnPeers(ch.peers); }, e => showErr('Lost the connection (' + esc(e.code) + ').'));
     setTimeout(() => room && avJoin(code), 300);
     videoBar();
     return room;
   }
   async function leaveRoom() {
+    CHAT.clear(); chatSeen = 0; me.cm = null; me.rdK = null; me.rcSeen = null; me.allRd = null;
     clearInterval(tickT); clearTimeout(revealT);
     await videoStop(); await avLeave();
     try { offPeers?.(); } catch { }
@@ -1856,7 +1916,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .chip{display:inline-flex;align-items:center;gap:6px}.ttmp .who{display:flex;align-items:center;gap:8px}
 .ttmp .avp{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.ttmp .avp legend{font-weight:600;margin-bottom:6px;padding:0}.ttmp .avp label{display:block;cursor:pointer}.ttmp .avp input{position:absolute;opacity:0;width:1px;height:1px}.ttmp .avp .av{border:3px solid transparent}.ttmp .avp input:checked+.av{border-color:var(--tt-accent,#ffcf33)}.ttmp .avp input:focus-visible+.av{outline:3px solid #fff}
 .ttmp .team{padding:8px 10px;border-radius:12px;margin:6px 0}.ttmp .team.t0,.ttmp .row.team.t0{background:rgba(232,74,95,.22)}.ttmp .team.t1,.ttmp .row.team.t1{background:rgba(74,144,232,.25)}.ttmp button.chip{cursor:pointer;font:inherit;color:inherit}
-.ttmp .ttl{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(255,200,60,.22);margin-left:4px}.ttmp .taprace{margin-top:10px;font-size:14px}.ttmp .taprace ol{margin:4px 0 0 18px;padding:0}.ttmp .tapbtn{display:block;width:100%;min-height:56px;font-size:22px;font-weight:900;margin:8px 0;touch-action:manipulation}.ttmp .manage{margin-top:10px}.ttmp .manage summary{cursor:pointer;font-weight:700}.ttmp .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ttmp .mrow>span:first-child{flex:1}.ttmp .catch{text-align:center}.ttmp .rxsep{width:10px}
+.ttmp .ttl{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(255,200,60,.22);margin-left:4px}.ttmp .taprace{margin-top:10px;font-size:14px}.ttmp .taprace ol{margin:4px 0 0 18px;padding:0}.ttmp .chatl{max-height:220px;min-height:60px;overflow-y:auto;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 10px;text-align:left;font-size:15px;line-height:1.35}.ttmp .cmsg{margin:3px 0;overflow-wrap:anywhere}.ttmp .cmsg b{color:#ffd166;margin-right:4px}.ttmp .cmsg.me b{color:#7bdff2}.ttmp .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ttmp .quick button{width:auto;min-height:34px;padding:4px 10px;font-size:14px;margin:0}.ttmp .chatf{display:flex;gap:8px;align-items:center;margin:0}.ttmp .chatf input{flex:1;margin:0}.ttmp .chatf button{width:auto;margin:0;padding:0 16px}.ttmp .readybtn{display:block;width:100%;min-height:60px;font-size:20px;font-weight:800;margin:8px 0;background:#2a9d8f;touch-action:manipulation}.ttmp .readybtn.on{background:#1f7a4d}.ttmp .readybtn small{font-weight:500;font-size:13px;opacity:.85}.ttmp .readybtn.nudge{animation:tthurry .3s 6 alternate}.ttmp .readybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700;text-align:center}.ttmp .readybar.all{background:#1f7a4d}.ttmp .readybar button{width:auto;margin:0;min-height:36px;padding:4px 12px}.ttmp .readybar small{flex-basis:100%;font-weight:500}.ttmp .rdy{font-size:.85em}.ttmp .tapbtn{display:block;width:100%;min-height:56px;font-size:22px;font-weight:900;margin:8px 0;touch-action:manipulation}.ttmp .manage{margin-top:10px}.ttmp .manage summary{cursor:pointer;font-weight:700}.ttmp .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ttmp .mrow>span:first-child{flex:1}.ttmp .catch{text-align:center}.ttmp .rxsep{width:10px}
 .ttmp .mgts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ttmp .mgt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;min-height:84px;background:rgba(255,255,255,.08);color:inherit;border-radius:14px;font:inherit}.ttmp .mgt.on{outline:3px solid var(--tt-accent,#ffcf33)}.ttmp .mgt .mgic{font-size:22px;white-space:nowrap;line-height:1.2}.ttmp .rxbar[hidden]{display:none}.ttmp .mgt small{opacity:.8;font-size:12px;line-height:1.25;text-align:center}
 .ttmp .mgp{margin-top:12px}.ttmp .mgh{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:14px}.ttmp .mgs{font-weight:700;margin:6px 0}.ttmp .mgs.go{color:var(--tt-accent,#ffcf33)}
 .ttmp .mgb{display:grid;gap:3px;margin:0 auto 10px;width:min(100%,360px);touch-action:manipulation}.ttmp .mgb.ttt{grid-template-columns:repeat(3,1fr);width:min(100%,240px)}.ttmp .mgb.c4{grid-template-columns:repeat(7,1fr);background:#1f4fd1;padding:6px;border-radius:12px}.ttmp .mgb.ck,.ttmp .mgb.ch{grid-template-columns:repeat(8,1fr);gap:0;border:4px solid #6b4423;border-radius:6px;overflow:hidden}
@@ -1926,6 +1986,7 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
     sm(); mb.onclick = () => { store.set('mute', !store.get('mute')); sm(); };
     ui.addEventListener('click', onClick);
     ui.addEventListener('submit', onSubmit);
+    ui.addEventListener('input', e => { if (e.target?.closest?.('form[data-f=chat]')) me.chatDraft = e.target.value; });
     ui.addEventListener('change', e => {
       const k = e.target?.dataset?.cfg; if (!k || !H || H.ph !== 'lobby' || mode !== 'host') return;
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, cfg = { ...H.cfg };
@@ -2011,6 +2072,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
   function onSubmit(e) {
     e.preventDefault();
     const f = e.target, d = Object.fromEntries(new FormData(f));
+    if (f.dataset.f === 'chat') { if (chatSend(d.x)) { me.chatDraft = ''; f.reset(); } f.querySelector('input')?.focus(); return; }
     if (f.dataset.f === 'prid' && H) {
       const r = PARTY_RIDDLES[H.prq ?? 0], strip = x => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/^(an?|the|your|my) /, '').replace(/s$/, '');
       if (r && r[1].some(x => strip(x) === strip(d.ans || ''))) { H.rid = 1; me.prMsg = ''; sfx('win'); confetti(80); broadcast(); if (room?.peers) hostOnPeers(room.peers()); partyRefresh(); }
@@ -2102,6 +2164,9 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     else if (b.dataset.rx) sendReaction(b.dataset.rx);
     else if (a === 'tune') playTune(view?.q?.p);
     else if (a === 'tap') tapRace();
+    else if (a === 'qchat') chatSend(b.dataset.q);
+    else if (a === 'ready') { if (mode === 'player' && view?.ph === 'lobby') { me.rdK = me.rdK === view.lb ? null : view.lb; presence({ rd: me.rdK }); sfx('pick'); const ry = $('#tt-ready', ui); if (ry) { const h = readyHTML(view); ry.innerHTML = h; ry.dataset.h = h; } } }
+    else if (a === 'rcheck') { if (H && mode === 'host' && H.ph === 'lobby') { H.rc = Date.now(); broadcast(); b.disabled = true; b.textContent = '\u{1F514} Sent!'; } }
     else if (a && a.startsWith('mg')) mgClick(a, b);
     else if (a === 'spk') { const sel = ui.querySelector('[data-spkg]'), nc = ui.querySelector('[data-spkn]'), lv = ui.querySelector('[data-spkl]'); store.set('spkcpu', [nc ? +nc.value : 0, lv ? lv.value : 'm']); hostSpkOpen(sel ? sel.value : 'c4', nc ? +nc.value : 0, lv ? lv.value : 'm'); }
     else if (a === 'spkagain') { if (H?.tn) { const g = H.tn.g, c = H.spkCpu || [0, 'm']; H.ph = 'lobby'; H.tn = null; hostSpkOpen(g, c[0], c[1]); } }
@@ -2174,6 +2239,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     if (newPhase && s.ph === 'q' && s.qi === 0) showIntro(s.cfg.rounds > 1 ? `Round ${s.rd}` : 'Let\u2019s play!', s.cfg.catName || '');
     if (newPhase && s.ph === 'q') { me.a = null; if (mode === 'player') presence({ a: null }); if (s.q?.p?.k === 'tune') setTimeout(() => view && view.ph === 'q' && playTune(view.q?.p), 400); }
     if (newPhase && s.ph !== 'q') { try { window.TT_stopTune?.(); } catch { } }
+    if (s.ph !== 'lobby' && (me.cm || me.rdK)) { me.cm = null; me.rdK = null; if (mode) presence({ cm: null, ...(mode === 'player' ? { rd: null } : {}) }); }
     const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
 
     ui.classList.toggle('spk', s.ph === 'spk');
@@ -2186,12 +2252,12 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     delete m.dataset.h;
     if (s.ph === 'lobby') {
       const others = (s.pl || []), cj = JSON.stringify(s.cfg);
-      const tl = p => p.ti ? ` <small class="ttl">${esc(p.ti)}</small>` : '';
+      const tl = p => (p.ti ? ` <small class="ttl">${esc(p.ti)}</small>` : '') + (p.rd ? ' <span class="rdy" title="Ready">\u2705</span>' : '');
       const chip = p => mode === 'host' && s.cfg.teams ? `<button type="button" class="chip${p.on ? '' : ' off'}" data-a="swap" data-id="${esc(p.id)}">${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}${tl(p)}</button>` : `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}${tl(p)}</span>`;
       const tapHTML = `<div class="taprace"><b>Waiting-room tap race</b> <span class="muted">Tap as fast as you can!</span>${s.tp ? `<ol>${s.tp.map(([n, c]) => `<li>${esc(n)} <b>${Number(c) | 0}</b></li>`).join('')}</ol>` : ''}</div>`;
       const manage = mode === 'host' && others.some(p => p.id !== myId) ? `<details class="manage"><summary>Manage players</summary>${others.filter(p => p.id !== myId).map(p => `<div class="mrow"><span>${esc(p.n)}</span><button type="button" class="ghost" data-a="mute" data-id="${esc(p.id)}">${(s.mu || []).includes(p.id) ? 'Unmute sounds' : 'Mute sounds'}</button><button type="button" class="ghost" data-a="kick" data-id="${esc(p.id)}">Remove</button></div>`).join('')}</details>` : '';
       const playersHTML = `<h3>Players (${others.length})</h3>${s.cfg.teams && others.length ? `${[0, 1].map(t => `<div class="team t${t}"><b>${TEAMS[t]}</b><div class="chips">${others.filter(p => p.t === t).map(chip).join('') || '<span class="muted">nobody yet</span>'}</div></div>`).join('')}${mode === 'host' ? '<p class="muted center">Tap a name to move them to the other team.</p>' : ''}` : `<div class="chips">${others.map(chip).join('') || '<span class="muted">Nobody yet…</span>'}</div>`}${tapHTML}${manage}`;
-      if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { const pe = $('#tt-players', m), open = pe.querySelector('details.manage')?.open; if (pe.dataset.h !== playersHTML) { pe.innerHTML = playersHTML; pe.dataset.h = playersHTML; if (open) pe.querySelector('details.manage')?.setAttribute('open', ''); } const pa = $('#tt-party', m), ph = partyHTML(s); if (pa && pa.dataset.h !== ph) { pa.innerHTML = ph; pa.dataset.h = ph; } mgRender(s); return; }
+      if (!newPhase && m.dataset.cj === cj && m.querySelector('#tt-players')) { const pe = $('#tt-players', m), open = pe.querySelector('details.manage')?.open; if (pe.dataset.h !== playersHTML) { pe.innerHTML = playersHTML; pe.dataset.h = playersHTML; if (open) pe.querySelector('details.manage')?.setAttribute('open', ''); } const pa = $('#tt-party', m), ph = partyHTML(s); if (pa && pa.dataset.h !== ph) { pa.innerHTML = ph; pa.dataset.h = ph; } const ry = $('#tt-ready', m), rh = readyHTML(s); if (ry && ry.dataset.h !== rh) { ry.innerHTML = rh; ry.dataset.h = rh; } lobbyRc(s); chatRender(); mgRender(s); return; }
       m.dataset.cj = cj; me.wgk = null; me.wgv = null;
       if (newPhase || me.tapK !== s.lb) { me.tapK = s.lb; me.tap = 0; }
       const chk = (k, label) => `<label class="tog"><input type="checkbox" data-cfg="${k}"${s.cfg[k] ? ' checked' : ''}> ${label}</label>`;
@@ -2209,14 +2275,18 @@ ${chk('teams', 'Team mode: two teams, points shared')}${chk('wager', 'Wager fina
 ${Array.isArray(window.TT_THEMES) && window.TT_THEMES.length && typeof window.TT_setTheme === 'function' ? `<div class="card"><h3>Background for everyone</h3><div class="themes">${window.TT_THEMES.map(t => `<button type="button" class="th${t.id === s.cfg.theme ? ' on' : ''}" data-a="theme" data-id="${esc(t.id)}"><span>${esc(t.label || t.id)}</span></button>`).join('')}</div></div>` : ''}
 <button data-a="start" style="min-height:60px;font-size:20px">Start game</button>
 <div class="card spkopen"><h3>\u{1F3B7} The Speakeasy</h3><p class="muted">Fancy a break from trivia? Turn the room into a knockout tournament. Everyone gets paired up, all the matches play at the same time and winners move on until there\u2019s a champion.</p><div class="two" style="gap:10px;align-items:end"><label>Game<select data-spkg>${SPK_KEYS.map(k => `<option value="${k}"${k === 'c4' ? ' selected' : ''}>${MG[k].name}</option>`).join('')}</select></label><label>Computer players<select data-spkn>${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === ((store.get('spkcpu') || [])[0] ?? 0) ? ' selected' : ''}>${n ? n : 'None'}</option>`).join('')}</select></label><label>Computer skill<select data-spkl>${Object.entries(CPU_LV).map(([k, v]) => `<option value="${k}"${k === ((store.get('spkcpu') || [])[1] || 'm') ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div><p class="muted">Playing alone, or have an odd number? Add computer players to fill the bracket.</p><button type="button" data-a="spk">Open the Speakeasy</button></div>`;
+      const chatFocus = document.activeElement?.closest?.('form[data-f=chat]') ? 1 : 0;
       m.innerHTML = `<p class="center muted">Room code</p><div class="code">${esc(s.code)}</div>
 <p class="center">${me.tv ? `Join on your phone: go to <b>${esc(location.host || 'TriviaTime')}</b>, tap <b>Join</b> and type this code.` : mode === 'host' ? 'Friends open TriviaTime, tap <b>Play with friends</b>, and type this code.' : 'You\'re in! Waiting for the host to start.'}</p>
 <div class="card" id="tt-players">${playersHTML}</div>
+<div id="tt-ready">${readyHTML(s)}</div>
 ${mode === 'host' ? `<div id="tt-party">${partyHTML(s)}</div>` : ''}
+${chatCardHTML()}
 ${(mode === 'host' && !H?.playing) || me.tv ? '' : `<button type="button" class="tapbtn" data-a="tap">TAP! <span id="tt-tapn">${me.tap || 0}</span></button>`}
 <div class="card" id="tt-mg"></div>
 <p class="center muted">${summary}</p>${settings}`;
       m.querySelectorAll('.th').forEach(b => { const t = window.TT_THEMES.find(x => x.id === b.dataset.id); if (t?.swatch) b.style.background = t.swatch; });
+      chatRender(); lobbyRc(s); if (chatFocus) { const ci = m.querySelector('form[data-f=chat] input'); if (ci) { ci.focus(); try { ci.setSelectionRange(ci.value.length, ci.value.length); } catch { } } }
       mgRender(s);
       if (newPhase) sfx('join');
       return;
