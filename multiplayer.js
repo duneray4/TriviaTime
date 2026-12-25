@@ -757,18 +757,16 @@
     const first = me.rcSeen == null; me.rcSeen = s.rc; if (first && Date.now() - s.rc > 15000) return; // joined long after the check: don't nudge
     if (me.rdK !== s.lb && !me.tv) { floatEmoji('\u{1F514}', 'Ready check! Tap Ready', null); sfx('board'); ui?.querySelector('.readybtn')?.classList.add('nudge'); setTimeout(() => ui?.querySelector('.readybtn')?.classList.remove('nudge'), 2500); }
   }
-  function readyHTML(s) {
+  function readyHTML(s) { // everyone who plays (the host too, and even alone) gets a big Ready button; the host also sees who's ready
     if (me.tv) return '';
-    const pl = (s.pl || []).filter(p => p.on && !p.h && p.id !== (mode === 'host' ? myId : ''));
-    if (mode === 'player') {
-      const on = me.rdK === s.lb;
-      return `<button type="button" class="readybtn${on ? ' on' : ''}" data-a="ready">${on ? '\u2705 You\u2019re ready! <small>(tap to undo)</small>' : '\u270B Tap when you\u2019re ready'}</button><p class="center muted">${pl.filter(p => p.rd).length} of ${pl.length} ready</p>`;
-    }
-    const others = pl.filter(p => p.id !== myId), r = others.filter(p => p.rd).length;
-    if (!others.length) return '';
-    const all = r === others.length, k = s.lb + ':' + others.length;
-    if (all && me.allRd !== k) { me.allRd = k; sfx('board'); } else if (!all) me.allRd = null;
-    return `<div class="readybar${all ? ' all' : ''}"><span>${all ? `\u{1F389} Everyone\u2019s ready! Tap <b>Start game</b>.` : `\u2705 ${r} of ${others.length} ready${r ? '' : ' so far'}`}</span>${!all ? `<button type="button" class="ghost" data-a="rcheck">\u{1F514} Ready check</button>` : ''}${!all && r ? `<small class="muted">Waiting on ${esc(others.filter(p => !p.rd).map(p => p.n).slice(0, 6).join(', '))}</small>` : ''}</div>`;
+    const pl = (s.pl || []).filter(p => p.on), mine = pl.find(p => p.id === myId);
+    const on = mode === 'host' ? !!H?.pl?.[myId]?.rd : me.rdK === s.lb, r = pl.filter(p => p.rd).length;
+    const btn = mode === 'player' || mine ? `<button type="button" class="readybtn${on ? ' on' : ''}" data-a="ready">${on ? '\u2714\uFE0F I\u2019m ready! <small>(tap to undo)</small>' : '\u2714\uFE0F Ready up'}</button>` : '';
+    const all = pl.length > 0 && r === pl.length, k = s.lb + ':' + pl.length;
+    if (mode === 'host') { if (all && pl.length > 1 && me.allRd !== k) { me.allRd = k; sfx('board'); } else if (!all) me.allRd = null; }
+    const wait = pl.filter(p => !p.rd).map(p => p.id === myId ? 'you' : p.n);
+    const bar = !pl.length ? '' : `<div class="readybar${all ? ' all' : ''}"><span>${all ? (mode === 'host' ? `\u{1F389} Everyone\u2019s ready! Tap <b>Start game</b>.` : '\u{1F389} Everyone\u2019s ready! Waiting for the host to start.') : `\u2705 ${r} of ${pl.length} ready`}</span>${mode === 'host' && !all && pl.some(p => p.id !== myId && !p.rd) ? `<button type="button" class="ghost" data-a="rcheck">\u{1F514} Ready check</button>` : ''}${!all && r ? `<small class="muted">Waiting on ${esc(wait.slice(0, 6).join(', '))}</small>` : ''}</div>`;
+    return btn + bar;
   }
   function fxOnPeers(peers) {
     for (const p of peers) {
@@ -1045,7 +1043,7 @@
     if (H.ph === 'lobby') { st.lb = H.lb; if (H.rc) st.rc = H.rc; const tp = Object.entries(H.taps || {}).filter(([id, c]) => c > 0 && H.pl[id]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (tp.length) st.tp = tp.map(([id, c]) => [String(H.pl[id].n).slice(0, 16), c]); }
     if (H.ph === 'q' && H.lc) st.lc = H.lc;
     if (H.ph === 'final') { st.aw = awards(); const w = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0))[0]; if (w && w[1].cp && w[1].sc > 0 && !H.cfg.teams) st.cp = [String(w[1].n).slice(0, 16), w[1].cp]; }
-    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, ...((H.ph === 'rev' || H.ph === 'q') && H.wgQ && H.wg?.[id] != null ? { w: H.wg[id] } : {}), on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}), ...(H.cfg.teams ? { t: H.tm[id] } : {}), ...(p.ti && (H.ph === 'lobby' || H.ph === 'board' || H.ph === 'final') ? { ti: p.ti } : {}), ...(H.ph === 'lobby' && p.rd && p.on ? { rd: 1 } : {}), ...(H.ph === 'lobby' && id === myId ? { h: 1 } : {}) }));
+    st.pl = Object.entries(H.pl).sort((a, b) => b[1].sc - a[1].sc || (H.tb?.w?.includes(b[0]) ? 1 : 0) - (H.tb?.w?.includes(a[0]) ? 1 : 0)).slice(0, MAXP).map(([id, p]) => ({ id, n: p.n.slice(0, 16), v: p.v || '', sc: p.sc, ...((H.ph === 'rev' || H.ph === 'q') && H.wgQ && H.wg?.[id] != null ? { w: H.wg[id] } : {}), on: p.on ? 1 : 0, an: A[id] ? 1 : 0, ...(H.cfg.pu ? { u: p.used || '', ...((H.ph === 'q' || H.ph === 'rev') && H.pu[curKey()]?.[id] ? { pw: H.pu[curKey()][id] } : {}) } : {}), ...(H.ph === 'rev' && A[id] ? { ok: A[id].ok ? 1 : 0, pt: A[id].pt, c: A[id].c } : {}), ...(H.cfg.teams ? { t: H.tm[id] } : {}), ...(p.ti && (H.ph === 'lobby' || H.ph === 'board' || H.ph === 'final') ? { ti: p.ti } : {}), ...(H.ph === 'lobby' && p.rd && p.on ? { rd: 1 } : {}) }));
     return st;
   }
   function assignTeams() { // newcomers join the smaller team; the host can tap names in the lobby to switch
@@ -1117,8 +1115,15 @@
   function mgFree(id) { let ch = false; for (const g in (H?.mg || {})) if (H.mg[g].p.includes(id)) { mgLeave(H.mg, g, id); ch = true; } return ch; }
   /* ---- Blackjack table (play chips only, no real money). Everyone starts with 100 chips. One player is the house (the computer when you're alone);
    *      a 2-deck shoe is dealt, and when it runs out the next player becomes the house. The house stands on 17 and blackjack pays 3 to 2. ---- */
-  const BJ_MAX = 7, BJ_START = 100, BJ_BETS = [5, 10, 25], BJ_ARR = ['p', 'nm', 'c', 'bt', 'hd', 'sv', 'rs'];
-  const bjFresh = () => ({ p: [], nm: [], c: [], bt: [], hd: [], sv: [], rs: [], hs: 0, ph: 'bet', t: -1, left: 0, n: 0, msg: '', sh: 0 });
+  const BJ_MAX = 7, BJ_START = 100, BJ_BETS = [1, 5, 25, 100], BJ_MAXBET = 500, BJ_BUY = [50, 100, 250, 500], BJ_ARR = ['p', 'nm', 'c', 'bt', 'hd', 'sv', 'rs'];
+  const bjOpt = st => ({ pay: st?.o?.pay === '11' ? '11' : '32', rot: [1, 2, 3].includes(st?.o?.rot) ? st.o.rot : 0 }); // blackjack pays 3 to 2 or 1 to 1; the deal passes after 1/2/3 hands, or (0) when the shoe runs out
+  const bjFresh = o => ({ p: [], nm: [], c: [], bt: [], hd: [], sv: [], rs: [], hs: 0, ph: 'bet', t: -1, left: 0, n: 0, msg: '', sh: 0, dh: 0, o: o || { pay: '32', rot: 0 }, rq: [] });
+  const bjNextHouse = st => { let j = st.hs; do { j = (j + 1) % st.p.length; } while (isCpu(st.p[j]) && j !== st.hs); return j; };
+  function bjPass(st, why) { // the deal moves to the next player at the table
+    const j = bjNextHouse(st); if (j === st.hs) return '';
+    if (st.bt[j]) { st.c[j] += st.bt[j]; st.bt[j] = 0; }
+    st.hs = j; st.dh = 0; return `${why}${st.nm[j]} is the dealer now. `;
+  }
   const bjVal = h => { let v = 0, a = 0; for (let i = 0; i < (h || '').length; i += 2) { const r = h[i]; v += r === 'A' ? 11 : 'TJQK'.includes(r) ? 10 : +r; if (r === 'A') a++; } while (v > 21 && a) { v -= 10; a--; } return v; };
   const bjShoe = () => shuffle([...'A23456789TJQK'].flatMap(r => [...'shdc'].flatMap(s => [r + s, r + s]))).join('');
   const bjDraw = st => { if (!st._shoe || st._shoe.length < 2) st._shoe = bjShoe(); const c = st._shoe.slice(0, 2); st._shoe = st._shoe.slice(2); st.left = st._shoe.length / 2; return c; };
@@ -1136,9 +1141,10 @@
     const wasHouse = i === st.hs, live = st.ph === 'play', cur = st.t === i;
     if (live && wasHouse) { st.p.forEach((_, j) => { st.c[j] += st.bt[j]; st.bt[j] = 0; }); bjClear(st); st.ph = 'bet'; st.msg = 'The house left, so that hand was called off and everyone got their bet back.'; }
     else if (st.bt[i]) { if (live) st.c[st.hs] += st.bt[i]; } // walking away mid-hand loses the bet to the house
+    const gone = st.p[i]; st.rq = (st.rq || []).filter(r => r[0] !== gone);
     bjRemove(st, i);
-    if (!st.p.some(x => !isCpu(x))) { Object.assign(st, bjFresh()); return; }
-    if (wasHouse) st.hs = i % st.p.length;
+    if (!st.p.some(x => !isCpu(x))) { Object.assign(st, bjFresh(st.o)); return; }
+    if (wasHouse) { st.hs = i % st.p.length; st.dh = 0; }
     if (st.ph !== 'play') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjFixHouse(st); }
     else if (cur) bjAdvance(st);
   }
@@ -1155,7 +1161,7 @@
     for (let j = 0; j < st.p.length; j++) {
       if (j === st.hs || !st.bt[j]) { st.rs[j] = ''; continue; }
       const b = st.bt[j], pv = bjVal(st.hd[j]), pbj = st.sv[j] === 'bj';
-      const pay = st.sv[j] === 'bu' ? 0 : pbj && !hbj ? b + Math.floor(b * 1.5) : hbj && !pbj ? 0 : pbj && hbj ? b : hv > 21 || pv > hv ? 2 * b : pv === hv ? b : 0;
+      const pay = st.sv[j] === 'bu' ? 0 : pbj && !hbj ? b + (bjOpt(st).pay === '11' ? b : Math.floor(b * 1.5)) : hbj && !pbj ? 0 : pbj && hbj ? b : hv > 21 || pv > hv ? 2 * b : pv === hv ? b : 0;
       st.c[j] += pay; net += b - pay; st.rs[j] = pay > b ? '+' + (pay - b) : pay === b ? 'push' : '-' + b; st.bt[j] = 0;
     }
     if (!isCpu(st.p[st.hs])) st.c[st.hs] += net;
@@ -1165,11 +1171,7 @@
   function bjDeal(st) {
     let rot = '';
     if (!st._shoe || st._shoe.length / 2 < st.p.length * 6) {
-      if (st._shoe && st.p.filter(x => !isCpu(x)).length >= 2) { // the shoe ran out: the deck passes on and the next player becomes the house
-        let j = st.hs; do { j = (j + 1) % st.p.length; } while (isCpu(st.p[j]));
-        if (st.bt[j]) { st.c[j] += st.bt[j]; st.bt[j] = 0; }
-        st.hs = j; rot = `The shoe ran out! ${st.nm[j]} is the house now. `;
-      }
+      if (st._shoe && !bjOpt(st).rot && st.p.filter(x => !isCpu(x)).length >= 2) rot = bjPass(st, 'The shoe ran out! '); // the deck passes on and the next player deals
       st._shoe = bjShoe(); st.left = 104; st.sh = (st.sh || 0) + 1;
       if (rot) { st.msg = rot + 'New shoe, place your bets.'; st.n++; return; }
       if (st.sh > 1) rot = 'New shoe! ';
@@ -1178,7 +1180,7 @@
     const order = st.p.map((_, j) => j).filter(j => j !== st.hs && st.bt[j] > 0);
     for (let r = 0; r < 2; r++) { for (const j of order) st.hd[j] += bjDraw(st); st.hd[st.hs] += bjDraw(st); }
     for (const j of order) st.sv[j] = bjVal(st.hd[j]) === 21 ? 'bj' : 'pl';
-    st.msg = rot; st.ph = 'play'; st.n++;
+    st.msg = rot; st.ph = 'play'; st.n++; st.dh = (st.dh || 0) + 1; st.hn = (st.hn || 0) + 1;
     if (bjVal(st.hd[st.hs]) === 21) { st.msg = rot + 'The house has blackjack!'; bjSettle(st); return; }
     bjAdvance(st);
   }
@@ -1191,16 +1193,32 @@
       if (st.ph !== 'play') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjFixHouse(st); }
       st.n++; return true;
     }
+    if (a.a === 'bj' && id === myId && (a.x === 'ok' || a.x === 'deny')) {
+      const r = (st.rq || []).find(r => r[0] === a.o); if (!r) return false;
+      st.rq = st.rq.filter(q => q !== r); const j = st.p.indexOf(r[0]);
+      if (a.x === 'ok' && j >= 0) { st.c[j] += r[1]; st.msg = `${st.nm[j]} bought in for ${r[1]} more chips.`; } else if (j >= 0) st.msg = `The host said no to ${st.nm[j]}’s buy-in.`;
+      st.n++; return true;
+    }
+    if (a.a === 'bj' && id === myId && a.x === 'opt' && st.ph !== 'play') {
+      const o = bjOpt(st);
+      if (a.o === 'pay' && (a.v === 32 || a.v === 11)) o.pay = String(a.v);
+      else if (a.o === 'rot' && [0, 1, 2, 3].includes(a.v)) { o.rot = a.v; st.dh = 0; }
+      else return false;
+      st.o = o; st.n++; return true;
+    }
     if (i < 0 || isCpu(id)) return false;
     if (a.a === 'up') { bjLeave(st, i); st.n++; return true; }
     if (a.a !== 'bj') return false;
     const x = a.x;
     let ok = false;
-    if (x === 'rebuy') { if (st.c[i] <= 0 && !st.bt[i] && i !== st.hs) { st.c[i] = BJ_START; ok = true; } }
-    else if (x === 'bet') { const v = Math.round(+a.v); if (st.ph === 'bet' && i !== st.hs && BJ_BETS.includes(v) && v <= st.c[i] && st.bt[i] + v <= 100) { st.c[i] -= v; st.bt[i] += v; ok = true; } }
+    const boss = id === myId; // the room host (or you, playing alone) runs the table settings and approves buy-ins
+    st.rq = st.rq || [];
+    if (x === 'buy') { const v = Math.round(+a.v); if (BJ_BUY.includes(v)) { if (boss) { st.c[i] += v; st.msg = `${st.nm[i]} bought in for ${v} more chips.`; } else { st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); } ok = true; } }
+    else if (x === 'nobuy') { const L = st.rq.length; st.rq = st.rq.filter(r => r[0] !== id); ok = st.rq.length !== L; }
+    else if (x === 'bet') { const v = Math.round(+a.v); if (st.ph === 'bet' && i !== st.hs && BJ_BETS.includes(v) && v <= st.c[i] && st.bt[i] + v <= BJ_MAXBET) { st.c[i] -= v; st.bt[i] += v; ok = true; } }
     else if (x === 'clear') { if (st.ph === 'bet' && st.bt[i]) { st.c[i] += st.bt[i]; st.bt[i] = 0; ok = true; } }
     else if (x === 'deal') { if (st.ph === 'bet' && st.bt.some((b, j) => b > 0 && j !== st.hs)) { bjDeal(st); ok = true; } }
-    else if (x === 'next') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; st.msg = ''; bjFixHouse(st); ok = true; } }
+    else if (x === 'next') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; st.msg = ''; const R = bjOpt(st).rot; if (R && (st.dh || 0) >= R && st.p.filter(q => !isCpu(q)).length >= 2) st.msg = bjPass(st, '') + 'Place your bets.'; bjFixHouse(st); ok = true; } }
     else if (st.ph === 'play' && st.t === i) {
       if (x === 'hit') { st.hd[i] += bjDraw(st); const v = bjVal(st.hd[i]); if (v >= 21) { st.sv[i] = v > 21 ? 'bu' : 'st'; bjAdvance(st); } ok = true; }
       else if (x === 'stand') { st.sv[i] = 'st'; bjAdvance(st); ok = true; }
@@ -1916,7 +1934,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .chip{display:inline-flex;align-items:center;gap:6px}.ttmp .who{display:flex;align-items:center;gap:8px}
 .ttmp .avp{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.ttmp .avp legend{font-weight:600;margin-bottom:6px;padding:0}.ttmp .avp label{display:block;cursor:pointer}.ttmp .avp input{position:absolute;opacity:0;width:1px;height:1px}.ttmp .avp .av{border:3px solid transparent}.ttmp .avp input:checked+.av{border-color:var(--tt-accent,#ffcf33)}.ttmp .avp input:focus-visible+.av{outline:3px solid #fff}
 .ttmp .team{padding:8px 10px;border-radius:12px;margin:6px 0}.ttmp .team.t0,.ttmp .row.team.t0{background:rgba(232,74,95,.22)}.ttmp .team.t1,.ttmp .row.team.t1{background:rgba(74,144,232,.25)}.ttmp button.chip{cursor:pointer;font:inherit;color:inherit}
-.ttmp .ttl{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(255,200,60,.22);margin-left:4px}.ttmp .taprace{margin-top:10px;font-size:14px}.ttmp .taprace ol{margin:4px 0 0 18px;padding:0}.ttmp .chatl{max-height:220px;min-height:60px;overflow-y:auto;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 10px;text-align:left;font-size:15px;line-height:1.35}.ttmp .cmsg{margin:3px 0;overflow-wrap:anywhere}.ttmp .cmsg b{color:#ffd166;margin-right:4px}.ttmp .cmsg.me b{color:#7bdff2}.ttmp .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ttmp .quick button{width:auto;min-height:34px;padding:4px 10px;font-size:14px;margin:0}.ttmp .chatf{display:flex;gap:8px;align-items:center;margin:0}.ttmp .chatf input{flex:1;margin:0}.ttmp .chatf button{width:auto;margin:0;padding:0 16px}.ttmp .readybtn{display:block;width:100%;min-height:60px;font-size:20px;font-weight:800;margin:8px 0;background:#2a9d8f;touch-action:manipulation}.ttmp .readybtn.on{background:#1f7a4d}.ttmp .readybtn small{font-weight:500;font-size:13px;opacity:.85}.ttmp .readybtn.nudge{animation:tthurry .3s 6 alternate}.ttmp .readybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700;text-align:center}.ttmp .readybar.all{background:#1f7a4d}.ttmp .readybar button{width:auto;margin:0;min-height:36px;padding:4px 12px}.ttmp .readybar small{flex-basis:100%;font-weight:500}.ttmp .rdy{font-size:.85em}.ttmp .tapbtn{display:block;width:100%;min-height:56px;font-size:22px;font-weight:900;margin:8px 0;touch-action:manipulation}.ttmp .manage{margin-top:10px}.ttmp .manage summary{cursor:pointer;font-weight:700}.ttmp .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ttmp .mrow>span:first-child{flex:1}.ttmp .catch{text-align:center}.ttmp .rxsep{width:10px}
+.ttmp .ttl{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(255,200,60,.22);margin-left:4px}.ttmp .taprace{margin-top:10px;font-size:14px}.ttmp .taprace ol{margin:4px 0 0 18px;padding:0}.ttmp .chatl{max-height:220px;min-height:60px;overflow-y:auto;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 10px;text-align:left;font-size:15px;line-height:1.35}.ttmp .cmsg{margin:3px 0;overflow-wrap:anywhere}.ttmp .cmsg b{color:#ffd166;margin-right:4px}.ttmp .cmsg.me b{color:#7bdff2}.ttmp .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ttmp .quick button{width:auto;min-height:34px;padding:4px 10px;font-size:14px;margin:0}.ttmp .chatf{display:flex;gap:8px;align-items:center;margin:0}.ttmp .chatf input{flex:1;margin:0}.ttmp .chatf button{width:auto;margin:0;padding:0 16px}.ttmp .readybtn{display:block;width:100%;min-height:64px;font-size:22px;font-weight:900;margin:8px 0;background:#2f9e44!important;color:#fff!important;touch-action:manipulation}.ttmp .readybtn.on{background:#1b5e2b!important;box-shadow:inset 0 0 0 3px #8ce99a}.ttmp .readybtn small{font-weight:500;font-size:13px;opacity:.85}.ttmp .readybtn.nudge{animation:tthurry .3s 6 alternate}.ttmp .readybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700;text-align:center}.ttmp .readybar.all{background:#1f7a4d}.ttmp .readybar button{width:auto;margin:0;min-height:36px;padding:4px 12px}.ttmp .readybar small{flex-basis:100%;font-weight:500}.ttmp .chip.ready{position:relative;box-shadow:0 0 0 3px #2f9e44;background:rgba(47,158,68,.25)}.ttmp .chip .rdy{position:absolute;top:-8px;left:-6px;width:22px;height:22px;border-radius:50%;background:#2f9e44;color:#fff;font:900 14px/22px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 1px 4px rgba(0,0,0,.5);z-index:1}.ttmp .tapbtn{display:block;width:100%;min-height:56px;font-size:22px;font-weight:900;margin:8px 0;touch-action:manipulation}.ttmp .manage{margin-top:10px}.ttmp .manage summary{cursor:pointer;font-weight:700}.ttmp .mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ttmp .mrow>span:first-child{flex:1}.ttmp .catch{text-align:center}.ttmp .rxsep{width:10px}
 .ttmp .mgts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ttmp .mgt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;min-height:84px;background:rgba(255,255,255,.08);color:inherit;border-radius:14px;font:inherit}.ttmp .mgt.on{outline:3px solid var(--tt-accent,#ffcf33)}.ttmp .mgt .mgic{font-size:22px;white-space:nowrap;line-height:1.2}.ttmp .rxbar[hidden]{display:none}.ttmp .mgt small{opacity:.8;font-size:12px;line-height:1.25;text-align:center}
 .ttmp .mgp{margin-top:12px}.ttmp .mgh{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:14px}.ttmp .mgs{font-weight:700;margin:6px 0}.ttmp .mgs.go{color:var(--tt-accent,#ffcf33)}
 .ttmp .mgb{display:grid;gap:3px;margin:0 auto 10px;width:min(100%,360px);touch-action:manipulation}.ttmp .mgb.ttt{grid-template-columns:repeat(3,1fr);width:min(100%,240px)}.ttmp .mgb.c4{grid-template-columns:repeat(7,1fr);background:#1f4fd1;padding:6px;border-radius:12px}.ttmp .mgb.ck,.ttmp .mgb.ch{grid-template-columns:repeat(8,1fr);gap:0;border:4px solid #6b4423;border-radius:6px;overflow:hidden}
@@ -1935,7 +1953,26 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .keys{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,380px);margin:0 auto 8px;background:#1b1740;padding:6px;border-radius:12px}.ttmp .key{min-height:40px;padding:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;box-shadow:none}.ttmp .key[data-a]{background:rgba(255,255,255,.28)}.ttmp .key.good{background:#2f9e44;opacity:1}.ttmp .key.bad{background:#862e2e}
 .ttmp .wsw{display:flex;justify-content:center;gap:5px;margin:8px 0;flex-wrap:wrap}.ttmp .wsw b{width:38px;height:46px;display:flex;align-items:center;justify-content:center;background:#ffd43b;color:#1b1440;border-radius:8px;font-size:24px}
 .ttmp .rdpad{display:flex;width:100%;min-height:170px;align-items:center;justify-content:center;border-radius:20px;background:#c92a2a;color:#fff;font-size:28px;font-weight:900;margin:6px 0}.ttmp .rdpad.go{background:#2f9e44}
-.ttmp .bjt{background:#0b6e3c;border-radius:16px;padding:8px;margin-bottom:8px}.ttmp .bjr{padding:8px;border-radius:10px;margin:4px 0;background:rgba(0,0,0,.18)}.ttmp .bjr.cur{outline:3px solid #ffd43b}.ttmp .bjr.me{background:rgba(255,255,255,.14)}.ttmp .bjr.house{background:rgba(0,0,0,.35)}.ttmp .bjtag{margin-left:6px}.ttmp .bjtag.good{color:#8ce99a}.ttmp .bjtag.bad{color:#ffa8a8}
+.ttmp .bjtable{position:relative;margin:6px 0 10px;padding:14px 10px 16px;border-radius:24px 24px 50% 50%/24px 24px 70px 70px;background:radial-gradient(ellipse at 50% 30%,#1f9a58 0%,#0f6b3a 55%,#09482a 100%);border:10px solid #6b4423;box-shadow:inset 0 0 0 2px #d4af37,inset 0 0 40px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.5);color:#fff}
+.ttmp .bjdealer{text-align:center;padding-bottom:6px}.ttmp .bjlbl{font-weight:800;font-size:14px;letter-spacing:.3px;margin-bottom:4px}.ttmp .bjlbl small{font-weight:500;opacity:.85}
+.ttmp .bjarc{text-align:center;color:#f5d76e;font:800 14px/1.2 Georgia,serif;letter-spacing:2px;text-transform:uppercase;margin:6px 0 0;text-shadow:0 1px 2px rgba(0,0,0,.6)}.ttmp .bjarc2{text-align:center;color:rgba(255,255,255,.8);font:italic 12px Georgia,serif;margin:2px 0 10px}
+.ttmp .bjseats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.ttmp .bjseat{text-align:center;padding:8px 6px;border-radius:16px;background:rgba(0,0,0,.18);border:2px solid rgba(245,215,110,.35)}.ttmp .bjseat.me{background:rgba(255,255,255,.1)}.ttmp .bjseat.cur{border-color:#ffd43b;box-shadow:0 0 14px rgba(255,212,59,.7)}
+.ttmp .bjcards{display:flex;justify-content:center;min-height:70px;align-items:center;padding-left:18px}.ttmp .bjcards.empty{padding-left:0;opacity:.7}
+.ttmp .bjc{position:relative;display:inline-block;width:46px;height:66px;margin-left:-18px;border-radius:6px;background:#fff;color:#111;box-shadow:0 2px 6px rgba(0,0,0,.45);font-family:Georgia,serif;flex:none}.ttmp .bjc.red{color:#c92a2a}
+.ttmp .bjc i{position:absolute;top:3px;left:4px;font-style:normal;font-weight:700;font-size:13px;line-height:1}.ttmp .bjc b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;padding-top:8px}
+.ttmp .bjc.back{background:repeating-linear-gradient(45deg,#b02a37 0 5px,#8a1c28 5px 10px);border:3px solid #fff}.ttmp .bjc.deal{animation:bjdeal .35s ease-out}@keyframes bjdeal{from{transform:translate(0,-60px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.ttmp .bjinfo{min-height:24px;margin-top:2px}.ttmp .bjtot{display:inline-block;min-width:26px;padding:1px 7px;border-radius:12px;background:rgba(0,0,0,.55);font-size:15px}
+.ttmp .bjtag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:10px;background:rgba(0,0,0,.4);font-size:13px}.ttmp .bjtag.good{color:#8ce99a}.ttmp .bjtag.bad{color:#ffa8a8}
+.ttmp .bjspot{position:relative;width:58px;height:58px;margin:6px auto 4px;border-radius:50%;border:2px solid rgba(245,215,110,.6);display:flex;align-items:flex-end;justify-content:center}.ttmp .bjstack{position:absolute;left:50%;bottom:12px;width:34px;height:34px;transform:translateX(-50%)}.ttmp .bjstack .bjchip{position:absolute;left:0}.ttmp .bjamt{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#111;color:#ffd43b;font-size:12px;padding:0 6px;border-radius:8px;white-space:nowrap}
+.ttmp .bjname{font-weight:800;font-size:14px}.ttmp .bjbank{font-size:13px;color:#f5d76e}
+.ttmp .bjchip{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--c);border:5px dashed rgba(255,255,255,.9);box-shadow:0 0 0 2px var(--c),0 3px 6px rgba(0,0,0,.5);box-sizing:border-box}.ttmp .bjchip span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.6);font:900 13px/1 system-ui,sans-serif;color:#fff}
+.ttmp .bjchip.sm{width:34px;height:34px;border-width:3px;box-shadow:0 0 0 1px var(--c),0 1px 2px rgba(0,0,0,.6)}.ttmp .bjchip.sm span{width:16px;height:16px;border-width:1px}
+.ttmp .bjchip.v1{--c:#e9ecef}.ttmp .bjchip.v1 span{color:#222}.ttmp .bjchip.v1{border-color:#4dabf7}.ttmp .bjchip.v5{--c:#c92a2a}.ttmp .bjchip.v25{--c:#2b8a3e}.ttmp .bjchip.v100{--c:#212529}.ttmp .bjchip.v100{border-color:#ffd43b}
+.ttmp .bjtray{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0}.ttmp .bjchipb{width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important;transition:transform .1s}.ttmp .bjchipb:active{transform:scale(.9)}.ttmp .bjchipb:disabled{opacity:.35}
+.ttmp .bjdeal{font-size:20px;min-height:54px}.ttmp .bjact button{min-width:90px}.ttmp .bjmsg{background:rgba(0,0,0,.3);border-radius:10px;padding:6px}
+.ttmp .bjbuy,.ttmp .bjopts{margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);text-align:center}.ttmp .bjbuy summary,.ttmp .bjopts summary{cursor:pointer;font-weight:700}.ttmp div.bjbuy{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.ttmp .bjopts p{margin:8px 0 2px;font-weight:600}.ttmp .bjopts button.on{outline:3px solid #ffd43b}
+.ttmp .bjapprove{margin:6px 0;padding:8px 10px;border-radius:12px;background:#5f3dc4;color:#fff}.ttmp .bjapprove .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}.ttmp .bjapprove button{width:auto;min-height:38px;margin:0;padding:4px 14px}
 .ttmp .mgwarn{color:#ffa94d;font-weight:700}.ttmp .mc.last{box-shadow:inset 0 0 0 3px rgba(255,212,59,.75)}.ttmp .mc.sel{box-shadow:inset 0 0 0 4px #37b24d}.ttmp .mc.tgt{background-image:radial-gradient(circle,rgba(55,178,77,.85) 22%,transparent 24%)}.ttmp .mc.win{box-shadow:inset 0 0 0 4px #ffd43b}
 html body .ttmp.spk{background:radial-gradient(ellipse at 50% 0,#3a2614 0,#1a100a 55%,#0d0805 100%)!important;color:#f3e6c8}.ttmp.spk .card,.ttmp.spk .spkm{background:rgba(20,12,6,.72);border:1px solid rgba(212,168,75,.45);border-radius:14px}.ttmp.spk .spkm{padding:12px;margin:10px 0}
 .ttmp .spkh{text-align:center;margin:6px 0 10px;border-top:2px solid #d4a84b;border-bottom:2px solid #d4a84b;padding:8px 0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(212,168,75,.08) 18px 20px)}.ttmp .spkh small{letter-spacing:.3em;text-transform:uppercase;color:#d4a84b}.ttmp .spkh h2{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(30px,9vw,46px);margin:0;color:#f5d48a;text-shadow:0 0 18px rgba(245,212,138,.35)}.ttmp .spkh p{margin:0;color:#d4a84b}
@@ -2165,7 +2202,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     else if (a === 'tune') playTune(view?.q?.p);
     else if (a === 'tap') tapRace();
     else if (a === 'qchat') chatSend(b.dataset.q);
-    else if (a === 'ready') { if (mode === 'player' && view?.ph === 'lobby') { me.rdK = me.rdK === view.lb ? null : view.lb; presence({ rd: me.rdK }); sfx('pick'); const ry = $('#tt-ready', ui); if (ry) { const h = readyHTML(view); ry.innerHTML = h; ry.dataset.h = h; } } }
+    else if (a === 'ready') { if (mode === 'host' && H?.ph === 'lobby' && H.pl[myId]) { H.pl[myId].rd = H.pl[myId].rd ? 0 : 1; sfx('pick'); broadcast(); } else if (mode === 'player' && view?.ph === 'lobby') { me.rdK = me.rdK === view.lb ? null : view.lb; presence({ rd: me.rdK }); sfx('pick'); const ry = $('#tt-ready', ui); if (ry) { const h = readyHTML(view); ry.innerHTML = h; ry.dataset.h = h; } } }
     else if (a === 'rcheck') { if (H && mode === 'host' && H.ph === 'lobby') { H.rc = Date.now(); broadcast(); b.disabled = true; b.textContent = '\u{1F514} Sent!'; } }
     else if (a && a.startsWith('mg')) mgClick(a, b);
     else if (a === 'spk') { const sel = ui.querySelector('[data-spkg]'), nc = ui.querySelector('[data-spkn]'), lv = ui.querySelector('[data-spkl]'); store.set('spkcpu', [nc ? +nc.value : 0, lv ? lv.value : 'm']); hostSpkOpen(sel ? sel.value : 'c4', nc ? +nc.value : 0, lv ? lv.value : 'm'); }
@@ -2252,8 +2289,8 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     delete m.dataset.h;
     if (s.ph === 'lobby') {
       const others = (s.pl || []), cj = JSON.stringify(s.cfg);
-      const tl = p => (p.ti ? ` <small class="ttl">${esc(p.ti)}</small>` : '') + (p.rd ? ' <span class="rdy" title="Ready">\u2705</span>' : '');
-      const chip = p => mode === 'host' && s.cfg.teams ? `<button type="button" class="chip${p.on ? '' : ' off'}" data-a="swap" data-id="${esc(p.id)}">${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}${tl(p)}</button>` : `<span class="chip${p.on ? '' : ' off'}">${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}${tl(p)}</span>`;
+      const tl = p => (p.ti ? ` <small class="ttl">${esc(p.ti)}</small>` : '') + '';
+      const chip = p => mode === 'host' && s.cfg.teams ? `<button type="button" class="chip${p.on ? '' : ' off'}${p.rd ? ' ready' : ''}" data-a="swap" data-id="${esc(p.id)}">${p.rd ? '<i class="rdy" title="Ready">\u2714</i>' : ''}${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}${tl(p)}</button>` : `<span class="chip${p.on ? '' : ' off'}${p.rd ? ' ready' : ''}">${p.rd ? '<i class="rdy" title="Ready">\u2714</i>' : ''}${avatarHTML(p.v, p.n, 28, p.id)} ${esc(p.n)}${p.id === myId ? ' (you)' : ''}${tl(p)}</span>`;
       const tapHTML = `<div class="taprace"><b>Waiting-room tap race</b> <span class="muted">Tap as fast as you can!</span>${s.tp ? `<ol>${s.tp.map(([n, c]) => `<li>${esc(n)} <b>${Number(c) | 0}</b></li>`).join('')}</ol>` : ''}</div>`;
       const manage = mode === 'host' && others.some(p => p.id !== myId) ? `<details class="manage"><summary>Manage players</summary>${others.filter(p => p.id !== myId).map(p => `<div class="mrow"><span>${esc(p.n)}</span><button type="button" class="ghost" data-a="mute" data-id="${esc(p.id)}">${(s.mu || []).includes(p.id) ? 'Unmute sounds' : 'Mute sounds'}</button><button type="button" class="ghost" data-a="kick" data-id="${esc(p.id)}">Remove</button></div>`).join('')}</details>` : '';
       const playersHTML = `<h3>Players (${others.length})</h3>${s.cfg.teams && others.length ? `${[0, 1].map(t => `<div class="team t${t}"><b>${TEAMS[t]}</b><div class="chips">${others.filter(p => p.t === t).map(chip).join('') || '<span class="muted">nobody yet</span>'}</div></div>`).join('')}${mode === 'host' ? '<p class="muted center">Tap a name to move them to the other team.</p>' : ''}` : `<div class="chips">${others.map(chip).join('') || '<span class="muted">Nobody yet…</span>'}</div>`}${tapHTML}${manage}`;
@@ -2450,6 +2487,8 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
     }).join('') + (() => { const n = (G.bj?.p || []).filter(x => !isCpu(x)).length; return `<button type="button" class="mgt${me.mgOpen === 'bj' ? ' on' : ''}" data-a="mgopen" data-g="bj"><span class="mgic">${MG_ICON.bj}</span><b>Blackjack</b><small>${G.bj?.p?.includes(myId) ? 'You\u2019re at the table' : n ? n + ' at the table. Tap to sit!' : 'Tap to sit'}</small></button>`; })();
     let panel = '';
     const g = me.mgOpen;
+    const bjRq = mode === 'host' && !mgSolo && g !== 'bj' ? (G.bj?.rq || []).filter(r => G.bj.p.includes(r[0])) : [];
+    if (bjRq.length) panel = `<div class="bjapprove"><b>\u{1F0CF} Blackjack buy-in requests</b>${bjRq.map(([id, v]) => `<div class="mrow"><span>${esc(G.bj.nm[G.bj.p.indexOf(id)])} wants <b>${v}</b> chips</span><button type="button" data-a="mgbj" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgbj" data-x="deny" data-o="${esc(id)}">No</button></div>`).join('')}</div>`;
     if (g === 'bj') panel = bjHTML(G.bj);
     else if (g && MG[g]) {
       const st = G[g] || { p: ['', ''], nm: ['', ''], ...MG[g].init(), t: 0, n: 0 }, seat = st.p.indexOf(myId), full = st.p[0] && st.p[1];
@@ -2526,29 +2565,51 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     render(s.raw, s.recv, true);
   }
   /* Blackjack, player side */
-  const bjCardHTML = c => `<span class="pcard${c[1] === 'h' || c[1] === 'd' ? ' red' : ''}">${c[0] === 'T' ? '10' : c[0]}${{ s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]}</span>`;
+  /* a casino-style table: felt, a dealer rail, real-looking cards and colored chips */
+  const BJ_SUIT = { s: '\u2660', h: '\u2665', d: '\u2666', c: '\u2663' }, bjSeen = new Map();
+  function bjCardHTML(c, key) { // a card that just showed up slides in (each card keeps the effect for under a second, so redraws don't replay it)
+    const now = Date.now(); if (!bjSeen.has(key)) { bjSeen.set(key, now); if (bjSeen.size > 400) bjSeen.delete(bjSeen.keys().next().value); }
+    const fresh = now - bjSeen.get(key) < 700 ? ' deal' : '';
+    if (c === '??') return `<span class="bjc back${fresh}"></span>`;
+    const r = c[0] === 'T' ? '10' : c[0], su = BJ_SUIT[c[1]];
+    return `<span class="bjc${c[1] === 'h' || c[1] === 'd' ? ' red' : ''}${fresh}"><i>${r}<br>${su}</i><b>${su}</b></span>`;
+  }
+  const bjChip = (v, sm) => `<span class="bjchip v${v}${sm ? ' sm' : ''}"><span>${v}</span></span>`;
+  function bjStack(n) { // a bet shown as a small pile of chips
+    if (!n) return ''; const out = []; let r = n;
+    for (const v of [100, 25, 5, 1]) while (r >= v && out.length < 7) { out.push(v); r -= v; }
+    return `<span class="bjstack">${out.reverse().map((v, k) => `<span class="bjchip v${v} sm" style="bottom:${k * 4}px"><span></span></span>`).join('')}</span><b class="bjamt">${n}</b>`;
+  }
   function bjHTML(st) {
     st = st || bjFresh();
-    const i = st.p.indexOf(myId), house = i >= 0 && i === st.hs, hide = st.ph === 'play';
-    const cards = (h, hideHole) => { const o = []; for (let k = 0; k < (h || '').length; k += 2) o.push(hideHole && k === 2 ? '<span class="pcard back">?</span>' : bjCardHTML(h.slice(k, k + 2))); return o.join(''); };
-    const tag = j => { const sv = st.sv[j], rs = st.rs[j]; return `${sv === 'bu' ? '<b class="bjtag bad">Bust</b>' : sv === 'bj' ? '<b class="bjtag good">Blackjack!</b>' : sv === 'st' && st.ph === 'play' ? '<b class="bjtag">Stand</b>' : ''}${rs ? `<b class="bjtag ${rs[0] === '+' ? 'good' : rs[0] === '-' ? 'bad' : ''}">${rs === 'push' ? 'Push' : rs + ' chips'}</b>` : ''}`; };
-    const hn = st.p.length ? esc(st.nm[st.hs] || '') : '';
-    const houseRow = st.p.length ? `<div class="bjr house"><div><b>\u{1F3A9} House: ${hn}${house ? ' (you)' : ''}</b> <small class="muted">${isCpu(st.p[st.hs]) ? '' : st.c[st.hs] + ' chips'}</small></div><div>${cards(st.hd[st.hs], hide)}${st.hd[st.hs] && !hide ? ` <b>${bjVal(st.hd[st.hs])}</b>` : ''} ${st.ph === 'done' ? tag(st.hs) : ''}</div></div>` : '';
-    const rows = st.p.map((id, j) => j === st.hs ? '' : `<div class="bjr${j === st.t ? ' cur' : ''}${id === myId ? ' me' : ''}"><div><b>${esc(st.nm[j])}${id === myId ? ' (you)' : ''}</b> <small class="muted">${st.c[j]} chips${st.bt[j] ? ' · bet ' + st.bt[j] : ''}</small></div>${st.hd[j] ? `<div>${cards(st.hd[j])} <b>${bjVal(st.hd[j])}</b> ${tag(j)}</div>` : st.ph === 'bet' ? '' : '<div class="muted">Sitting this hand out</div>'}</div>`).join('');
+    const O = bjOpt(st), i = st.p.indexOf(myId), house = i >= 0 && i === st.hs, hide = st.ph === 'play', boss = mgSolo || mode === 'host';
+    const hk = (st.sh || 0) + '.' + (st.hn || 0);
+    const cards = (h, j, hideHole) => { const o = []; for (let k = 0; k < (h || '').length; k += 2) o.push(bjCardHTML(hideHole && k === 2 ? '??' : h.slice(k, k + 2), `${hk}:${st.p[j]}:${k}${hideHole && k === 2 ? 'h' : ''}`)); return `<div class="bjcards">${o.join('')}</div>`; };
+    const tag = j => { const sv = st.sv[j], rs = st.rs[j]; return `${sv === 'bu' ? '<b class="bjtag bad">Bust</b>' : sv === 'bj' ? '<b class="bjtag good">Blackjack!</b>' : sv === 'st' && st.ph === 'play' ? '<b class="bjtag">Stand</b>' : ''}${rs ? `<b class="bjtag ${rs[0] === '+' ? 'good' : rs[0] === '-' ? 'bad' : ''}">${rs === 'push' ? 'Push' : rs}</b>` : ''}`; };
+    const total = (h, show) => h && show ? `<b class="bjtot">${bjVal(h)}</b>` : '';
+    const dealer = st.p.length ? `<div class="bjdealer"><div class="bjlbl">\u{1F3A9} Dealer: ${esc(st.nm[st.hs] || '')}${house ? ' (you)' : ''}${isCpu(st.p[st.hs]) ? '' : ` <small>\u00B7 ${st.c[st.hs]} chips</small>`}</div>${st.hd[st.hs] ? cards(st.hd[st.hs], st.hs, hide) : '<div class="bjcards empty"></div>'}<div>${total(st.hd[st.hs], !hide)} ${st.ph === 'done' && !isCpu(st.p[st.hs]) ? tag(st.hs) : ''}</div></div>` : '';
+    const arc = `<div class="bjarc">Blackjack pays ${O.pay === '11' ? '1 to 1' : '3 to 2'}</div><div class="bjarc2">Dealer stands on 17 \u00B7 ${O.rot ? `deal passes every ${O.rot === 1 ? 'hand' : O.rot + ' hands'}` : 'deal passes when the shoe runs out'}</div>`;
+    const seats = st.p.map((id, j) => j === st.hs ? '' : `<div class="bjseat${j === st.t ? ' cur' : ''}${id === myId ? ' me' : ''}">${st.hd[j] ? cards(st.hd[j], j) : `<div class="bjcards empty">${st.ph === 'bet' ? '' : '<small>Sitting out</small>'}</div>`}<div class="bjinfo">${total(st.hd[j], true)} ${tag(j)}</div><div class="bjspot">${bjStack(st.bt[j])}</div><div class="bjname">${esc(st.nm[j])}${id === myId && !mgSolo ? ' (you)' : ''}</div><div class="bjbank">${st.c[j]} chips</div></div>`).join('');
+    const rq = st.rq || [], myRq = rq.find(r => r[0] === myId);
     let ctl = '';
     if (i < 0) ctl = st.p.filter(x => !isCpu(x)).length >= BJ_MAX ? '<p class="center muted">The table is full.</p>' : '<div class="pu"><button type="button" data-a="mgbj" data-x="sit">Sit at the table</button></div>';
     else if (st.ph === 'bet') {
-      if (house) ctl = `<p class="center">You’re the house. Wait for bets, then tap Deal.</p>`;
-      else if (st.c[i] <= 0 && !st.bt[i]) ctl = '<p class="center">Out of chips!</p><div class="pu"><button type="button" data-a="mgbj" data-x="rebuy">Get 100 more chips</button></div>';
-      else ctl = `<p class="center">Your bet: <b>${st.bt[i] || 0}</b> (up to 100)</p><div class="pu">${BJ_BETS.map(v => `<button type="button" class="chipb" data-a="mgbj" data-x="bet" data-v="${v}"${v > st.c[i] || st.bt[i] + v > 100 ? ' disabled' : ''}>+${v}</button>`).join('')}${st.bt[i] ? '<button type="button" class="ghost" data-a="mgbj" data-x="clear">Clear</button>' : ''}</div>`;
-      ctl += st.bt.some((b, j) => b > 0 && j !== st.hs) ? '<div class="pu"><button type="button" data-a="mgbj" data-x="deal">\u{1F0CF} Deal</button></div>' : '<p class="center muted">Place a bet, then tap Deal. Anyone who hasn’t bet sits the hand out.</p>';
-    } else if (st.ph === 'play') ctl = st.t === i ? `<p class="center mgs go">Your move! You have ${bjVal(st.hd[i])}.</p><div class="pu"><button type="button" data-a="mgbj" data-x="hit">Hit</button><button type="button" data-a="mgbj" data-x="stand">Stand</button>${st.hd[i].length === 4 && st.c[i] >= st.bt[i] ? '<button type="button" class="ghost" data-a="mgbj" data-x="double">Double</button>' : ''}</div>` : `<p class="center muted">${st.t >= 0 ? esc(st.nm[st.t]) + '’s move…' : ''}</p>`;
+      if (house) ctl = `<p class="center">You\u2019re the dealer. Wait for bets, then tap Deal.</p>`;
+      else ctl = `<p class="center">Tap chips to bet <small class="muted">(up to ${BJ_MAXBET})</small> \u00B7 Your bet: <b>${st.bt[i] || 0}</b></p><div class="bjtray">${BJ_BETS.map(v => `<button type="button" class="bjchipb" data-a="mgbj" data-x="bet" data-v="${v}"${v > st.c[i] || st.bt[i] + v > BJ_MAXBET ? ' disabled' : ''} aria-label="Bet ${v}">${bjChip(v)}</button>`).join('')}</div>${st.bt[i] ? '<div class="pu"><button type="button" class="ghost" data-a="mgbj" data-x="clear">Clear bet</button></div>' : ''}`;
+      ctl += st.bt.some((b, j) => b > 0 && j !== st.hs) ? '<div class="pu"><button type="button" class="bjdeal" data-a="mgbj" data-x="deal">\u{1F0CF} Deal</button></div>' : '<p class="center muted">Place a bet, then tap Deal. Anyone who hasn\u2019t bet sits the hand out.</p>';
+    } else if (st.ph === 'play') ctl = st.t === i ? `<p class="center mgs go">Your move! You have ${bjVal(st.hd[i])}.</p><div class="pu bjact"><button type="button" data-a="mgbj" data-x="hit">Hit</button><button type="button" data-a="mgbj" data-x="stand">Stand</button>${st.hd[i].length === 4 && st.c[i] >= st.bt[i] ? '<button type="button" class="ghost" data-a="mgbj" data-x="double">Double</button>' : ''}</div>` : `<p class="center muted">${st.t >= 0 ? esc(st.nm[st.t]) + '\u2019s move\u2026' : ''}</p>`;
     else ctl = '<div class="pu"><button type="button" data-a="mgbj" data-x="next">Next hand</button></div>';
-    return `<div class="mgp"><div class="mgh"><b>Blackjack</b><span class="muted">${st.left ? `Shoe: ${st.left} cards left` : '2-deck shoe'}</span></div>
-${st.msg ? `<p class="center"><b>${esc(st.msg)}</b></p>` : ''}<div class="bjt">${houseRow}${rows || '<p class="center muted">Nobody at the table yet.</p>'}</div>${ctl}
+    // buying more chips: the host approves (playing alone, it's instant)
+    const buy = i < 0 || house ? '' : myRq ? `<div class="bjbuy"><span>\u23F3 Waiting for the host to OK <b>${myRq[1]}</b> more chips\u2026</span><button type="button" class="ghost" data-a="mgbj" data-x="nobuy">Cancel</button></div>`
+      : `<details class="bjbuy"${st.c[i] <= 0 && !st.bt[i] ? ' open' : ''}><summary>${st.c[i] <= 0 && !st.bt[i] ? '\u{1F4B8} Out of chips! Buy in' : '\u2795 Buy in for more chips'}</summary><div class="pu">${BJ_BUY.map(v => `<button type="button" class="ghost" data-a="mgbj" data-x="buy" data-v="${v}">+${v}</button>`).join('')}</div><small class="muted">${boss ? 'You\u2019re the host, so it\u2019s instant.' : 'The host has to approve it.'}</small></details>`;
+    const approve = boss && !mgSolo && rq.length ? `<div class="bjapprove"><b>Buy-in requests</b>${rq.map(([id, v]) => { const j = st.p.indexOf(id); return j < 0 ? '' : `<div class="mrow"><span>${esc(st.nm[j])} wants <b>${v}</b> chips</span><button type="button" data-a="mgbj" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgbj" data-x="deny" data-o="${esc(id)}">No</button></div>`; }).join('')}</div>` : '';
+    const optB = (o, v, label) => `<button type="button" class="${(o === 'pay' ? O.pay === String(v) : O.rot === v) ? 'on' : 'ghost'}" data-a="mgbj" data-x="opt" data-o="${o}" data-v="${v}"${st.ph === 'play' ? ' disabled' : ''}>${label}</button>`;
+    const opts = boss ? `<details class="bjopts"><summary>\u2699\uFE0F Table settings</summary><p>Blackjack pays</p><div class="pu">${optB('pay', 32, '3 to 2')}${optB('pay', 11, '1 to 1')}</div><p>The deal passes to the next player</p><div class="pu">${optB('rot', 1, 'Every hand')}${optB('rot', 2, 'Every 2 hands')}${optB('rot', 3, 'Every 3 hands')}${optB('rot', 0, 'When the shoe runs out')}</div>${st.ph === 'play' ? '<small class="muted">You can change these between hands.</small>' : ''}</details>` : '';
+    return `<div class="mgp bjwrap"><div class="mgh"><b>\u2660\uFE0F Blackjack</b><span class="muted">${st.left ? `Shoe: ${st.left} cards left` : '2-deck shoe'}</span></div>
+${approve}${st.msg ? `<p class="center bjmsg"><b>${esc(st.msg)}</b></p>` : ''}<div class="bjtable">${dealer}${arc}<div class="bjseats">${seats || '<p class="center muted">Nobody at the table yet.</p>'}</div></div>${ctl}${buy}${opts}
 <div class="pu">${i >= 0 ? '<button type="button" class="ghost" data-a="mgbj" data-x="up">Leave the table</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
 ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
-<p class="center muted" style="font-size:13px">Play chips only, no real money. Everyone starts with 100. The house stands on 17 and blackjack pays 3 to 2. When the shoe runs out, the next player becomes the house.</p></div>`;
+<p class="center muted" style="font-size:13px">Play chips only, no real money. Everyone starts with ${BJ_START}. When you run low, buy in for more and the host approves it.</p></div>`;
   }
   function bjClick(a, b, s) {
     const st = s.mg?.bj, seated = st?.p?.includes(myId);
@@ -2559,7 +2620,7 @@ ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
       const x = b.dataset.x;
       if (x === 'sit') { if (!live || mgWarnTwice('sitbj', `You’re in the middle of ${MG[playing].name}. Tap again to leave it and sit down.`)) mgSend({ g: 'bj', a: 'sit' }); }
       else if (x === 'up') { if (st?.ph !== 'play' || mgWarnTwice('upbj', 'Leave in the middle of a hand? You’ll lose your bet. Tap again to leave.')) mgSend({ g: 'bj', a: 'up' }); }
-      else { mgSend({ g: 'bj', a: 'bj', x, v: +b.dataset.v || 0 }); sfx('pick'); }
+      else { mgSend({ g: 'bj', a: 'bj', x, v: +b.dataset.v || 0, ...(b.dataset.o ? { o: b.dataset.o } : {}) }); sfx('pick'); }
     }
     mgRender(mgView());
     if (a === 'mgopen') mgScroll();
