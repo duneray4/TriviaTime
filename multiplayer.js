@@ -1114,38 +1114,60 @@
   }
   function mgFree(id) { let ch = false; for (const g in (H?.mg || {})) if (H.mg[g].p.includes(id)) { mgLeave(H.mg, g, id); ch = true; } return ch; }
   /* ---- Blackjack table (play chips only, no real money). Everyone starts with 100 chips. One player is the house (the computer when you're alone);
-   *      a 2-deck shoe is dealt, and when it runs out the next player becomes the house. The house stands on 17 and blackjack pays 3 to 2. ---- */
-  const BJ_MAX = 7, BJ_START = 100, BJ_BETS = [1, 5, 25, 100], BJ_MAXBET = 500, BJ_BUY = [50, 100, 250, 500], BJ_ARR = ['p', 'nm', 'c', 'bt', 'hd', 'sv', 'rs'];
-  const bjOpt = st => ({ pay: st?.o?.pay === '11' ? '11' : '32', rot: [1, 2, 3].includes(st?.o?.rot) ? st.o.rot : 0 }); // blackjack pays 3 to 2 or 1 to 1; the deal passes after 1/2/3 hands, or (0) when the shoe runs out
-  const bjFresh = o => ({ p: [], nm: [], c: [], bt: [], hd: [], sv: [], rs: [], hs: 0, ph: 'bet', t: -1, left: 0, n: 0, msg: '', sh: 0, dh: 0, o: o || { pay: '32', rot: 0 }, rq: [] });
-  const bjNextHouse = st => { let j = st.hs; do { j = (j + 1) % st.p.length; } while (isCpu(st.p[j]) && j !== st.hs); return j; };
+   *      the shoe grows with the table (2 decks, 4 from 7 seats, 6 from 13), and the deal passes on (when the shoe runs out, or every 1/2/3 hands).
+   *      Against the computer you can play several hands at once (seats 'ID#2', 'ID#3'... share your chips); in a room everyone gets one hand. ---- */
+  const BJ_MAX = 30, BJ_START = 100, BJ_BETS = [1, 5, 10, 25, 50, 100], BJ_MAXBET = 500, BJ_MAXBUY = 1000, BJ_ARR = ['p', 'nm', 'c', 'bt', 'hd', 'sv', 'rs', 'dc'], BJ_MAXES = [10, 25, 50, 100, 250, 500];
+  const BJ_LOSS_DOUBLE_OVER_MAX = true; // Daniel (2026-12-26): after a loss you may double the next bet even past the table's max bet
+  const bjOpt = st => ({ pay: st?.o?.pay === '11' ? '11' : '32', rot: [1, 2, 3].includes(st?.o?.rot) ? st.o.rot : 0, hands: [1, 2, 3, 4, 5].includes(st?.o?.hands) ? st.o.hands : 3, max: BJ_MAXES.includes(st?.o?.max) ? st.o.max : 500 });
+  const bjLimit = (st, j) => { const m = bjOpt(st).max, d = st.dc?.[j] || 0; return d ? (BJ_LOSS_DOUBLE_OVER_MAX ? Math.max(m, d) : Math.min(m, Math.max(d, m))) : m; }; // dc = 'you lost, so you may bet up to double' (twice the first lost bet of the run) // pays 3 to 2 or 1 to 1; deal passes after 1/2/3 hands or (0) when the shoe runs out; hands vs the computer
+  const bjFresh = o => ({ p: [], nm: [], c: [], bt: [], hd: [], sv: [], rs: [], dc: [], hs: 0, ph: 'bet', t: -1, left: 0, n: 0, msg: '', sh: 0, dh: 0, dk: 2, o: o || { pay: '32', rot: 0, hands: 3, max: 500 }, rq: [] });
+  const bjSub = x => typeof x === 'string' && x.includes('#');
+  const bjOwn = (st, j) => bjSub(st.p[j]) ? st.p.indexOf(st.p[j].split('#')[0]) : j; // the seat whose chips a hand uses
+  const bjHum = st => st.p.filter(x => !isCpu(x) && !bjSub(x)).length;
+  const bjNextHouse = st => { let j = st.hs; do { j = (j + 1) % st.p.length; } while ((isCpu(st.p[j]) || bjSub(st.p[j])) && j !== st.hs); return j; };
   function bjPass(st, why) { // the deal moves to the next player at the table
     const j = bjNextHouse(st); if (j === st.hs) return '';
     if (st.bt[j]) { st.c[j] += st.bt[j]; st.bt[j] = 0; }
-    st.hs = j; st.dh = 0; return `${why}${st.nm[j]} is the dealer now. `;
+    st.hs = j; st.dh = 0; st.dc = st.p.map(() => 0); return `${why}${st.nm[j]} is the dealer now. `;
   }
   const bjVal = h => { let v = 0, a = 0; for (let i = 0; i < (h || '').length; i += 2) { const r = h[i]; v += r === 'A' ? 11 : 'TJQK'.includes(r) ? 10 : +r; if (r === 'A') a++; } while (v > 21 && a) { v -= 10; a--; } return v; };
-  const bjShoe = () => shuffle([...'A23456789TJQK'].flatMap(r => [...'shdc'].flatMap(s => [r + s, r + s]))).join('');
-  const bjDraw = st => { if (!st._shoe || st._shoe.length < 2) st._shoe = bjShoe(); const c = st._shoe.slice(0, 2); st._shoe = st._shoe.slice(2); st.left = st._shoe.length / 2; return c; };
+  const bjDecks = st => { const n = st.p.length; return n <= 6 ? 2 : n <= 12 ? 4 : 6; };
+  const bjShoe = d => shuffle([...'A23456789TJQK'].flatMap(r => [...'shdc'].flatMap(s => Array(d || 2).fill(r + s)))).join('');
+  const bjDraw = st => { if (!st._shoe || st._shoe.length < 2) st._shoe = bjShoe(st.dk); const c = st._shoe.slice(0, 2); st._shoe = st._shoe.slice(2); st.left = st._shoe.length / 2; return c; };
   const bjPublic = st => { const o = { ...st }; delete o._shoe; return o; };
   function bjRemove(st, i) { for (const k of BJ_ARR) st[k].splice(i, 1); if (st.hs > i) st.hs--; if (st.t > i) st.t--; }
+  function bjInsert(st, at, id, nm, c) { const v = { p: id, nm, c, bt: 0, hd: '', sv: '', rs: '', dc: 0 }; for (const k of BJ_ARR) st[k].splice(at, 0, v[k]); if (st.hs >= at) st.hs++; if (st.t >= at) st.t++; }
+  function bjSyncHands(st) { // between hands: one person vs the computer plays opt.hands hands; otherwise one hand each
+    const one = bjHum(st) === 1 && isCpu(st.p[st.hs]), want = one ? bjOpt(st).hands : 1;
+    for (let j = st.p.length - 1; j >= 0; j--) if (bjSub(st.p[j])) { const [o, k] = st.p[j].split('#'); if (+k > want || !one) { const oi = st.p.indexOf(o); if (oi >= 0) st.c[oi] += st.bt[j]; bjRemove(st, j); } }
+    if (!one) return;
+    const oi = st.p.findIndex(x => !isCpu(x) && !bjSub(x)), id = st.p[oi];
+    for (let k = 2; k <= want; k++) if (!st.p.includes(id + '#' + k)) { let at = oi + 1; while (at < st.p.length && bjSub(st.p[at]) && +st.p[at].split('#')[1] < k) at++; bjInsert(st, at, id + '#' + k, st.nm[oi], 0); }
+  }
   function bjFixHouse(st) { // alone: the computer is the house; 2 or more people: a person is, and the computer leaves the table
-    const hum = st.p.filter(x => !isCpu(x)).length, ci = st.p.findIndex(isCpu);
-    if (hum === 1 && ci < 0) { st.p.push('cpu:h'); st.nm.push('Computer'); st.c.push(0); st.bt.push(0); st.hd.push(''); st.sv.push(''); st.rs.push(''); st.hs = st.p.length - 1; }
-    else if (hum !== 1 && ci >= 0) { const wasHouse = st.hs === ci; bjRemove(st, ci); if (wasHouse) st.hs = 0; }
-    if (st.hs >= st.p.length) st.hs = 0;
+    const hum = bjHum(st), ci = st.p.findIndex(isCpu);
+    if (hum === 1 && ci < 0) { st.p.push('cpu:h'); st.nm.push('Computer'); st.c.push(0); st.bt.push(0); st.hd.push(''); st.sv.push(''); st.rs.push(''); st.dc.push(0); st.hs = st.p.length - 1; }
+    else if (hum !== 1 && ci >= 0) { const wasHouse = st.hs === ci; bjRemove(st, ci); if (wasHouse) st.hs = Math.max(0, st.p.findIndex(x => !bjSub(x))); }
+    if (st.hs >= st.p.length || bjSub(st.p[st.hs])) st.hs = Math.max(0, st.p.findIndex(x => !bjSub(x)));
     if (st.bt[st.hs]) { st.c[st.hs] += st.bt[st.hs]; st.bt[st.hs] = 0; } // the house never bets
+    bjSyncHands(st);
   }
   const bjClear = st => { st.hd = st.p.map(() => ''); st.sv = st.p.map(() => ''); st.rs = st.p.map(() => ''); st.t = -1; };
-  function bjLeave(st, i) {
+  function bjLeave(st, i) { // a player leaving takes their extra hands with them
+    const id = st.p[i];
+    for (let j = st.p.length - 1; j >= 0; j--) if (bjSub(st.p[j]) && st.p[j].split('#')[0] === id) bjLeave1(st, j, id);
+    bjLeave1(st, st.p.indexOf(id), id);
+  }
+  function bjLeave1(st, i, owner) {
+    if (i < 0) return;
     const wasHouse = i === st.hs, live = st.ph === 'play', cur = st.t === i;
-    if (live && wasHouse) { st.p.forEach((_, j) => { st.c[j] += st.bt[j]; st.bt[j] = 0; }); bjClear(st); st.ph = 'bet'; st.msg = 'The house left, so that hand was called off and everyone got their bet back.'; }
+    if (live && wasHouse) { st.p.forEach((_, j) => { st.c[bjOwn(st, j)] += st.bt[j]; st.bt[j] = 0; }); bjClear(st); st.ph = 'bet'; st.msg = 'The house left, so that hand was called off and everyone got their bet back.'; }
     else if (st.bt[i]) { if (live) st.c[st.hs] += st.bt[i]; } // walking away mid-hand loses the bet to the house
-    const gone = st.p[i]; st.rq = (st.rq || []).filter(r => r[0] !== gone);
+    if (!bjSub(st.p[i])) st.rq = (st.rq || []).filter(r => r[0] !== owner);
     bjRemove(st, i);
     if (!st.p.some(x => !isCpu(x))) { Object.assign(st, bjFresh(st.o)); return; }
     if (wasHouse) { st.hs = i % st.p.length; st.dh = 0; }
-    if (st.ph !== 'play') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjFixHouse(st); }
+    if (st.ph !== 'play') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } if (!st.p.some(x => bjSub(x) && x.split('#')[0] === owner)) bjFixHouse(st); }
     else if (cur) bjAdvance(st);
   }
   function bjAdvance(st) {
@@ -1162,7 +1184,8 @@
       if (j === st.hs || !st.bt[j]) { st.rs[j] = ''; continue; }
       const b = st.bt[j], pv = bjVal(st.hd[j]), pbj = st.sv[j] === 'bj';
       const pay = st.sv[j] === 'bu' ? 0 : pbj && !hbj ? b + (bjOpt(st).pay === '11' ? b : Math.floor(b * 1.5)) : hbj && !pbj ? 0 : pbj && hbj ? b : hv > 21 || pv > hv ? 2 * b : pv === hv ? b : 0;
-      st.c[j] += pay; net += b - pay; st.rs[j] = pay > b ? '+' + (pay - b) : pay === b ? 'push' : '-' + b; st.bt[j] = 0;
+      st.c[bjOwn(st, j)] += pay; net += b - pay; st.rs[j] = pay > b ? '+' + (pay - b) : pay === b ? 'push' : '-' + b; st.bt[j] = 0;
+      st.dc[j] = pay < b ? (st.dc[j] || 2 * b) : 0; // lose: next bet may go up to double the first lost bet (no doubling again); win or push resets
     }
     if (!isCpu(st.p[st.hs])) st.c[st.hs] += net;
     st.rs[st.hs] = (net > 0 ? '+' : '') + net;
@@ -1171,8 +1194,8 @@
   function bjDeal(st) {
     let rot = '';
     if (!st._shoe || st._shoe.length / 2 < st.p.length * 6) {
-      if (st._shoe && !bjOpt(st).rot && st.p.filter(x => !isCpu(x)).length >= 2) rot = bjPass(st, 'The shoe ran out! '); // the deck passes on and the next player deals
-      st._shoe = bjShoe(); st.left = 104; st.sh = (st.sh || 0) + 1;
+      if (st._shoe && !bjOpt(st).rot && bjHum(st) >= 2) rot = bjPass(st, 'The shoe ran out! '); // the deck passes on and the next player deals
+      st.dk = bjDecks(st); st._shoe = bjShoe(st.dk); st.left = st.dk * 52; st.sh = (st.sh || 0) + 1;
       if (rot) { st.msg = rot + 'New shoe, place your bets.'; st.n++; return; }
       if (st.sh > 1) rot = 'New shoe! ';
     }
@@ -1185,44 +1208,50 @@
     bjAdvance(st);
   }
   function bjApply(S, id, a) {
-    S.bj = S.bj || bjFresh(); const st = S.bj, i = st.p.indexOf(id);
+    S.bj = S.bj || bjFresh(); const st = S.bj; if (bjSub(id)) return false;
+    for (const k of BJ_ARR) if (!Array.isArray(st[k]) || st[k].length !== st.p.length) st[k] = st.p.map((_, j) => st[k]?.[j] ?? (k === 'c' || k === 'bt' || k === 'dc' ? 0 : '')); // older tables
+    const i = st.p.indexOf(id);
     if (a.a === 'sit') {
-      if (i >= 0 || st.p.filter(x => !isCpu(x)).length >= BJ_MAX) return false;
+      if (i >= 0 || bjHum(st) >= BJ_MAX) return false;
       for (const o of MG_KEYS) if (S[o]?.p.includes(id)) mgLeave(S, o, id);
-      st.p.push(id); st.nm.push(mgName(id)); st.c.push(BJ_START); st.bt.push(0); st.hd.push(''); st.sv.push(''); st.rs.push('');
+      st.p.push(id); st.nm.push(mgName(id)); st.c.push(BJ_START); st.bt.push(0); st.hd.push(''); st.sv.push(''); st.rs.push(''); st.dc.push(0);
       if (st.ph !== 'play') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjFixHouse(st); }
       st.n++; return true;
     }
     if (a.a === 'bj' && id === myId && (a.x === 'ok' || a.x === 'deny')) {
       const r = (st.rq || []).find(r => r[0] === a.o); if (!r) return false;
       st.rq = st.rq.filter(q => q !== r); const j = st.p.indexOf(r[0]);
-      if (a.x === 'ok' && j >= 0) { st.c[j] += r[1]; st.msg = `${st.nm[j]} bought in for ${r[1]} more chips.`; } else if (j >= 0) st.msg = `The host said no to ${st.nm[j]}’s buy-in.`;
+      if (a.x === 'ok' && j >= 0) { st.c[j] += r[1]; st.msg = `${st.nm[j]} bought in for ${r[1]} more chips.`; } else if (j >= 0) st.msg = `The host said no to ${st.nm[j]}\u2019s buy-in.`;
       st.n++; return true;
     }
     if (a.a === 'bj' && id === myId && a.x === 'opt' && st.ph !== 'play') {
       const o = bjOpt(st);
       if (a.o === 'pay' && (a.v === 32 || a.v === 11)) o.pay = String(a.v);
       else if (a.o === 'rot' && [0, 1, 2, 3].includes(a.v)) { o.rot = a.v; st.dh = 0; }
+      else if (a.o === 'hands' && [1, 2, 3, 4, 5].includes(a.v)) o.hands = a.v;
+      else if (a.o === 'max' && BJ_MAXES.includes(a.v)) o.max = a.v;
       else return false;
-      st.o = o; st.n++; return true;
+      st.o = o; if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjSyncHands(st); st.n++; return true;
     }
     if (i < 0 || isCpu(id)) return false;
     if (a.a === 'up') { bjLeave(st, i); st.n++; return true; }
     if (a.a !== 'bj') return false;
-    const x = a.x;
+    const x = a.x, h = Number.isInteger(a.h) && a.h >= 0 && a.h < st.p.length && bjOwn(st, a.h) === i ? a.h : i; // which of my hands a bet goes on
     let ok = false;
     const boss = id === myId; // the room host (or you, playing alone) runs the table settings and approves buy-ins
     st.rq = st.rq || [];
-    if (x === 'buy') { const v = Math.round(+a.v); if (BJ_BUY.includes(v)) { if (boss) { st.c[i] += v; st.msg = `${st.nm[i]} bought in for ${v} more chips.`; } else { st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); } ok = true; } }
+    if (x === 'buy') { const v = Math.round(+a.v); if (v >= 1 && v <= BJ_MAXBUY) { if (boss) { st.c[i] += v; st.msg = `${st.nm[i]} bought in for ${v} more chips.`; } else { st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); } ok = true; } }
     else if (x === 'nobuy') { const L = st.rq.length; st.rq = st.rq.filter(r => r[0] !== id); ok = st.rq.length !== L; }
-    else if (x === 'bet') { const v = Math.round(+a.v); if (st.ph === 'bet' && i !== st.hs && BJ_BETS.includes(v) && v <= st.c[i] && st.bt[i] + v <= BJ_MAXBET) { st.c[i] -= v; st.bt[i] += v; ok = true; } }
-    else if (x === 'clear') { if (st.ph === 'bet' && st.bt[i]) { st.c[i] += st.bt[i]; st.bt[i] = 0; ok = true; } }
+    else if (x === 'bet') { const v = Math.round(+a.v); if (st.ph === 'bet' && h !== st.hs && BJ_BETS.includes(v) && v <= st.c[i] && st.bt[h] + v <= bjLimit(st, h)) { st.c[i] -= v; st.bt[h] += v; ok = true; } }
+    else if (x === 'clear') { if (st.ph === 'bet' && st.bt[h]) { st.c[i] += st.bt[h]; st.bt[h] = 0; ok = true; } }
+    else if (x === 'copy') { if (st.ph === 'bet' && st.bt[h]) { for (let j = 0; j < st.p.length; j++) if (j !== h && bjOwn(st, j) === i && j !== st.hs) { const need = Math.min(st.bt[h], bjLimit(st, j)) - st.bt[j]; if (need > 0 && need <= st.c[i]) { st.c[i] -= need; st.bt[j] += need; ok = true; } } } }
     else if (x === 'deal') { if (st.ph === 'bet' && st.bt.some((b, j) => b > 0 && j !== st.hs)) { bjDeal(st); ok = true; } }
-    else if (x === 'next') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; st.msg = ''; const R = bjOpt(st).rot; if (R && (st.dh || 0) >= R && st.p.filter(q => !isCpu(q)).length >= 2) st.msg = bjPass(st, '') + 'Place your bets.'; bjFixHouse(st); ok = true; } }
-    else if (st.ph === 'play' && st.t === i) {
-      if (x === 'hit') { st.hd[i] += bjDraw(st); const v = bjVal(st.hd[i]); if (v >= 21) { st.sv[i] = v > 21 ? 'bu' : 'st'; bjAdvance(st); } ok = true; }
-      else if (x === 'stand') { st.sv[i] = 'st'; bjAdvance(st); ok = true; }
-      else if (x === 'double' && st.hd[i].length === 4 && st.c[i] >= st.bt[i]) { st.c[i] -= st.bt[i]; st.bt[i] *= 2; st.hd[i] += bjDraw(st); st.sv[i] = bjVal(st.hd[i]) > 21 ? 'bu' : 'st'; bjAdvance(st); ok = true; }
+    else if (x === 'next') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; st.msg = ''; const R = bjOpt(st).rot; if (R && (st.dh || 0) >= R && bjHum(st) >= 2) st.msg = bjPass(st, '') + 'Place your bets.'; bjFixHouse(st); ok = true; } }
+    else if (st.ph === 'play' && st.t >= 0 && bjOwn(st, st.t) === i) {
+      const j = st.t;
+      if (x === 'hit') { st.hd[j] += bjDraw(st); const v = bjVal(st.hd[j]); if (v >= 21) { st.sv[j] = v > 21 ? 'bu' : 'st'; bjAdvance(st); } ok = true; }
+      else if (x === 'stand') { st.sv[j] = 'st'; bjAdvance(st); ok = true; }
+      else if (x === 'double' && st.hd[j].length === 4 && st.c[i] >= st.bt[j]) { st.c[i] -= st.bt[j]; st.bt[j] *= 2; st.hd[j] += bjDraw(st); st.sv[j] = bjVal(st.hd[j]) > 21 ? 'bu' : 'st'; bjAdvance(st); ok = true; }
     }
     if (ok) st.n++;
     return ok;
@@ -1968,11 +1997,11 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .bjname{font-weight:800;font-size:14px}.ttmp .bjbank{font-size:13px;color:#f5d76e}
 .ttmp .bjchip{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--c);border:5px dashed rgba(255,255,255,.9);box-shadow:0 0 0 2px var(--c),0 3px 6px rgba(0,0,0,.5);box-sizing:border-box}.ttmp .bjchip span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.6);font:900 13px/1 system-ui,sans-serif;color:#fff}
 .ttmp .bjchip.sm{width:34px;height:34px;border-width:3px;box-shadow:0 0 0 1px var(--c),0 1px 2px rgba(0,0,0,.6)}.ttmp .bjchip.sm span{width:16px;height:16px;border-width:1px}
-.ttmp .bjchip.v1{--c:#e9ecef}.ttmp .bjchip.v1 span{color:#222}.ttmp .bjchip.v1{border-color:#4dabf7}.ttmp .bjchip.v5{--c:#c92a2a}.ttmp .bjchip.v25{--c:#2b8a3e}.ttmp .bjchip.v100{--c:#212529}.ttmp .bjchip.v100{border-color:#ffd43b}
+.ttmp .bjchip.v1{--c:#e9ecef}.ttmp .bjchip.v1 span{color:#222}.ttmp .bjchip.v1{border-color:#4dabf7}.ttmp .bjchip.v5{--c:#c92a2a}.ttmp .bjchip.v10{--c:#1971c2}.ttmp .bjchip.v50{--c:#e8590c}.ttmp .bjchip.v25{--c:#2b8a3e}.ttmp .bjchip.v100{--c:#212529}.ttmp .bjchip.v100{border-color:#ffd43b}
 .ttmp .bjtray{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0}.ttmp .bjchipb{width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important;transition:transform .1s}.ttmp .bjchipb:active{transform:scale(.9)}.ttmp .bjchipb:disabled{opacity:.35}
 .ttmp .bjdeal{font-size:20px;min-height:54px}.ttmp .bjact button{min-width:90px}.ttmp .bjmsg{background:rgba(0,0,0,.3);border-radius:10px;padding:6px}
 .ttmp .bjbuy,.ttmp .bjopts{margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);text-align:center}.ttmp .bjbuy summary,.ttmp .bjopts summary{cursor:pointer;font-weight:700}.ttmp div.bjbuy{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.ttmp .bjopts p{margin:8px 0 2px;font-weight:600}.ttmp .bjopts button.on{outline:3px solid #ffd43b}
-.ttmp .bjapprove{margin:6px 0;padding:8px 10px;border-radius:12px;background:#5f3dc4;color:#fff}.ttmp .bjapprove .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}.ttmp .bjapprove button{width:auto;min-height:38px;margin:0;padding:4px 14px}
+.ttmp .bjtray{gap:8px}.ttmp .bjdbl{color:#ffd43b;font-weight:700}.ttmp .bjtray .bjchip{width:48px;height:48px}.ttmp .bjbuy.col{display:block}.ttmp .bjbuyamt{margin:4px 0;font-size:18px}.ttmp .bjtoggle{display:block;width:100%;margin:8px 0}.ttmp .bjseat.sel{border-color:#7bdff2;box-shadow:0 0 12px rgba(123,223,242,.7)}.ttmp .bjseat[data-x=hsel]{cursor:pointer}.ttmp .bjhands button{width:auto;min-height:38px;padding:4px 12px}.ttmp .bjhands button.on{outline:3px solid #7bdff2}.ttmp .bjapprove{margin:6px 0;padding:8px 10px;border-radius:12px;background:#5f3dc4;color:#fff}.ttmp .bjapprove .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}.ttmp .bjapprove button{width:auto;min-height:38px;margin:0;padding:4px 14px}
 .ttmp .mgwarn{color:#ffa94d;font-weight:700}.ttmp .mc.last{box-shadow:inset 0 0 0 3px rgba(255,212,59,.75)}.ttmp .mc.sel{box-shadow:inset 0 0 0 4px #37b24d}.ttmp .mc.tgt{background-image:radial-gradient(circle,rgba(55,178,77,.85) 22%,transparent 24%)}.ttmp .mc.win{box-shadow:inset 0 0 0 4px #ffd43b}
 html body .ttmp.spk{background:radial-gradient(ellipse at 50% 0,#3a2614 0,#1a100a 55%,#0d0805 100%)!important;color:#f3e6c8}.ttmp.spk .card,.ttmp.spk .spkm{background:rgba(20,12,6,.72);border:1px solid rgba(212,168,75,.45);border-radius:14px}.ttmp.spk .spkm{padding:12px;margin:10px 0}
 .ttmp .spkh{text-align:center;margin:6px 0 10px;border-top:2px solid #d4a84b;border-bottom:2px solid #d4a84b;padding:8px 0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(212,168,75,.08) 18px 20px)}.ttmp .spkh small{letter-spacing:.3em;text-transform:uppercase;color:#d4a84b}.ttmp .spkh h2{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(30px,9vw,46px);margin:0;color:#f5d48a;text-shadow:0 0 18px rgba(245,212,138,.35)}.ttmp .spkh p{margin:0;color:#d4a84b}
@@ -2578,35 +2607,46 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
   const bjChip = (v, sm) => `<span class="bjchip v${v}${sm ? ' sm' : ''}"><span>${v}</span></span>`;
   function bjStack(n) { // a bet shown as a small pile of chips
     if (!n) return ''; const out = []; let r = n;
-    for (const v of [100, 25, 5, 1]) while (r >= v && out.length < 7) { out.push(v); r -= v; }
+    for (const v of [100, 50, 25, 10, 5, 1]) while (r >= v && out.length < 7) { out.push(v); r -= v; }
     return `<span class="bjstack">${out.reverse().map((v, k) => `<span class="bjchip v${v} sm" style="bottom:${k * 4}px"><span></span></span>`).join('')}</span><b class="bjamt">${n}</b>`;
   }
   function bjHTML(st) {
     st = st || bjFresh();
     const O = bjOpt(st), i = st.p.indexOf(myId), house = i >= 0 && i === st.hs, hide = st.ph === 'play', boss = mgSolo || mode === 'host';
     const hk = (st.sh || 0) + '.' + (st.hn || 0);
+    const mine = st.p.map((_, j) => j).filter(j => i >= 0 && j !== st.hs && bjOwn(st, j) === i), multi = mine.length > 1;
+    if (!mine.includes(me.bjH)) me.bjH = mine[0] ?? i;
+    const handNo = j => bjSub(st.p[j]) ? +st.p[j].split('#')[1] : 1;
     const cards = (h, j, hideHole) => { const o = []; for (let k = 0; k < (h || '').length; k += 2) o.push(bjCardHTML(hideHole && k === 2 ? '??' : h.slice(k, k + 2), `${hk}:${st.p[j]}:${k}${hideHole && k === 2 ? 'h' : ''}`)); return `<div class="bjcards">${o.join('')}</div>`; };
     const tag = j => { const sv = st.sv[j], rs = st.rs[j]; return `${sv === 'bu' ? '<b class="bjtag bad">Bust</b>' : sv === 'bj' ? '<b class="bjtag good">Blackjack!</b>' : sv === 'st' && st.ph === 'play' ? '<b class="bjtag">Stand</b>' : ''}${rs ? `<b class="bjtag ${rs[0] === '+' ? 'good' : rs[0] === '-' ? 'bad' : ''}">${rs === 'push' ? 'Push' : rs}</b>` : ''}`; };
     const total = (h, show) => h && show ? `<b class="bjtot">${bjVal(h)}</b>` : '';
     const dealer = st.p.length ? `<div class="bjdealer"><div class="bjlbl">\u{1F3A9} Dealer: ${esc(st.nm[st.hs] || '')}${house ? ' (you)' : ''}${isCpu(st.p[st.hs]) ? '' : ` <small>\u00B7 ${st.c[st.hs]} chips</small>`}</div>${st.hd[st.hs] ? cards(st.hd[st.hs], st.hs, hide) : '<div class="bjcards empty"></div>'}<div>${total(st.hd[st.hs], !hide)} ${st.ph === 'done' && !isCpu(st.p[st.hs]) ? tag(st.hs) : ''}</div></div>` : '';
-    const arc = `<div class="bjarc">Blackjack pays ${O.pay === '11' ? '1 to 1' : '3 to 2'}</div><div class="bjarc2">Dealer stands on 17 \u00B7 ${O.rot ? `deal passes every ${O.rot === 1 ? 'hand' : O.rot + ' hands'}` : 'deal passes when the shoe runs out'}</div>`;
-    const seats = st.p.map((id, j) => j === st.hs ? '' : `<div class="bjseat${j === st.t ? ' cur' : ''}${id === myId ? ' me' : ''}">${st.hd[j] ? cards(st.hd[j], j) : `<div class="bjcards empty">${st.ph === 'bet' ? '' : '<small>Sitting out</small>'}</div>`}<div class="bjinfo">${total(st.hd[j], true)} ${tag(j)}</div><div class="bjspot">${bjStack(st.bt[j])}</div><div class="bjname">${esc(st.nm[j])}${id === myId && !mgSolo ? ' (you)' : ''}</div><div class="bjbank">${st.c[j]} chips</div></div>`).join('');
-    const rq = st.rq || [], myRq = rq.find(r => r[0] === myId);
+    const arc = `<div class="bjarc">Blackjack pays ${O.pay === '11' ? '1 to 1' : '3 to 2'}</div><div class="bjarc2">Dealer stands on 17 \u00B7 Max bet ${O.max} \u00B7 ${O.rot ? `deal passes every ${O.rot === 1 ? 'hand' : O.rot + ' hands'}` : 'deal passes when the shoe runs out'}</div>`;
+    const seats = st.p.map((id, j) => {
+      if (j === st.hs) return '';
+      const oj = bjOwn(st, j), meSeat = oj === i, many = st.p.some(x => bjSub(x) && x.split('#')[0] === st.p[oj]);
+      const nm = esc(st.nm[oj]) + (meSeat && !mgSolo ? ' (you)' : '') + (many ? ` \u00B7 Hand ${handNo(j)}` : '');
+      const sel = meSeat && multi && st.ph === 'bet' && me.bjH === j;
+      return `<div class="bjseat${j === st.t ? ' cur' : ''}${meSeat ? ' me' : ''}${sel ? ' sel' : ''}">${st.hd[j] ? cards(st.hd[j], j) : `<div class="bjcards empty">${st.ph === 'bet' ? '' : '<small>Sitting out</small>'}</div>`}<div class="bjinfo">${total(st.hd[j], true)} ${tag(j)}</div><div class="bjspot">${bjStack(st.bt[j])}</div><div class="bjname">${nm}</div>${oj === j ? `<div class="bjbank">${st.c[j]} chips</div>` : ''}</div>`;
+    }).join('');
+    const rq = st.rq || [], myRq = rq.find(r => r[0] === myId), hb = me.bjH;
     let ctl = '';
-    if (i < 0) ctl = st.p.filter(x => !isCpu(x)).length >= BJ_MAX ? '<p class="center muted">The table is full.</p>' : '<div class="pu"><button type="button" data-a="mgbj" data-x="sit">Sit at the table</button></div>';
+    if (i < 0) ctl = bjHum(st) >= BJ_MAX ? '<p class="center muted">The table is full.</p>' : '<div class="pu"><button type="button" data-a="mgbj" data-x="sit">Sit at the table</button></div>';
     else if (st.ph === 'bet') {
       if (house) ctl = `<p class="center">You\u2019re the dealer. Wait for bets, then tap Deal.</p>`;
-      else ctl = `<p class="center">Tap chips to bet <small class="muted">(up to ${BJ_MAXBET})</small> \u00B7 Your bet: <b>${st.bt[i] || 0}</b></p><div class="bjtray">${BJ_BETS.map(v => `<button type="button" class="bjchipb" data-a="mgbj" data-x="bet" data-v="${v}"${v > st.c[i] || st.bt[i] + v > BJ_MAXBET ? ' disabled' : ''} aria-label="Bet ${v}">${bjChip(v)}</button>`).join('')}</div>${st.bt[i] ? '<div class="pu"><button type="button" class="ghost" data-a="mgbj" data-x="clear">Clear bet</button></div>' : ''}`;
-      ctl += st.bt.some((b, j) => b > 0 && j !== st.hs) ? '<div class="pu"><button type="button" class="bjdeal" data-a="mgbj" data-x="deal">\u{1F0CF} Deal</button></div>' : '<p class="center muted">Place a bet, then tap Deal. Anyone who hasn\u2019t bet sits the hand out.</p>';
-    } else if (st.ph === 'play') ctl = st.t === i ? `<p class="center mgs go">Your move! You have ${bjVal(st.hd[i])}.</p><div class="pu bjact"><button type="button" data-a="mgbj" data-x="hit">Hit</button><button type="button" data-a="mgbj" data-x="stand">Stand</button>${st.hd[i].length === 4 && st.c[i] >= st.bt[i] ? '<button type="button" class="ghost" data-a="mgbj" data-x="double">Double</button>' : ''}</div>` : `<p class="center muted">${st.t >= 0 ? esc(st.nm[st.t]) + '\u2019s move\u2026' : ''}</p>`;
+      else ctl = `${multi ? `<p class="center">You\u2019re playing <b>${mine.length} hands</b>. Pick a hand, then tap chips.</p><div class="pu bjhands">${mine.map(j => `<button type="button" class="${j === hb ? 'on' : 'ghost'}" data-a="mgbj" data-x="hsel" data-h="${j}">Hand ${handNo(j)}${st.bt[j] ? ` \u00B7 ${st.bt[j]}` : ''}</button>`).join('')}</div>` : ''}${st.dc?.[hb] ? `<p class="center bjdbl">\u{1F525} You lost the last hand, so you can bet up to <b>${bjLimit(st, hb)}</b> on this one.</p>` : ''}<p class="center">Tap chips to bet <small class="muted">(up to ${bjLimit(st, hb)})</small> \u00B7 ${multi ? `Hand ${handNo(hb)}` : 'Your bet'}: <b>${st.bt[hb] || 0}</b></p><div class="bjtray">${BJ_BETS.map(v => `<button type="button" class="bjchipb" data-a="mgbj" data-x="bet" data-v="${v}"${v > st.c[i] || st.bt[hb] + v > bjLimit(st, hb) ? ' disabled' : ''} aria-label="Bet ${v}">${bjChip(v)}</button>`).join('')}</div><div class="pu">${st.bt[hb] ? '<button type="button" class="ghost" data-a="mgbj" data-x="clear">Clear bet</button>' : ''}${multi && st.bt[hb] ? '<button type="button" class="ghost" data-a="mgbj" data-x="copy">Same bet on every hand</button>' : ''}</div>`;
+      ctl += st.bt.some((b, j) => b > 0 && j !== st.hs) ? '<div class="pu"><button type="button" class="bjdeal" data-a="mgbj" data-x="deal">\u{1F0CF} Deal</button></div>' : `<p class="center muted">Place a bet, then tap Deal.${multi ? ' A hand with no bet sits out.' : ' Anyone who hasn\u2019t bet sits the hand out.'}</p>`;
+    } else if (st.ph === 'play') { const myTurn = st.t >= 0 && bjOwn(st, st.t) === i, j = st.t; ctl = myTurn ? `<p class="center mgs go">Your move${multi ? ` on Hand ${handNo(j)}` : ''}! You have ${bjVal(st.hd[j])}.</p><div class="pu bjact"><button type="button" data-a="mgbj" data-x="hit">Hit</button><button type="button" data-a="mgbj" data-x="stand">Stand</button>${st.hd[j].length === 4 && st.c[i] >= st.bt[j] ? '<button type="button" class="ghost" data-a="mgbj" data-x="double">Double</button>' : ''}</div>` : `<p class="center muted">${st.t >= 0 ? esc(st.nm[bjOwn(st, st.t)]) + '\u2019s move\u2026' : ''}</p>`; }
     else ctl = '<div class="pu"><button type="button" data-a="mgbj" data-x="next">Next hand</button></div>';
-    // buying more chips: the host approves (playing alone, it's instant)
+    // buying more chips: tap chips to build the amount; the host approves it (playing alone, or as the host, it's instant)
+    const broke = i >= 0 && st.c[i] <= 0 && !mine.some(j => st.bt[j]), amt = Math.min(BJ_MAXBUY, me.buyAmt || 0);
     const buy = i < 0 || house ? '' : myRq ? `<div class="bjbuy"><span>\u23F3 Waiting for the host to OK <b>${myRq[1]}</b> more chips\u2026</span><button type="button" class="ghost" data-a="mgbj" data-x="nobuy">Cancel</button></div>`
-      : `<details class="bjbuy"${st.c[i] <= 0 && !st.bt[i] ? ' open' : ''}><summary>${st.c[i] <= 0 && !st.bt[i] ? '\u{1F4B8} Out of chips! Buy in' : '\u2795 Buy in for more chips'}</summary><div class="pu">${BJ_BUY.map(v => `<button type="button" class="ghost" data-a="mgbj" data-x="buy" data-v="${v}">+${v}</button>`).join('')}</div><small class="muted">${boss ? 'You\u2019re the host, so it\u2019s instant.' : 'The host has to approve it.'}</small></details>`;
+      : !(me.bjBuy || broke) ? `<button type="button" class="ghost bjtoggle" data-a="mgbj" data-x="buyopen">\u2795 Buy in for more chips</button>`
+      : `<div class="bjbuy col"><b>${broke ? '\u{1F4B8} Out of chips! Buy in' : '\u2795 Buy in for more chips'}</b><small class="muted">Tap chips to add them up (as many times as you like).</small><div class="bjtray">${BJ_BETS.map(v => `<button type="button" class="bjchipb" data-a="mgbj" data-x="bchip" data-v="${v}"${amt + v > BJ_MAXBUY ? ' disabled' : ''} aria-label="Add ${v}">${bjChip(v)}</button>`).join('')}</div><p class="bjbuyamt">Buy-in: <b>${amt}</b> chips</p><div class="pu"><button type="button" data-a="mgbj" data-x="buy" data-v="${amt}"${amt ? '' : ' disabled'}>${boss ? `Buy ${amt || ''} chips` : `Ask the host for ${amt || ''} chips`}</button><button type="button" class="ghost" data-a="mgbj" data-x="bclr"${amt ? '' : ' disabled'}>Clear</button>${broke ? '' : '<button type="button" class="ghost" data-a="mgbj" data-x="buyopen">Close</button>'}</div><small class="muted">${boss ? 'You\u2019re the host, so it\u2019s instant.' : 'The host has to approve it.'} Up to ${BJ_MAXBUY} at a time.</small></div>`;
     const approve = boss && !mgSolo && rq.length ? `<div class="bjapprove"><b>Buy-in requests</b>${rq.map(([id, v]) => { const j = st.p.indexOf(id); return j < 0 ? '' : `<div class="mrow"><span>${esc(st.nm[j])} wants <b>${v}</b> chips</span><button type="button" data-a="mgbj" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgbj" data-x="deny" data-o="${esc(id)}">No</button></div>`; }).join('')}</div>` : '';
-    const optB = (o, v, label) => `<button type="button" class="${(o === 'pay' ? O.pay === String(v) : O.rot === v) ? 'on' : 'ghost'}" data-a="mgbj" data-x="opt" data-o="${o}" data-v="${v}"${st.ph === 'play' ? ' disabled' : ''}>${label}</button>`;
-    const opts = boss ? `<details class="bjopts"><summary>\u2699\uFE0F Table settings</summary><p>Blackjack pays</p><div class="pu">${optB('pay', 32, '3 to 2')}${optB('pay', 11, '1 to 1')}</div><p>The deal passes to the next player</p><div class="pu">${optB('rot', 1, 'Every hand')}${optB('rot', 2, 'Every 2 hands')}${optB('rot', 3, 'Every 3 hands')}${optB('rot', 0, 'When the shoe runs out')}</div>${st.ph === 'play' ? '<small class="muted">You can change these between hands.</small>' : ''}</details>` : '';
-    return `<div class="mgp bjwrap"><div class="mgh"><b>\u2660\uFE0F Blackjack</b><span class="muted">${st.left ? `Shoe: ${st.left} cards left` : '2-deck shoe'}</span></div>
+    const optB = (o, v, label) => `<button type="button" class="${(o === 'pay' ? O.pay === String(v) : O[o] === v) ? 'on' : 'ghost'}" data-a="mgbj" data-x="opt" data-o="${o}" data-v="${v}"${st.ph === 'play' ? ' disabled' : ''}>${label}</button>`;
+    const opts = !boss ? '' : !me.bjSet ? `<button type="button" class="ghost bjtoggle" data-a="mgbj" data-x="setopen">\u2699\uFE0F Table settings</button>` : `<div class="bjopts"><b>\u2699\uFE0F Table settings</b><p>Blackjack pays</p><div class="pu">${optB('pay', 32, '3 to 2')}${optB('pay', 11, '1 to 1')}</div><p>The deal passes to the next player</p><div class="pu">${optB('rot', 1, 'Every hand')}${optB('rot', 2, 'Every 2 hands')}${optB('rot', 3, 'Every 3 hands')}${optB('rot', 0, 'When the shoe runs out')}</div><p>Max bet per hand</p><div class="pu">${BJ_MAXES.map(n => optB('max', n, String(n))).join('')}</div><small class="muted">Lose a hand and you can bet up to double on the next one, even past the max.</small><p>Hands you play against the computer</p><div class="pu">${[1, 2, 3, 4, 5].map(n => optB('hands', n, String(n))).join('')}</div><small class="muted">${st.ph === 'play' ? 'You can change these between hands. ' : ''}With friends at the table, everyone plays one hand.</small><div class="pu"><button type="button" class="ghost" data-a="mgbj" data-x="setopen">Close settings</button></div></div>`;
+    return `<div class="mgp bjwrap"><div class="mgh"><b>\u2660\uFE0F Blackjack</b><span class="muted">${st.left ? `Shoe: ${st.left} cards left` : ''}${st.dk ? ` \u00B7 ${st.dk} decks` : ''}</span></div>
 ${approve}${st.msg ? `<p class="center bjmsg"><b>${esc(st.msg)}</b></p>` : ''}<div class="bjtable">${dealer}${arc}<div class="bjseats">${seats || '<p class="center muted">Nobody at the table yet.</p>'}</div></div>${ctl}${buy}${opts}
 <div class="pu">${i >= 0 ? '<button type="button" class="ghost" data-a="mgbj" data-x="up">Leave the table</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
 ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
@@ -2619,9 +2659,14 @@ ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
     else if (a === 'mgclose') me.mgOpen = null;
     else if (a === 'mgbj') {
       const x = b.dataset.x;
-      if (x === 'sit') { if (!live || mgWarnTwice('sitbj', `You’re in the middle of ${MG[playing].name}. Tap again to leave it and sit down.`)) mgSend({ g: 'bj', a: 'sit' }); }
-      else if (x === 'up') { if (st?.ph !== 'play' || mgWarnTwice('upbj', 'Leave in the middle of a hand? You’ll lose your bet. Tap again to leave.')) mgSend({ g: 'bj', a: 'up' }); }
-      else { mgSend({ g: 'bj', a: 'bj', x, v: +b.dataset.v || 0, ...(b.dataset.o ? { o: b.dataset.o } : {}) }); sfx('pick'); }
+      if (x === 'sit') { if (!live || mgWarnTwice('sitbj', `You\u2019re in the middle of ${MG[playing].name}. Tap again to leave it and sit down.`)) mgSend({ g: 'bj', a: 'sit' }); }
+      else if (x === 'up') { if (st?.ph !== 'play' || mgWarnTwice('upbj', 'Leave in the middle of a hand? You\u2019ll lose your bet. Tap again to leave.')) mgSend({ g: 'bj', a: 'up' }); }
+      else if (x === 'hsel') { me.bjH = +b.dataset.h; sfx('pick'); } // these four only change this screen
+      else if (x === 'bchip') { me.buyAmt = Math.min(BJ_MAXBUY, (me.buyAmt || 0) + (+b.dataset.v || 0)); sfx('pick'); }
+      else if (x === 'bclr') me.buyAmt = 0;
+      else if (x === 'buyopen') { me.bjBuy = !me.bjBuy; me.buyAmt = 0; }
+      else if (x === 'setopen') me.bjSet = !me.bjSet;
+      else { if (x === 'buy') { me.bjBuy = false; me.buyAmt = 0; } mgSend({ g: 'bj', a: 'bj', x, v: +b.dataset.v || 0, ...(b.dataset.o ? { o: b.dataset.o } : {}), ...(x === 'bet' || x === 'clear' || x === 'copy' ? { h: me.bjH ?? -1 } : {}) }); sfx('pick'); }
     }
     mgRender(mgView());
     if (a === 'mgopen') mgScroll();
