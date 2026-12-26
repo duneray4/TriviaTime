@@ -1769,6 +1769,509 @@ window.TT_PIC = {
     []
    ]
   ]
+ },
+ "Emoji Movie Characters": {
+  "e": [
+   [
+    "🧙‍♂️⚡👓",
+    "Harry Potter",
+    "Olaf",
+    "Shrek",
+    "Darth Vader",
+    []
+   ],
+   [
+    "🦁👑🌅",
+    "Simba",
+    "Genie",
+    "Batman",
+    "Buzz Lightyear",
+    []
+   ],
+   [
+    "🐀👨‍🍳🍲",
+    "Remy",
+    "Dory",
+    "Winnie the Pooh",
+    "Woody",
+    []
+   ],
+   [
+    "🤠🐴⭐",
+    "Woody",
+    "Elsa",
+    "WALL-E",
+    "Darth Vader",
+    []
+   ],
+   [
+    "🚀👨‍🚀🔦",
+    "Buzz Lightyear",
+    "Genie",
+    "Olaf",
+    "Yoda",
+    []
+   ],
+   [
+    "🐟🔍🧡",
+    "Nemo",
+    "Donkey",
+    "Yoda",
+    "Superman",
+    []
+   ],
+   [
+    "💙🐟🧠❓",
+    "Dory",
+    "Buzz Lightyear",
+    "Genie",
+    "Elsa",
+    []
+   ],
+   [
+    "👸❄️🧤",
+    "Elsa",
+    "Olaf",
+    "Remy",
+    "Nemo",
+    []
+   ],
+   [
+    "⛄🥕☀️",
+    "Olaf",
+    "Donkey",
+    "Genie",
+    "Remy",
+    []
+   ],
+   [
+    "🦖☕🎮",
+    "Rex",
+    "Donkey",
+    "Elsa",
+    "Spider-Man",
+    []
+   ],
+   [
+    "🟢👹🧅",
+    "Shrek",
+    "Olaf",
+    "Dory",
+    "Harry Potter",
+    []
+   ],
+   [
+    "🫏🗣️😂",
+    "Donkey",
+    "Superman",
+    "Batman",
+    "Winnie the Pooh",
+    []
+   ],
+   [
+    "🕷️🕸️🏙️",
+    "Spider-Man",
+    "WALL-E",
+    "Dory",
+    "Batman",
+    [
+     "Spiderman"
+    ]
+   ],
+   [
+    "🦇🌃🚘",
+    "Batman",
+    "Olaf",
+    "Shrek",
+    "Simba",
+    []
+   ],
+   [
+    "🦸‍♂️🔴🌎",
+    "Superman",
+    "Darth Vader",
+    "Olaf",
+    "Donkey",
+    []
+   ],
+   [
+    "⭐🗡️🟢👴",
+    "Yoda",
+    "Buzz Lightyear",
+    "WALL-E",
+    "Genie",
+    []
+   ],
+   [
+    "🖤😷🫁",
+    "Darth Vader",
+    "Dory",
+    "Remy",
+    "Olaf",
+    []
+   ],
+   [
+    "🤖💛🗑️",
+    "WALL-E",
+    "Elsa",
+    "Spider-Man",
+    "Genie",
+    [
+     "Wall-E",
+     "Walle"
+    ]
+   ],
+   [
+    "🧞‍♂️🪔💙",
+    "Genie",
+    "Superman",
+    "Batman",
+    "Rex",
+    []
+   ],
+   [
+    "🐻🍯🎈",
+    "Winnie the Pooh",
+    "Harry Potter",
+    "Buzz Lightyear",
+    "Simba",
+    []
+   ]
+  ],
+  "m": [
+   [
+    "🏴‍☠️🍾🧭",
+    "Jack Sparrow",
+    "Rafiki",
+    "Forrest Gump",
+    "Mulan",
+    [
+     "Captain Jack Sparrow"
+    ]
+   ],
+   [
+    "🧜‍♀️🍴🎵",
+    "Ariel",
+    "Jack Sparrow",
+    "Captain America",
+    "Dorothy",
+    []
+   ],
+   [
+    "🦊🃏🎩",
+    "The Joker",
+    "Neo",
+    "Sven",
+    "Mulan",
+    [
+     "Joker"
+    ]
+   ],
+   [
+    "🛡️⭐🇺🇸",
+    "Captain America",
+    "King Kong",
+    "Thor",
+    "Dracula",
+    []
+   ],
+   [
+    "🔨⚡🌩️",
+    "Thor",
+    "Hulk",
+    "Dracula",
+    "Neo",
+    []
+   ],
+   [
+    "🟩💪😡",
+    "Hulk",
+    "Captain America",
+    "Sven",
+    "The Joker",
+    []
+   ],
+   [
+    "💍👁️🌋",
+    "Gollum",
+    "Mulan",
+    "Ariel",
+    "Jack Sparrow",
+    []
+   ],
+   [
+    "🧙‍♂️🪄🐎⚪",
+    "Gandalf",
+    "Thor",
+    "King Kong",
+    "Ariel",
+    []
+   ],
+   [
+    "🦍🏙️✈️",
+    "King Kong",
+    "Crush",
+    "Thor",
+    "E.T.",
+    []
+   ],
+   [
+    "👽🚲🌕",
+    "E.T.",
+    "Neo",
+    "Rafiki",
+    "Captain America",
+    [
+     "ET"
+    ]
+   ],
+   [
+    "🐢🌊🏄",
+    "Crush",
+    "Captain America",
+    "The Joker",
+    "E.T.",
+    []
+   ],
+   [
+    "🥊🏃‍♂️🍳",
+    "Rocky Balboa",
+    "Neo",
+    "Gollum",
+    "Dorothy",
+    [
+     "Rocky"
+    ]
+   ],
+   [
+    "🎩🍫🏭",
+    "Willy Wonka",
+    "King Kong",
+    "Gandalf",
+    "Jack Sparrow",
+    []
+   ],
+   [
+    "👠🌪️🐶",
+    "Dorothy",
+    "Jack Sparrow",
+    "Mulan",
+    "E.T.",
+    []
+   ],
+   [
+    "🐒🍌🌴",
+    "Rafiki",
+    "Sven",
+    "King Kong",
+    "Crush",
+    []
+   ],
+   [
+    "🦌❄️👑",
+    "Sven",
+    "Gandalf",
+    "Forrest Gump",
+    "Neo",
+    []
+   ],
+   [
+    "🧑‍🚀🌽🎭",
+    "Forrest Gump",
+    "Gandalf",
+    "Mulan",
+    "Dracula",
+    []
+   ],
+   [
+    "🕶️💊🐇",
+    "Neo",
+    "Jack Sparrow",
+    "Dorothy",
+    "E.T.",
+    []
+   ],
+   [
+    "🐉⚔️🧔",
+    "Mulan",
+    "Ariel",
+    "Jack Sparrow",
+    "Gollum",
+    []
+   ],
+   [
+    "🦇👦🏻🧛",
+    "Dracula",
+    "Sven",
+    "Dorothy",
+    "The Joker",
+    []
+   ]
+  ],
+  "h": [
+   [
+    "🔪🚿🏨",
+    "Norman Bates",
+    "Marty McFly",
+    "The Terminator",
+    "Frankenstein's monster",
+    []
+   ],
+   [
+    "🍷🫘🧠",
+    "Hannibal Lecter",
+    "Cowardly Lion",
+    "The Terminator",
+    "Big Bad Wolf",
+    []
+   ],
+   [
+    "🎈🤡🌧️",
+    "Pennywise",
+    "Hannibal Lecter",
+    "Hedwig",
+    "Frankenstein's monster",
+    []
+   ],
+   [
+    "🧤🔪🛏️",
+    "Freddy Krueger",
+    "Cowardly Lion",
+    "Goldilocks",
+    "Wicked Witch of the West",
+    []
+   ],
+   [
+    "🏒🎭🔪",
+    "Jason Voorhees",
+    "Norman Bates",
+    "Mad Hatter",
+    "Jack Torrance",
+    []
+   ],
+   [
+    "🎃🔪🏠",
+    "Michael Myers",
+    "Pennywise",
+    "Wicked Witch of the West",
+    "Big Bad Wolf",
+    []
+   ],
+   [
+    "☂️🌬️🎶",
+    "Mary Poppins",
+    "Wicked Witch of the West",
+    "Mad Hatter",
+    "The Lone Ranger",
+    []
+   ],
+   [
+    "🧹🟢👒",
+    "Wicked Witch of the West",
+    "The Terminator",
+    "Robin Hood",
+    "The Lone Ranger",
+    []
+   ],
+   [
+    "🤖🕶️🔫",
+    "The Terminator",
+    "Marty McFly",
+    "Mad Hatter",
+    "Freddy Krueger",
+    [
+     "Terminator"
+    ]
+   ],
+   [
+    "🚗⏰⚡",
+    "Marty McFly",
+    "Big Bad Wolf",
+    "Michael Myers",
+    "Wicked Witch of the West",
+    []
+   ],
+   [
+    "🎩🐇🃏",
+    "Mad Hatter",
+    "Big Bad Wolf",
+    "Frankenstein's monster",
+    "Hannibal Lecter",
+    []
+   ],
+   [
+    "🦉📮🧙",
+    "Hedwig",
+    "Jason Voorhees",
+    "Goldilocks",
+    "Hannibal Lecter",
+    []
+   ],
+   [
+    "🦁🎖️💔",
+    "Cowardly Lion",
+    "Mary Poppins",
+    "Norman Bates",
+    "Jason Voorhees",
+    []
+   ],
+   [
+    "🥣🐻👧",
+    "Goldilocks",
+    "Frankenstein's monster",
+    "Hannibal Lecter",
+    "Dr. Evil",
+    []
+   ],
+   [
+    "⚡🧟🔩",
+    "Frankenstein's monster",
+    "Michael Myers",
+    "Cowardly Lion",
+    "Robin Hood",
+    []
+   ],
+   [
+    "🏹👑🟢",
+    "Robin Hood",
+    "Mad Hatter",
+    "Freddy Krueger",
+    "Pennywise",
+    []
+   ],
+   [
+    "🐺👵🧺",
+    "Big Bad Wolf",
+    "Michael Myers",
+    "Mad Hatter",
+    "Mary Poppins",
+    []
+   ],
+   [
+    "🧔🪓🌲❄️",
+    "Jack Torrance",
+    "Michael Myers",
+    "Big Bad Wolf",
+    "Frankenstein's monster",
+    []
+   ],
+   [
+    "🦠🎹🦹",
+    "Dr. Evil",
+    "Hannibal Lecter",
+    "Marty McFly",
+    "Cowardly Lion",
+    []
+   ],
+   [
+    "🐎🎩🔫",
+    "The Lone Ranger",
+    "Hedwig",
+    "Mad Hatter",
+    "Frankenstein's monster",
+    []
+   ]
+  ]
  }
 };
-window.TT_PIC_LEAD = {"Flags": "Which country's flag is this?", "Emoji Movies": "Which movie is this?", "Emoji TV Shows": "Which TV show is this?", "Emoji Phrases": "Which saying is this?"};
+window.TT_PIC_LEAD = {"Flags": "Which country's flag is this?", "Emoji Movies": "Which movie is this?", "Emoji TV Shows": "Which TV show is this?", "Emoji Phrases": "Which saying is this?", "Emoji Movie Characters": "Which movie character is this?"};
