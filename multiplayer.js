@@ -1277,16 +1277,47 @@
     if (ok) st.n++;
     return ok;
   }
-  /* ---- Craps table (play chips only). Everyone bets on the same roll; the shooter passes on a seven-out. The house is the computer
-   *      unless the room host makes someone the house (it never changes by itself). Bets: Pass, Don't Pass, Field, Place 6/8, Any 7. ---- */
+  /* ---- Craps table, Vegas style (play chips only). Everyone bets on the same roll; the shooter passes on a seven-out. The house is the computer
+   *      unless the room host makes someone the house (it never changes by itself).
+   *      Bets: Pass / Don't Pass with odds, Come / Don't Come with odds, Place 4-10, Field, Big 6/8, hardways and the center one-roll bets. ---- */
   const CR_PLACE = { 4: [9, 5], 5: [7, 5], 6: [7, 6], 8: [7, 6], 9: [7, 5], 10: [9, 5] }; // place bets pay 9 to 5 (4, 10), 7 to 5 (5, 9), 7 to 6 (6, 8)
-  const CR_AREAS = ['pa', 'dp', 'fi', 'a7', 'p4', 'p5', 'p6', 'p8', 'p9', 'p10'];
+  const CR_TRUE = { 4: [2, 1], 5: [3, 2], 6: [6, 5], 8: [6, 5], 9: [3, 2], 10: [2, 1] }; // odds behind Pass / Come pay true odds
+  const CR_LAY = { 4: [1, 2], 5: [2, 3], 6: [5, 6], 8: [5, 6], 9: [2, 3], 10: [1, 2] };  // lay odds behind Don't Pass / Don't Come
+  const CR_MULT = { 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3 }; // 3-4-5x odds; lay odds up to 6x the flat bet
+  const CR_HARD = { 4: 7, 6: 9, 8: 9, 10: 7 };
+  const CR_ONE = { a7: 4, ac: 7, x2: 30, x3: 15, x11: 15, x12: 30 }; // one-roll center bets, pays N to 1
+  const CR_NUMS = [4, 5, 6, 8, 9, 10];
+  const CR_AREAS = ['pa', 'dp', 'po', 'do', 'co', 'dc', 'fi', 'b6', 'b8', 'a7', 'ac', 'x2', 'x3', 'x11', 'x12', 'ce', 'hn', 'h4', 'h6', 'h8', 'h10',
+    ...CR_NUMS.flatMap(n => ['p' + n, 'c' + n, 'o' + n, 'd' + n, 'l' + n])];
   const CR_MAXES = [10, 25, 50, 100, 250, 500], CR_ARR = ['p', 'nm', 'c', 'b', 'r'];
   const crOpt = st => ({ max: maxOK(st?.o?.max, true) ? st.o.max : 100 });
   const crFresh = o => ({ p: [], nm: [], c: [], b: [], r: [], hid: '', sh: '', pt: 0, d: [0, 0], rn: 0, hist: [], msg: '', o: o || { max: 100 }, rq: [], n: 0 });
-  const crBets = () => ({ pa: 0, dp: 0, fi: 0, a7: 0, p4: 0, p5: 0, p6: 0, p8: 0, p9: 0, p10: 0 });
-  const crCanBet = (st, k) => k === 'pa' || k === 'dp' ? !st.pt : k[0] === 'p' && k !== 'pa' ? !!st.pt : true; // line bets on the come-out roll; place bets once there's a point
-  const crCanTake = (st, k) => k === 'pa' || k === 'dp' ? !st.pt : true;
+  const crBets = () => ({}); // only the spots with chips on them are kept, so the room state stays small
+  const crClean = x => { const o = {}; for (const k in x || {}) if (CR_AREAS.includes(k) && x[k] > 0) o[k] = x[k]; return o; };
+  const crPay = (v, u, d) => Math.floor(v * u / d * 4) / 4;
+  const crNum = k => +k.slice(1);
+  // where you may put chips: line bets on the come-out roll; Come, Don't Come and Place once there's a point; odds only behind your own flat bet
+  function crCanBet(st, k, b) {
+    b = b || {}; const c = k[0], n = crNum(k);
+    if (k === 'pa' || k === 'dp') return !st.pt;
+    if (k === 'co' || k === 'dc') return !!st.pt;
+    if (k === 'po') return !!st.pt && b.pa > 0;
+    if (k === 'do') return !!st.pt && b.dp > 0;
+    if (CR_NUMS.includes(n) && k.length <= 3) { if (c === 'p') return !!st.pt; if (c === 'o') return b['c' + n] > 0; if (c === 'l') return b['d' + n] > 0; if (c === 'c' || c === 'd') return false; }
+    return true;
+  }
+  // the most you can put on a spot: odds go by 3-4-5x (lay 6x) of your flat bet, everything else by the table max
+  function crCap(st, k, b) {
+    const O = crOpt(st);
+    if (k === 'po') return (b.pa || 0) * CR_MULT[st.pt];
+    if (k === 'do') return (b.dp || 0) * 6;
+    const n = crNum(k);
+    if (k[0] === 'o' && CR_MULT[n]) return (b['c' + n] || 0) * CR_MULT[n];
+    if (k[0] === 'l' && CR_MULT[n]) return (b['d' + n] || 0) * 6;
+    return O.max;
+  }
+  // a Pass / Don't Pass bet with a point on, or a Come bet that has moved to a number, can't come back down
+  const crCanTake = (st, k) => k === 'pa' || k === 'dp' ? !st.pt : !(k[0] === 'c' && CR_NUMS.includes(crNum(k)) && k !== 'ce' && k !== 'co');
   function crNextShooter(st, from) {
     const ids = st.p.filter(x => x !== st.hid); if (!ids.length) return '';
     const k = ids.indexOf(from); return ids[(k + 1) % ids.length] || ids[0];
@@ -1305,37 +1336,71 @@
     if (st.sh === id) st.sh = '';
     crFix(st);
   }
-  function crRoll(st) {
-    const d = [1 + (Math.random() * 6 | 0), 1 + (Math.random() * 6 | 0)], t = d[0] + d[1], pt = st.pt, H0 = st.p.indexOf(st.hid);
+  function crRoll(st, force) {
+    const d = force || [1 + (Math.random() * 6 | 0), 1 + (Math.random() * 6 | 0)], t = d[0] + d[1], hard = d[0] === d[1], pt = st.pt, H0 = st.p.indexOf(st.hid);
     let house = 0, msg = '';
     st.p.forEach((id, j) => {
-      const b = st.b[j] || (st.b[j] = crBets()); let net = 0;
-      const win = (k, x) => { st.c[j] += x; net += x; house -= x; }; // pays x and the stake stays where it is
-      const lose = k => { net -= b[k]; house += b[k]; b[k] = 0; };
-      const back = k => { st.c[j] += b[k]; b[k] = 0; };
-      if (b.fi) { if ([3, 4, 9, 10, 11].includes(t)) { win('fi', b.fi); back('fi'); } else if (t === 2 || t === 12) { win('fi', 2 * b.fi); back('fi'); } else lose('fi'); }
-      if (b.a7) { if (t === 7) { win('a7', 4 * b.a7); back('a7'); } else lose('a7'); }
+      const b = st.b[j] = crClean(st.b[j]); let net = 0;
+      const win = x => { st.c[j] += x; net += x; house -= x; }; // pays x and the stake stays where it is
+      const lose = k => { if (!b[k]) return; net -= b[k]; house += b[k]; delete b[k]; };
+      const back = k => { if (!b[k]) return; st.c[j] += b[k]; delete b[k]; };
+      const one = (k, x) => { if (!b[k]) return; if (x > 0) { win(x); back(k); } else lose(k); }; // a one-roll bet: paid and returned, or lost
+      // one-roll bets
+      if (b.fi) one('fi', [3, 4, 9, 10, 11].includes(t) ? b.fi : t === 2 || t === 12 ? 2 * b.fi : 0);
+      for (const k in CR_ONE) if (b[k]) { const hit = k === 'a7' ? t === 7 : k === 'ac' ? [2, 3, 12].includes(t) : t === crNum(k); one(k, hit ? b[k] * CR_ONE[k] : 0); }
+      if (b.ce) { const h = b.ce / 2; one('ce', [2, 3, 12].includes(t) ? crPay(h, 7, 1) - h : t === 11 ? crPay(h, 15, 1) - h : 0); } // half on craps, half on eleven
+      if (b.hn) { const q = b.hn / 4; one('hn', t === 2 || t === 12 ? crPay(q, 30, 1) - 3 * q : t === 3 || t === 11 ? crPay(q, 15, 1) - 3 * q : 0); } // a quarter on each of 2, 3, 11, 12
+      // Big 6 / Big 8 always work and stay up after a win
+      for (const n of [6, 8]) { const k = 'b' + n; if (b[k]) { if (t === n) win(b[k]); else if (t === 7) lose(k); } }
+      // hardways and place bets are off on the come-out roll
+      if (pt) {
+        for (const n in CR_HARD) { const k = 'h' + n; if (b[k]) { if (t === +n && hard) win(b[k] * CR_HARD[n]); else if (t === 7 || t === +n) lose(k); } }
+        for (const n in CR_PLACE) { const k = 'p' + n, [u, v] = CR_PLACE[n]; if (b[k]) { if (t === +n) win(crPay(b[k], u, v)); else if (t === 7) lose(k); } }
+      }
+      // Come bets sitting on a number (their odds are off on the come-out roll)
+      for (const n of CR_NUMS) {
+        const c = 'c' + n, o = 'o' + n, dn = 'd' + n, l = 'l' + n;
+        if (b[c] || b[o]) {
+          if (t === n) { if (b[c]) { win(b[c]); back(c); } if (b[o]) { if (pt) win(crPay(b[o], ...CR_TRUE[n])); back(o); } }
+          else if (t === 7) { lose(c); if (pt) lose(o); else back(o); }
+        }
+        if (b[dn] || b[l]) {
+          if (t === 7) { if (b[dn]) { win(b[dn]); back(dn); } if (b[l]) { win(crPay(b[l], ...CR_LAY[n])); back(l); } }
+          else if (t === n) { lose(dn); lose(l); }
+        }
+      }
+      // new Come / Don't Come bets: settled like a come-out roll, or they move to the number
+      if (b.co) { if (t === 7 || t === 11) one('co', b.co); else if ([2, 3, 12].includes(t)) lose('co'); else { b['c' + t] = (b['c' + t] || 0) + b.co; delete b.co; } }
+      if (b.dc) { if (t === 2 || t === 3) one('dc', b.dc); else if (t === 7 || t === 11) lose('dc'); else if (t !== 12) { b['d' + t] = (b['d' + t] || 0) + b.dc; delete b.dc; } }
+      // Pass / Don't Pass and their odds
       if (!pt) {
-        if (b.pa) { if (t === 7 || t === 11) { win('pa', b.pa); back('pa'); } else if ([2, 3, 12].includes(t)) lose('pa'); }
-        if (b.dp) { if (t === 2 || t === 3) { win('dp', b.dp); back('dp'); } else if (t === 12) back('dp'); else if (t === 7 || t === 11) lose('dp'); }
-      } else {
-        for (const n in CR_PLACE) { const k = 'p' + n, [u, d] = CR_PLACE[n]; if (b[k]) { if (t === +n) win(k, Math.floor(b[k] * u / d * 4) / 4); else if (t === 7) lose(k); } }
-        if (b.pa) { if (t === pt) { win('pa', b.pa); back('pa'); } else if (t === 7) lose('pa'); }
-        if (b.dp) { if (t === 7) { win('dp', b.dp); back('dp'); } else if (t === pt) lose('dp'); }
+        if (b.pa) { if (t === 7 || t === 11) one('pa', b.pa); else if ([2, 3, 12].includes(t)) lose('pa'); }
+        if (b.dp) { if (t === 2 || t === 3) one('dp', b.dp); else if (t === 12) back('dp'); else if (t === 7 || t === 11) lose('dp'); }
+      } else if (t === pt) {
+        one('pa', b.pa || 0); if (b.po) { win(crPay(b.po, ...CR_TRUE[pt])); back('po'); }
+        lose('dp'); lose('do');
+      } else if (t === 7) {
+        lose('pa'); lose('po');
+        if (b.dp) one('dp', b.dp); if (b.do) { win(crPay(b.do, ...CR_LAY[pt])); back('do'); }
       }
       st.r[j] = net;
     });
     if (H0 >= 0) { st.c[H0] += house; st.r[H0] = house; }
+    const hw = hard && CR_HARD[t] ? ` Hard ${t}!` : '';
     if (!pt) { if (t === 7 || t === 11) msg = `${t}! Pass Line wins.`; else if ([2, 3, 12].includes(t)) msg = `${t}, craps! Don\u2019t Pass wins${t === 12 ? ' (12 is a push for Don\u2019t Pass)' : ''}.`; else { st.pt = t; msg = `The point is ${t}. Roll a ${t} again before a 7!`; } }
-    else if (t === pt) { st.pt = 0; msg = `${t}! The shooter hit the point. Pass Line wins.`; }
+    else if (t === pt) { st.pt = 0; msg = `${t}! The shooter hit the point. Pass Line wins.${hw}`; }
     else if (t === 7) { st.pt = 0; const nx = crNextShooter(st, st.sh); msg = `Seven out! Don\u2019t Pass wins.${nx && nx !== st.sh ? ` The dice go to ${st.nm[st.p.indexOf(nx)]}.` : ''}`; st.sh = nx; }
-    else msg = `${t}. The point is still ${pt}.`;
+    else msg = `${t}. The point is still ${pt}.${hw}`;
     st.d = d; st.rn++; st.hist = [t, ...(st.hist || [])].slice(0, 12); st.msg = msg;
+  }
+  function crOrphans(st, i) { // odds can't stay up once the flat bet in front of them comes down (a Don't Pass / Don't Come bet)
+    const b = st.b[i], pairs = [['dp', 'do'], ['pa', 'po'], ...CR_NUMS.flatMap(n => [['d' + n, 'l' + n], ['c' + n, 'o' + n]])];
+    for (const [f, o] of pairs) if (b[o] && !b[f]) { st.c[i] += b[o]; delete b[o]; }
   }
   function crApply(S, id, a) {
     S.cr = S.cr || crFresh(); const st = S.cr, i = st.p.indexOf(id);
     for (const k of CR_ARR) if (!Array.isArray(st[k]) || st[k].length !== st.p.length) st[k] = st.p.map((_, j) => st[k]?.[j] ?? (k === 'c' || k === 'r' ? 0 : k === 'b' ? crBets() : ''));
-    st.b = st.b.map(x => ({ ...crBets(), ...(x || {}) }));
+    st.b = st.b.map(crClean);
     st.rq = st.rq || [];
     if (a.a === 'sit') {
       if (i >= 0 || st.p.length >= BJ_MAX || isCpu(id)) return false;
@@ -1355,16 +1420,16 @@
     if (boss && x === 'house') { // only between rolls with no point, so nobody's bet changes hands mid-way
       if (st.pt) return false;
       const nh = a.o === 'cpu' ? '' : a.o; if (nh && !st.p.includes(nh)) return false;
-      const j = st.p.indexOf(nh); if (j >= 0) for (const k of CR_AREAS) { st.c[j] += st.b[j][k]; st.b[j][k] = 0; }
+      const j = st.p.indexOf(nh); if (j >= 0) for (const k of CR_AREAS) if (st.b[j][k]) { st.c[j] += st.b[j][k]; delete st.b[j][k]; }
       st.hid = nh; crFix(st); st.msg = nh ? `${st.nm[j]} is the house now.` : 'The computer is the house.'; st.n++; return true;
     }
     if (i < 0) return false;
     let ok = false;
     if (x === 'buy') { const v = q4(a.v); if (v >= (casOn() ? 0.5 : 1) && v <= BJ_MAXBUY) { if (boss) { st.c[i] += v; casBought(id, v); st.msg = `${st.nm[i]} bought in for ${fmtC(v)} more chips.`; } else st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); ok = true; } }
     else if (x === 'nobuy') { const L = st.rq.length; st.rq = st.rq.filter(r => r[0] !== id); ok = st.rq.length !== L; }
-    else if (x === 'bet') { const k = a.o, v = q4(a.v); if (id !== st.hid && CR_AREAS.includes(k) && chipOK(v, casOn()) && crCanBet(st, k) && v <= st.c[i] && st.b[i][k] + v <= crOpt(st).max) { st.c[i] -= v; st.b[i][k] += v; ok = true; } }
-    else if (x === 'take') { const k = a.o; if (CR_AREAS.includes(k) && st.b[i][k] && crCanTake(st, k)) { st.c[i] += st.b[i][k]; st.b[i][k] = 0; ok = true; } }
-    else if (x === 'clr') { for (const k of CR_AREAS) if (st.b[i][k] && crCanTake(st, k)) { st.c[i] += st.b[i][k]; st.b[i][k] = 0; ok = true; } }
+    else if (x === 'bet') { const k = a.o, v = q4(a.v); if (id !== st.hid && CR_AREAS.includes(k) && chipOK(v, casOn()) && crCanBet(st, k, st.b[i]) && v <= st.c[i] && (st.b[i][k] || 0) + v <= crCap(st, k, st.b[i])) { st.c[i] -= v; st.b[i][k] = (st.b[i][k] || 0) + v; ok = true; } }
+    else if (x === 'take') { const k = a.o; if (CR_AREAS.includes(k) && st.b[i][k] && crCanTake(st, k)) { st.c[i] += st.b[i][k]; delete st.b[i][k]; crOrphans(st, i); ok = true; } }
+    else if (x === 'clr') { for (const k of CR_AREAS) if (st.b[i][k] && crCanTake(st, k)) { st.c[i] += st.b[i][k]; delete st.b[i][k]; ok = true; } crOrphans(st, i); }
     else if (x === 'roll') { if (id === st.sh || boss) { crRoll(st); ok = true; } } // the room host can roll for a shooter who wandered off
     if (ok) st.n++;
     return ok;
@@ -2139,7 +2204,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .crarea.field{width:100%!important;min-height:84px;margin:6px 0 0!important;border-color:#ffd43b!important}.ttmp .crarea.field b{font-size:24px;color:#ffd43b;letter-spacing:4px}.ttmp .fnums{display:block;font:700 15px Georgia,serif;color:#fff}.ttmp .fnums i{display:inline-block;width:24px;height:24px;line-height:20px;border:2px solid #ffd43b;border-radius:50%;font-style:normal;color:#ffd43b}.ttmp .fdbl{display:block;font-size:11px;color:#ffd43b}
 .ttmp .crarea.a7{width:60%!important;margin:8px auto 0!important;min-height:60px;background:rgba(201,42,42,.85)!important;border-color:#fff!important}.ttmp .crarea.a7 b{font-size:16px}
 .ttmp .crarea.pass{width:100%!important;min-height:66px;margin:8px 0 0!important;border:3px solid #fff!important;border-radius:6px 6px 40px 40px!important}.ttmp .crarea.pass b{font-size:24px;letter-spacing:6px}
-.ttmp .crarea .crb{position:absolute;right:6px;bottom:6px;margin:0}.ttmp .crbox .crarea .crb{position:relative;right:auto;bottom:auto;margin:2px auto 0}
+.ttmp .crarea .crb{position:absolute;right:6px;bottom:6px;margin:0}.ttmp .crbox .crarea .crb{position:relative;right:auto;bottom:auto;margin:2px auto 0}.ttmp .crtable.vegas{padding:10px 8px;border-radius:26px}.ttmp .crlay{display:flex;flex-direction:column;gap:8px}.ttmp .crmain{display:flex;flex-direction:column;gap:6px;min-width:0}@media (min-width:700px){.ttmp .crlay{display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:start}}.ttmp .vegas .crbox{margin:4px 0 0}.ttmp .crcol{position:relative;display:flex;flex-direction:column;border-right:2px solid #fff;min-width:0}.ttmp .crcol:last-child{border-right:0}.ttmp .crcol.pton{background:rgba(255,255,255,.12)}.ttmp .crcol>.crpuck{position:absolute;top:22px;right:2px;width:22px;height:22px;font-size:8px;line-height:16px;z-index:1}.ttmp .crbox .crcol .crarea{border:0!important;border-radius:0!important;min-height:80px}.ttmp .crdcz,.ttmp .crcoz{min-height:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 1px;font-size:10px;position:relative}.ttmp .crdcz{border-bottom:1px dashed rgba(255,255,255,.55);background:rgba(0,0,0,.18)}.ttmp .crcoz{border-top:1px dashed rgba(255,255,255,.55)}.ttmp .crmine{display:block;background:#f5d76e;color:#111;border-radius:8px;padding:0 4px;font-weight:700;white-space:nowrap}.ttmp .crdot{position:absolute;top:3px;left:3px;width:7px;height:7px;border-radius:50%;background:#74c0fc}.ttmp .crspot{min-height:30px!important;padding:2px 6px!important;margin:2px 0!important;font-size:12px!important;border-radius:14px!important;background:#ffd43b!important;color:#111!important;border:2px solid #fff!important;width:auto!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.ttmp .crspot small{font-size:10px;opacity:.75}.ttmp .crspot:disabled{opacity:.6}.ttmp .crbox .crspot{padding:1px 4px!important;font-size:10px!important;min-height:24px!important;max-width:100%}.ttmp .crbox .crspot small{display:none}.ttmp .crrow{display:flex;gap:6px}.ttmp .crrow .crarea{flex:1;min-height:64px;width:auto!important;margin:0!important}.ttmp .crarea.dcbar{flex:0 0 32%!important;background:rgba(0,0,0,.35)!important;border-radius:6px!important}.ttmp .crarea.dcbar b{font-size:12px}.ttmp .crarea.comeb{border:3px solid #fff!important;border-radius:6px!important}.ttmp .crarea.comeb b{font-size:30px;letter-spacing:8px;color:#ff6b6b;text-shadow:0 1px 0 #fff}.ttmp .vegas .crarea.field{margin:0!important}.ttmp .crrow.big{align-items:stretch}.ttmp .crarea.bign{flex:0 0 18%!important;border-radius:6px!important;background:rgba(201,42,42,.35)!important}.ttmp .crarea.bign b{font-size:13px}.ttmp .crdpz{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.ttmp .vegas .crarea.dpbar{margin:0!important}.ttmp .vegas .crarea.pass{margin:0!important}.ttmp .crmain>.crspot{align-self:center}.ttmp .crprops{border:3px solid #ffd43b;border-radius:10px;padding:6px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:5px}.ttmp .crph{text-align:center;font:800 13px Georgia,serif;color:#ffd43b;letter-spacing:2px;text-transform:uppercase}.ttmp .crg2{display:grid;grid-template-columns:1fr 1fr;gap:5px}.ttmp .crg4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}@media (min-width:700px){.ttmp .crg4{grid-template-columns:1fr 1fr}}.ttmp .crarea.pr{min-height:58px;width:auto!important;margin:0!important;padding:4px 2px!important;border-radius:8px!important}.ttmp .crarea.pr b{font-size:12px;letter-spacing:0}.ttmp .crarea.pr small{font-size:10px}.ttmp .crarea.pr .crb{position:relative;right:auto;bottom:auto;width:30px;height:30px;margin:1px auto 0}.ttmp .crarea.pr .crb:empty{display:none}.ttmp .crarea.pr.s7{background:rgba(201,42,42,.85)!important}.ttmp .crdd{display:block;font-size:20px;line-height:1.1}.ttmp .crdpz>.crarea{width:100%!important}.ttmp .mgdock .crctl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px}.ttmp .mgdock .crctl>p{flex-basis:100%}.ttmp .mgdock .crctl .pu{margin:0}.ttmp .mgdock .crctl .bjtray{margin:0}.ttmp .mgdock .crctl .pu button{min-height:44px;margin:0}.ttmp .mgdock .crroll{min-height:48px!important;font-size:18px!important}@media (max-width:520px){.ttmp .mgdock .crctl .bjtray .bjchip{width:40px;height:40px}}.ttmp .crnote{margin:0;font-size:11px;opacity:.8;text-align:center}
 .ttmp .mgdock{max-width:760px;margin:0 auto;padding:6px 12px 8px;background:rgba(16,12,44,.97);border-top:2px solid #d4af37;box-shadow:0 -6px 18px rgba(0,0,0,.45)}.ttmp .mgdock[hidden]{display:none}.ttmp .mgdock p{margin:2px 0;font-size:14px}.ttmp .mgdock .pu{margin:4px 0}.ttmp .mgdock .bjtray{margin:2px 0;gap:6px}.ttmp .mgdock .bjtray .bjchip{width:44px;height:44px}.ttmp .mgdock .bjdeal,.ttmp .mgdock .crroll{min-height:50px;font-size:19px}.ttmp .mgdock .bjact button{min-height:48px}.ttmp .mgdock .mgs{margin:2px 0}
 .ttmp .bjtable{position:relative;margin:6px 0 10px;padding:14px 10px 16px;border-radius:24px 24px 50% 50%/24px 24px 70px 70px;background:radial-gradient(ellipse at 50% 30%,#1f9a58 0%,#0f6b3a 55%,#09482a 100%);border:10px solid #6b4423;box-shadow:inset 0 0 0 2px #d4af37,inset 0 0 40px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.5);color:#fff}
 .ttmp .bjdealer{text-align:center;padding-bottom:6px}.ttmp .bjlbl{font-weight:800;font-size:14px;letter-spacing:.3px;margin-bottom:4px}.ttmp .bjlbl small{font-weight:500;opacity:.85}
@@ -2774,8 +2839,13 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     const chip = me.crChip && vChips().includes(me.crChip) ? me.crChip : 5, take = !!me.crTake;
     if (!crSeen.has(st.rn)) crSeen.set(st.rn, Date.now()); const fresh = st.rn && Date.now() - crSeen.get(st.rn) < 900 ? ' roll' : '';
     const tot = k => st.b.reduce((s, x) => s + (x?.[k] || 0), 0);
-    const area = (k, label, sub, cls) => { const can = i >= 0 && !house && (take ? b[k] && crCanTake(st, k) : crCanBet(st, k) && chip <= st.c[i] && b[k] + chip <= O.max); const off = !crCanBet(st, k) && !b[k];
-      return `<button type="button" class="crarea ${k}${cls ? ' ' + cls : ''}${off ? ' off' : ''}" data-a="mgcr" data-x="${take ? 'take' : 'bet'}" data-o="${k}"${can ? '' : ' disabled'}>${cls && cls.includes('pton') ? '<span class="crpuck">ON</span>' : ''}<b>${label}</b><small>${sub}</small><span class="crb">${b[k] ? bjStack(b[k]) : ''}</span>${tot(k) - b[k] > 0 ? `<em>others ${tot(k) - b[k]}</em>` : ''}</button>`; };
+    const can = k => i >= 0 && !house && (take ? b[k] && crCanTake(st, k) : crCanBet(st, k, b) && chip <= st.c[i] && (b[k] || 0) + chip <= crCap(st, k, b));
+    const others = k => { const o = tot(k) - (b[k] || 0); return o > 0 ? `<em>others ${fmtC(o)}</em>` : ''; };
+    const area = (k, label, sub, cls) => { const off = !crCanBet(st, k, b) && !b[k];
+      return `<button type="button" class="crarea ${k}${cls ? ' ' + cls : ''}${off ? ' off' : ''}" data-a="mgcr" data-x="${take ? 'take' : 'bet'}" data-o="${k}"${can(k) ? '' : ' disabled'}><b>${label}</b><small>${sub}</small><span class="crb">${b[k] ? bjStack(b[k]) : ''}</span>${others(k)}</button>`; };
+    // a small spot that only shows when it can be used: odds behind a flat bet, or chips that moved to a number
+    const spot = (k, label, show) => show || b[k] ? `<button type="button" class="crspot ${k[0]}" data-a="mgcr" data-x="${take ? 'take' : 'bet'}" data-o="${k}"${can(k) ? '' : ' disabled'}>${label}${b[k] ? ` <b>${fmtC(b[k])}</b>` : ''}${!take && crCanBet(st, k, b) ? ` <small>max ${fmtC(crCap(st, k, b))}</small>` : ''}</button>` : '';
+    const mine = (k, label) => b[k] ? `<span class="crmine">${label} <b>${fmtC(b[k])}</b></span>` : '';
     const puck = [4, 5, 6, 8, 9, 10].map(n => `<span class="crnum${st.pt === n ? ' on' : ''}">${n}${st.pt === n ? '<i>ON</i>' : ''}</span>`).join('');
     const dice = st.rn ? `<div class="crdice${fresh}"><span>${CR_DIE[st.d[0]]}</span><span>${CR_DIE[st.d[1]]}</span><b>${st.d[0] + st.d[1]}</b></div>` : '<div class="crdice"><span>\u2680</span><span>\u2685</span></div>';
     const shName = st.sh ? st.nm[st.p.indexOf(st.sh)] : '';
@@ -2796,16 +2866,24 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     const opts = !boss ? '' : !me.crSet ? `<button type="button" class="ghost bjtoggle" data-a="mgcr" data-x="setopen">\u2699\uFE0F Table settings</button>` : `<div class="bjopts"><b>\u2699\uFE0F Table settings</b><p>Who is the house?</p><div class="pu">${[['cpu', 'Computer'], ...st.p.map((id, j) => [id, st.nm[j] + (id === myId ? ' (me)' : '')])].map(([id, n]) => `<button type="button" class="${(id === 'cpu' ? !st.hid : st.hid === id) ? 'on' : 'ghost'}" data-a="mgcr" data-x="house" data-o="${esc(id)}"${st.pt ? ' disabled' : ''}>${esc(n)}</button>`).join('')}</div><small class="muted">${st.pt ? 'You can change the house after this point is decided.' : 'The house only changes when you pick someone.'}</small><p>Max bet per spot: <b>${fmtC(O.max)}</b></p>${maxBuilder('mgcr')}<div class="pu"><button type="button" class="ghost" data-a="mgcr" data-x="setopen">Close settings</button></div></div>`;
     return `<div class="mgp bjwrap crwrap"><div class="mgh"><b>\u{1F3B2} Craps</b><span class="muted">House: ${houseName}</span></div>
 ${approve}${st.msg ? `<p class="center bjmsg"><b>${esc(st.msg)}</b></p>` : ''}
-<div class="crtable"><div class="crtop">${dice}<div class="crpt">${st.pt ? `Point is <b>${st.pt}</b>` : '<span class="crpuck off">OFF</span> Come-out roll'}</div></div>
-<div class="crbox">${[4, 5, 6, 8, 9, 10].map(n => area('p' + n, n === 6 ? 'SIX' : n === 9 ? 'NINE' : String(n), CR_PLACE[n].join(' to '), 'num' + (st.pt === n ? ' pton' : ''))).join('')}</div>
-${area('dp', 'Don\u2019t Pass Bar', '<span class="dice12">\u2685\u2685</span> 12 is a push', 'dpbar')}
+<div class="crtable vegas"><div class="crtop">${dice}<div class="crpt">${st.pt ? `<span class="crpuck">ON</span> Point is <b>${st.pt}</b>` : '<span class="crpuck off">OFF</span> Come-out roll'}</div></div>
+${st.hist?.length ? `<div class="crhist">Last rolls: ${st.hist.map(t => `<span${t === 7 ? ' class="s7"' : ''}>${t}</span>`).join('')}</div>` : ''}
+<div class="crlay"><div class="crmain">
+<div class="crbox">${CR_NUMS.map(n => `<div class="crcol${st.pt === n ? ' pton' : ''}">${st.pt === n ? '<span class="crpuck">ON</span>' : ''}<div class="crdcz">${mine('d' + n, 'DC')}${spot('l' + n, 'Lay', !!b['d' + n])}${tot('d' + n) - (b['d' + n] || 0) > 0 ? '<i class="crdot"></i>' : ''}</div>${area('p' + n, n === 6 ? 'SIX' : n === 9 ? 'NINE' : String(n), 'Place ' + CR_PLACE[n].join(' to '), 'num')}<div class="crcoz">${mine('c' + n, 'Come')}${spot('o' + n, 'Odds', !!b['c' + n])}${tot('c' + n) - (b['c' + n] || 0) > 0 ? '<i class="crdot"></i>' : ''}</div></div>`).join('')}</div>
+<div class="crrow come">${area('dc', 'Don\u2019t Come Bar', '<span class="dice12">\u2685\u2685</span> 12 push', 'dcbar')}${area('co', 'Come', 'like a new Pass Line bet \u00B7 1 to 1', 'comeb')}</div>
 ${area('fi', 'Field', '<span class="fnums"><i>2</i> 3 \u00B7 4 \u00B7 9 \u00B7 10 \u00B7 11 <i>12</i></span><span class="fdbl">2 and 12 pay double</span>', 'field')}
-${area('a7', 'Any Seven', 'one roll \u00B7 4 to 1', 'a7')}
-${area('pa', 'Pass Line', 'pays 1 to 1', 'pass')}
-${st.hist?.length ? `<div class="crhist">Last rolls: ${st.hist.map(t => `<span${t === 7 ? ' class="s7"' : ''}>${t}</span>`).join('')}</div>` : ''}</div>
-<!--dock-->${ctl}<!--/dock--><div class="crpeople">${people}</div>${buy}${opts}
+<div class="crrow big">${area('b6', 'Big 6', '1 to 1', 'bign')}${area('b8', 'Big 8', '1 to 1', 'bign')}<div class="crdpz">${area('dp', 'Don\u2019t Pass Bar', '<span class="dice12">\u2685\u2685</span> 12 is a push', 'dpbar')}${spot('do', 'Lay odds', st.pt && b.dp > 0)}</div></div>
+${area('pa', 'Pass Line', 'pays 1 to 1', 'pass')}${spot('po', 'Pass Line odds', st.pt && b.pa > 0)}
+</div><div class="crprops"><div class="crph">Center bets</div>
+${area('a7', 'Seven', '4 to 1', 'pr s7')}
+<div class="crg2">${area('h6', 'Hard 6', '<span class="crdd">\u2682\u2682</span> 9 to 1', 'pr')}${area('h10', 'Hard 10', '<span class="crdd">\u2684\u2684</span> 7 to 1', 'pr')}${area('h8', 'Hard 8', '<span class="crdd">\u2683\u2683</span> 9 to 1', 'pr')}${area('h4', 'Hard 4', '<span class="crdd">\u2681\u2681</span> 7 to 1', 'pr')}</div>
+<div class="crg4">${area('x3', 'Three', '<span class="crdd">\u2680\u2681</span> 15 to 1', 'pr')}${area('x2', 'Aces', '<span class="crdd">\u2680\u2680</span> 30 to 1', 'pr')}${area('x12', 'Twelve', '<span class="crdd">\u2685\u2685</span> 30 to 1', 'pr')}${area('x11', 'Yo 11', '<span class="crdd">\u2684\u2685</span> 15 to 1', 'pr')}</div>
+${area('ac', 'Any Craps', '2, 3 or 12 \u00B7 7 to 1', 'pr s7')}
+<div class="crg2">${area('ce', 'C & E', 'craps 3 to 1 \u00B7 11 pays 7 to 1', 'pr')}${area('hn', 'Horn', '2, 3, 11, 12 \u00B7 split 4 ways', 'pr')}</div>
+<p class="crnote">Hardways stay up until a 7 or the easy way, and are off on the come-out roll. The rest are one roll.</p></div></div></div>
+<!--dock--><div class="crctl">${ctl}</div><!--/dock--><div class="crpeople">${people}</div>${buy}${opts}
 <div class="pu">${i >= 0 ? '<button type="button" class="ghost" data-a="mgcr" data-x="up">Leave the table</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
-<details class="crhow"><summary>How to play</summary><p><b>Come-out roll:</b> 7 or 11 wins on the Pass Line, 2, 3 or 12 is craps (Don\u2019t Pass wins on 2 or 3; 12 is a push). Any other number becomes the point.</p><p><b>Point:</b> roll the point again and Pass wins; roll a 7 first (seven out) and Don\u2019t Pass wins, and the dice move to the next shooter.</p><p><b>Field</b> and <b>Any 7</b> are settled on the very next roll. <b>Place 6/8</b> win every time that number rolls, until a 7.</p></details>
+<details class="crhow"><summary>How to play</summary><p><b>Come-out roll:</b> 7 or 11 wins on the Pass Line, 2, 3 or 12 is craps (Don\u2019t Pass wins on 2 or 3; 12 is a push). Any other number becomes the point.</p><p><b>Point:</b> roll the point again and Pass wins; roll a 7 first (seven out) and Don\u2019t Pass wins, and the dice move to the next shooter.</p><p><b>Odds:</b> once there's a point, tap <b>Pass Line odds</b> (or <b>Lay odds</b> on Don\u2019t Pass) to back your bet. Odds pay true odds: 2 to 1 on 4 and 10, 3 to 2 on 5 and 9, 6 to 5 on 6 and 8 (lay odds pay the other way round). You can take 3x odds on 4 and 10, 4x on 5 and 9, and 5x on 6 and 8; lay up to 6x.</p><p><b>Come / Don\u2019t Come:</b> work like Pass and Don\u2019t Pass, but you make them after the point is set. The next roll moves your chips to that number, where you can add odds. Come odds are off on the come-out roll.</p><p><b>Place</b> bets win every time their number rolls, until a 7. <b>Big 6 / Big 8</b> pay even money. <b>Field</b> and the <b>center bets</b> are settled on the very next roll, except the hardways.</p></details>
 <p class="center muted" style="font-size:13px">Play chips only, no real money.</p></div>`;
   }
   function crClick(a, b, s) {
