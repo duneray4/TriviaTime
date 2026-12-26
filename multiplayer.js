@@ -1120,8 +1120,12 @@
    *      the shoe grows with the table (2 decks, 4 from 7 seats, 6 from 13), and the deal passes on (when the shoe runs out, or every 1/2/3 hands).
    *      Against the computer you can play several hands at once (seats 'ID#2', 'ID#3'... share your chips); in a room everyone gets one hand. ---- */
   const BJ_MAX = 30, BJ_START = 100, BJ_BETS = [1, 5, 10, 25, 50, 100], BJ_MAXBET = 500, BJ_MAXBUY = 1000, BJ_ARR = ['p', 'nm', 'c', 'bt', 'hd', 'sv', 'rs', 'dc'], BJ_MAXES = [10, 25, 50, 100, 250, 500];
+  const q4 = v => Math.round(+v * 4) / 4; // chip amounts are kept in quarters (50 cent chips pay 3 to 2 = 75 cents), which add up exactly
+  const fmtC = v => { const x = Math.round((+v || 0) * 100) / 100; return x % 1 ? x.toFixed(2) : String(x); };
+  const chipOK = (v, half) => BJ_BETS.includes(v) || (half && v === 0.5); // the 50 cent chip is for the Speakeasy casino night
+  const maxOK = (v, half) => v === q4(v) && v >= (half ? 0.5 : 1) && v <= BJ_MAXBET;
   const BJ_LOSS_DOUBLE_OVER_MAX = true; // Daniel (2026-12-26): after a loss you may double the next bet even past the table's max bet
-  const bjOpt = st => ({ pay: st?.o?.pay === '11' ? '11' : '32', rot: [1, 2, 3].includes(st?.o?.rot) ? st.o.rot : 0, hands: [1, 2, 3, 4, 5].includes(st?.o?.hands) ? st.o.hands : 3, max: BJ_MAXES.includes(st?.o?.max) ? st.o.max : 500 });
+  const bjOpt = st => ({ pay: st?.o?.pay === '11' ? '11' : '32', rot: [1, 2, 3].includes(st?.o?.rot) ? st.o.rot : 0, hands: [1, 2, 3, 4, 5].includes(st?.o?.hands) ? st.o.hands : 3, max: maxOK(st?.o?.max, true) ? st.o.max : 500 });
   const bjLimit = (st, j) => { const m = bjOpt(st).max, d = st.dc?.[j] || 0; return d ? (BJ_LOSS_DOUBLE_OVER_MAX ? Math.max(m, d) : Math.min(m, Math.max(d, m))) : m; }; // dc = 'you lost, so you may bet up to double' (twice the first lost bet of the run) // pays 3 to 2 or 1 to 1; deal passes after 1/2/3 hands or (0) when the shoe runs out; hands vs the computer
   const bjFresh = o => ({ p: [], nm: [], c: [], bt: [], hd: [], sv: [], rs: [], dc: [], hs: 0, ph: 'bet', t: -1, left: 0, n: 0, msg: '', sh: 0, dh: 0, dk: 2, o: o || { pay: '32', rot: 0, hands: 3, max: 500 }, rq: [] });
   const bjSub = x => typeof x === 'string' && x.includes('#');
@@ -1186,12 +1190,12 @@
     for (let j = 0; j < st.p.length; j++) {
       if (j === st.hs || !st.bt[j]) { st.rs[j] = ''; continue; }
       const b = st.bt[j], pv = bjVal(st.hd[j]), pbj = st.sv[j] === 'bj';
-      const pay = st.sv[j] === 'bu' ? 0 : pbj && !hbj ? b + (bjOpt(st).pay === '11' ? b : Math.floor(b * 1.5)) : hbj && !pbj ? 0 : pbj && hbj ? b : hv > 21 || pv > hv ? 2 * b : pv === hv ? b : 0;
-      st.c[bjOwn(st, j)] += pay; net += b - pay; st.rs[j] = pay > b ? '+' + (pay - b) : pay === b ? 'push' : '-' + b; st.bt[j] = 0;
+      const pay = st.sv[j] === 'bu' ? 0 : pbj && !hbj ? b + (bjOpt(st).pay === '11' ? b : Math.floor(b * 1.5 * 4) / 4) : hbj && !pbj ? 0 : pbj && hbj ? b : hv > 21 || pv > hv ? 2 * b : pv === hv ? b : 0;
+      st.c[bjOwn(st, j)] += pay; net += b - pay; st.rs[j] = pay > b ? '+' + q4(pay - b) : pay === b ? 'push' : '-' + b; st.bt[j] = 0;
       st.dc[j] = pay < b ? (st.dc[j] || 2 * b) : 0; // lose: next bet may go up to double the first lost bet (no doubling again); win or push resets
     }
     if (!isCpu(st.p[st.hs])) st.c[st.hs] += net;
-    st.rs[st.hs] = (net > 0 ? '+' : '') + net;
+    st.rs[st.hs] = net > 0 ? '+' + q4(net) : net < 0 ? '-' + q4(-net) : '';
     st.ph = 'done'; st.t = -1; st.n++;
   }
   function bjDeal(st) {
@@ -1224,7 +1228,7 @@
     if (a.a === 'bj' && id === myId && (a.x === 'ok' || a.x === 'deny')) {
       const r = (st.rq || []).find(r => r[0] === a.o); if (!r) return false;
       st.rq = st.rq.filter(q => q !== r); const j = st.p.indexOf(r[0]);
-      if (a.x === 'ok' && j >= 0) { st.c[j] += r[1]; casBought(r[0], r[1]); st.msg = `${st.nm[j]} bought in for ${r[1]} more chips.`; } else if (j >= 0) st.msg = `The host said no to ${st.nm[j]}\u2019s buy-in.`;
+      if (a.x === 'ok' && j >= 0) { st.c[j] += r[1]; casBought(r[0], r[1]); st.msg = `${st.nm[j]} bought in for ${fmtC(r[1])} more chips.`; } else if (j >= 0) st.msg = `The host said no to ${st.nm[j]}\u2019s buy-in.`;
       st.n++; return true;
     }
     if (a.a === 'bj' && id === myId && a.x === 'opt' && st.ph !== 'play') {
@@ -1232,7 +1236,7 @@
       if (a.o === 'pay' && (a.v === 32 || a.v === 11)) o.pay = String(a.v);
       else if (a.o === 'rot' && [0, 1, 2, 3].includes(a.v)) { o.rot = a.v; st.dh = 0; }
       else if (a.o === 'hands' && [1, 2, 3, 4, 5].includes(a.v)) o.hands = a.v;
-      else if (a.o === 'max' && BJ_MAXES.includes(a.v)) o.max = a.v;
+      else if (a.o === 'max' && maxOK(a.v, casOn())) o.max = a.v;
       else return false;
       st.o = o; if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjSyncHands(st); st.n++; return true;
     }
@@ -1243,9 +1247,9 @@
     let ok = false;
     const boss = id === myId; // the room host (or you, playing alone) runs the table settings and approves buy-ins
     st.rq = st.rq || [];
-    if (x === 'buy') { const v = Math.round(+a.v); if (v >= 1 && v <= BJ_MAXBUY) { if (boss) { st.c[i] += v; casBought(id, v); st.msg = `${st.nm[i]} bought in for ${v} more chips.`; } else { st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); } ok = true; } }
+    if (x === 'buy') { const v = q4(a.v); if (v >= (casOn() ? 0.5 : 1) && v <= BJ_MAXBUY) { if (boss) { st.c[i] += v; casBought(id, v); st.msg = `${st.nm[i]} bought in for ${fmtC(v)} more chips.`; } else { st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); } ok = true; } }
     else if (x === 'nobuy') { const L = st.rq.length; st.rq = st.rq.filter(r => r[0] !== id); ok = st.rq.length !== L; }
-    else if (x === 'bet') { const v = Math.round(+a.v); if (st.ph === 'bet' && h !== st.hs && BJ_BETS.includes(v) && v <= st.c[i] && st.bt[h] + v <= bjLimit(st, h)) { st.c[i] -= v; st.bt[h] += v; ok = true; } }
+    else if (x === 'bet') { const v = q4(a.v); if (st.ph === 'bet' && h !== st.hs && chipOK(v, casOn()) && v <= st.c[i] && st.bt[h] + v <= bjLimit(st, h)) { st.c[i] -= v; st.bt[h] += v; ok = true; } }
     else if (x === 'clear') { if (st.ph === 'bet' && st.bt[h]) { st.c[i] += st.bt[h]; st.bt[h] = 0; ok = true; } }
     else if (x === 'copy') { if (st.ph === 'bet' && st.bt[h]) { for (let j = 0; j < st.p.length; j++) if (j !== h && bjOwn(st, j) === i && j !== st.hs) { const need = Math.min(st.bt[h], bjLimit(st, j)) - st.bt[j]; if (need > 0 && need <= st.c[i]) { st.c[i] -= need; st.bt[j] += need; ok = true; } } } }
     else if (x === 'deal') { if (st.ph === 'bet' && st.bt.some((b, j) => b > 0 && j !== st.hs)) { bjDeal(st); ok = true; } }
@@ -1263,7 +1267,7 @@
    *      unless the room host makes someone the house (it never changes by itself). Bets: Pass, Don't Pass, Field, Place 6/8, Any 7. ---- */
   const CR_AREAS = ['pa', 'dp', 'fi', 'p6', 'p8', 'a7'], CR_NAME = { pa: 'Pass Line', dp: 'Don\u2019t Pass', fi: 'Field', p6: 'Place 6', p8: 'Place 8', a7: 'Any 7' };
   const CR_MAXES = [10, 25, 50, 100, 250, 500], CR_ARR = ['p', 'nm', 'c', 'b', 'r'];
-  const crOpt = st => ({ max: CR_MAXES.includes(st?.o?.max) ? st.o.max : 100 });
+  const crOpt = st => ({ max: maxOK(st?.o?.max, true) ? st.o.max : 100 });
   const crFresh = o => ({ p: [], nm: [], c: [], b: [], r: [], hid: '', sh: '', pt: 0, d: [0, 0], rn: 0, hist: [], msg: '', o: o || { max: 100 }, rq: [], n: 0 });
   const crBets = () => ({ pa: 0, dp: 0, fi: 0, p6: 0, p8: 0, a7: 0 });
   const crCanBet = (st, k) => k === 'pa' || k === 'dp' ? !st.pt : k === 'p6' || k === 'p8' ? !!st.pt : true; // line bets on the come-out roll; place bets once there's a point
@@ -1300,8 +1304,8 @@
         if (b.pa) { if (t === 7 || t === 11) { win('pa', b.pa); back('pa'); } else if ([2, 3, 12].includes(t)) lose('pa'); }
         if (b.dp) { if (t === 2 || t === 3) { win('dp', b.dp); back('dp'); } else if (t === 12) back('dp'); else if (t === 7 || t === 11) lose('dp'); }
       } else {
-        if (b.p6) { if (t === 6) win('p6', Math.floor(b.p6 * 7 / 6)); else if (t === 7) lose('p6'); }
-        if (b.p8) { if (t === 8) win('p8', Math.floor(b.p8 * 7 / 6)); else if (t === 7) lose('p8'); }
+        if (b.p6) { if (t === 6) win('p6', Math.floor(b.p6 * 7 / 6 * 4) / 4); else if (t === 7) lose('p6'); }
+        if (b.p8) { if (t === 8) win('p8', Math.floor(b.p8 * 7 / 6 * 4) / 4); else if (t === 7) lose('p8'); }
         if (b.pa) { if (t === pt) { win('pa', b.pa); back('pa'); } else if (t === 7) lose('pa'); }
         if (b.dp) { if (t === 7) { win('dp', b.dp); back('dp'); } else if (t === pt) lose('dp'); }
       }
@@ -1329,10 +1333,10 @@
     if (boss && (x === 'ok' || x === 'deny')) {
       const r = st.rq.find(r => r[0] === a.o); if (!r) return false;
       st.rq = st.rq.filter(q => q !== r); const j = st.p.indexOf(r[0]);
-      if (x === 'ok' && j >= 0) { st.c[j] += r[1]; casBought(r[0], r[1]); st.msg = `${st.nm[j]} bought in for ${r[1]} more chips.`; } else if (j >= 0) st.msg = `The host said no to ${st.nm[j]}\u2019s buy-in.`;
+      if (x === 'ok' && j >= 0) { st.c[j] += r[1]; casBought(r[0], r[1]); st.msg = `${st.nm[j]} bought in for ${fmtC(r[1])} more chips.`; } else if (j >= 0) st.msg = `The host said no to ${st.nm[j]}\u2019s buy-in.`;
       st.n++; return true;
     }
-    if (boss && x === 'opt') { if (!CR_MAXES.includes(a.v)) return false; st.o = { ...crOpt(st), max: a.v }; st.n++; return true; }
+    if (boss && x === 'opt' && (!a.o || a.o === 'max')) { if (!maxOK(a.v, casOn())) return false; st.o = { ...crOpt(st), max: a.v }; st.n++; return true; }
     if (boss && x === 'house') { // only between rolls with no point, so nobody's bet changes hands mid-way
       if (st.pt) return false;
       const nh = a.o === 'cpu' ? '' : a.o; if (nh && !st.p.includes(nh)) return false;
@@ -1341,9 +1345,9 @@
     }
     if (i < 0) return false;
     let ok = false;
-    if (x === 'buy') { const v = Math.round(+a.v); if (v >= 1 && v <= BJ_MAXBUY) { if (boss) { st.c[i] += v; casBought(id, v); st.msg = `${st.nm[i]} bought in for ${v} more chips.`; } else st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); ok = true; } }
+    if (x === 'buy') { const v = q4(a.v); if (v >= (casOn() ? 0.5 : 1) && v <= BJ_MAXBUY) { if (boss) { st.c[i] += v; casBought(id, v); st.msg = `${st.nm[i]} bought in for ${fmtC(v)} more chips.`; } else st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); ok = true; } }
     else if (x === 'nobuy') { const L = st.rq.length; st.rq = st.rq.filter(r => r[0] !== id); ok = st.rq.length !== L; }
-    else if (x === 'bet') { const k = a.o, v = Math.round(+a.v); if (id !== st.hid && CR_AREAS.includes(k) && BJ_BETS.includes(v) && crCanBet(st, k) && v <= st.c[i] && st.b[i][k] + v <= crOpt(st).max) { st.c[i] -= v; st.b[i][k] += v; ok = true; } }
+    else if (x === 'bet') { const k = a.o, v = q4(a.v); if (id !== st.hid && CR_AREAS.includes(k) && chipOK(v, casOn()) && crCanBet(st, k) && v <= st.c[i] && st.b[i][k] + v <= crOpt(st).max) { st.c[i] -= v; st.b[i][k] += v; ok = true; } }
     else if (x === 'take') { const k = a.o; if (CR_AREAS.includes(k) && st.b[i][k] && crCanTake(st, k)) { st.c[i] += st.b[i][k]; st.b[i][k] = 0; ok = true; } }
     else if (x === 'clr') { for (const k of CR_AREAS) if (st.b[i][k] && crCanTake(st, k)) { st.c[i] += st.b[i][k]; st.b[i][k] = 0; ok = true; } }
     else if (x === 'roll') { if (id === st.sh || boss) { crRoll(st); ok = true; } } // the room host can roll for a shooter who wandered off
@@ -1363,7 +1367,7 @@
   function casGive(id, v) { // host adds (or takes away, with a minus) chips for one player, wherever they're sitting
     if (!casOn() || !Number.isFinite(v) || !v) return false;
     casSync();
-    const B = H.casino.bank, cur = B[id] || 0, nv = Math.max(0, cur + Math.round(v)), d = nv - cur; if (!d) return false;
+    const B = H.casino.bank, cur = B[id] || 0, nv = Math.max(0, q4(cur + v)), d = q4(nv - cur); if (!d) return false;
     B[id] = nv; H.casino.bi[id] = (H.casino.bi[id] || 0) + d;
     const bj = H.mg?.bj, cr = H.mg?.cr, j1 = bj ? bj.p.indexOf(id) : -1, j2 = cr ? cr.p.indexOf(id) : -1;
     if (j1 >= 0) { bj.c[j1] = nv; bj.n++; } if (j2 >= 0) { cr.c[j2] = nv; cr.n++; }
@@ -2128,7 +2132,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .bjname{font-weight:800;font-size:14px}.ttmp .bjbank{font-size:13px;color:#f5d76e}
 .ttmp .bjchip{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--c);border:5px dashed rgba(255,255,255,.9);box-shadow:0 0 0 2px var(--c),0 3px 6px rgba(0,0,0,.5);box-sizing:border-box}.ttmp .bjchip span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.6);font:900 13px/1 system-ui,sans-serif;color:#fff}
 .ttmp .bjchip.sm{width:34px;height:34px;border-width:3px;box-shadow:0 0 0 1px var(--c),0 1px 2px rgba(0,0,0,.6)}.ttmp .bjchip.sm span{width:16px;height:16px;border-width:1px}
-.ttmp .bjchip.v1{--c:#e9ecef}.ttmp .bjchip.v1 span{color:#222}.ttmp .bjchip.v1{border-color:#4dabf7}.ttmp .bjchip.v5{--c:#c92a2a}.ttmp .bjchip.v10{--c:#1971c2}.ttmp .bjchip.v50{--c:#e8590c}.ttmp .bjchip.v25{--c:#2b8a3e}.ttmp .bjchip.v100{--c:#212529}.ttmp .bjchip.v100{border-color:#ffd43b}
+.ttmp .bjchip.v1{--c:#e9ecef}.ttmp .bjchip.v1 span{color:#222}.ttmp .bjchip.v1{border-color:#4dabf7}.ttmp .bjchip.v5{--c:#c92a2a}.ttmp .bjchip.v05{--c:#ae3ec9}.ttmp .bjchip.v05 span{font-size:11px}.ttmp .bjchip.v10{--c:#1971c2}.ttmp .bjchip.v50{--c:#e8590c}.ttmp .bjchip.v25{--c:#2b8a3e}.ttmp .bjchip.v100{--c:#212529}.ttmp .bjchip.v100{border-color:#ffd43b}
 .ttmp .bjtray{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0}.ttmp .bjchipb{width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important;transition:transform .1s}.ttmp .bjchipb:active{transform:scale(.9)}.ttmp .bjchipb:disabled{opacity:.35}
 .ttmp .bjdeal{font-size:20px;min-height:54px}.ttmp .bjact button{min-width:90px}.ttmp .bjmsg{background:rgba(0,0,0,.3);border-radius:10px;padding:6px}
 .ttmp .bjbuy,.ttmp .bjopts{margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);text-align:center}.ttmp .bjbuy summary,.ttmp .bjopts summary{cursor:pointer;font-weight:700}.ttmp div.bjbuy{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.ttmp .bjopts p{margin:8px 0 2px;font-weight:600}.ttmp .bjopts button.on{outline:3px solid #ffd43b}
@@ -2655,8 +2659,8 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
     const g = me.mgOpen;
     const bjRq = mode === 'host' && !mgSolo && g !== 'bj' ? (G.bj?.rq || []).filter(r => G.bj.p.includes(r[0])) : [];
     const crRq = mode === 'host' && !mgSolo && g !== 'cr' ? (G.cr?.rq || []).filter(r => G.cr.p.includes(r[0])) : [];
-    if (crRq.length) panel += `<div class="bjapprove"><b>\u{1F3B2} Craps buy-in requests</b>${crRq.map(([id, v]) => `<div class="mrow"><span>${esc(G.cr.nm[G.cr.p.indexOf(id)])} wants <b>${v}</b> chips</span><button type="button" data-a="mgcr" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgcr" data-x="deny" data-o="${esc(id)}">No</button></div>`).join('')}</div>`;
-    if (bjRq.length) panel += `<div class="bjapprove"><b>\u{1F0CF} Blackjack buy-in requests</b>${bjRq.map(([id, v]) => `<div class="mrow"><span>${esc(G.bj.nm[G.bj.p.indexOf(id)])} wants <b>${v}</b> chips</span><button type="button" data-a="mgbj" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgbj" data-x="deny" data-o="${esc(id)}">No</button></div>`).join('')}</div>`;
+    if (crRq.length) panel += `<div class="bjapprove"><b>\u{1F3B2} Craps buy-in requests</b>${crRq.map(([id, v]) => `<div class="mrow"><span>${esc(G.cr.nm[G.cr.p.indexOf(id)])} wants <b>${fmtC(v)}</b> chips</span><button type="button" data-a="mgcr" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgcr" data-x="deny" data-o="${esc(id)}">No</button></div>`).join('')}</div>`;
+    if (bjRq.length) panel += `<div class="bjapprove"><b>\u{1F0CF} Blackjack buy-in requests</b>${bjRq.map(([id, v]) => `<div class="mrow"><span>${esc(G.bj.nm[G.bj.p.indexOf(id)])} wants <b>${fmtC(v)}</b> chips</span><button type="button" data-a="mgbj" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgbj" data-x="deny" data-o="${esc(id)}">No</button></div>`).join('')}</div>`;
     if (g === 'bj') panel += bjHTML(G.bj);
     else if (g === 'cr') panel += crHTML(G.cr);
     else if (g && MG[g]) {
@@ -2733,12 +2737,16 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     }
     render(s.raw, s.recv, true);
   }
+  function maxBuilder(act) { // tap chips to build a new max bet (any amount up to 500), then Set
+    const m = q4(me.maxAmt || 0);
+    return `<small class="muted">Tap chips to build a new max, then tap Set.</small><div class="bjtray">${vChips().map(v => `<button type="button" class="bjchipb" data-a="${act}" data-x="mchip" data-v="${v}"${m + v > BJ_MAXBET ? ' disabled' : ''}>${bjChip(v)}</button>`).join('')}</div><div class="pu"><button type="button" data-a="${act}" data-x="opt" data-o="max" data-v="${m}"${m >= (vChips()[0] === 0.5 ? 0.5 : 1) ? '' : ' disabled'}>Set max to ${fmtC(m)}</button><button type="button" class="ghost" data-a="${act}" data-x="mclr"${m ? '' : ' disabled'}>Clear</button></div>`;
+  }
   /* Craps, player side */
   const CR_DIE = ['', '\u2680', '\u2681', '\u2682', '\u2683', '\u2684', '\u2685'], crSeen = new Map();
   function crHTML(st) {
     st = st || crFresh();
     const O = crOpt(st), i = st.p.indexOf(myId), house = i >= 0 && st.hid === myId, boss = mgSolo || mode === 'host', b = i >= 0 ? st.b[i] || crBets() : crBets();
-    const chip = me.crChip && BJ_BETS.includes(me.crChip) ? me.crChip : 5, take = !!me.crTake;
+    const chip = me.crChip && vChips().includes(me.crChip) ? me.crChip : 5, take = !!me.crTake;
     if (!crSeen.has(st.rn)) crSeen.set(st.rn, Date.now()); const fresh = st.rn && Date.now() - crSeen.get(st.rn) < 900 ? ' roll' : '';
     const tot = k => st.b.reduce((s, x) => s + (x?.[k] || 0), 0);
     const area = (k, label, sub, cls) => { const can = i >= 0 && !house && (take ? b[k] && crCanTake(st, k) : crCanBet(st, k) && chip <= st.c[i] && b[k] + chip <= O.max); const off = !crCanBet(st, k) && !b[k];
@@ -2746,21 +2754,21 @@ ${seat < 0 && full ? '<p class="center muted">You\u2019re watching.</p>' : ''}</
     const puck = [4, 5, 6, 8, 9, 10].map(n => `<span class="crnum${st.pt === n ? ' on' : ''}">${n}${st.pt === n ? '<i>ON</i>' : ''}</span>`).join('');
     const dice = st.rn ? `<div class="crdice${fresh}"><span>${CR_DIE[st.d[0]]}</span><span>${CR_DIE[st.d[1]]}</span><b>${st.d[0] + st.d[1]}</b></div>` : '<div class="crdice"><span>\u2680</span><span>\u2685</span></div>';
     const shName = st.sh ? st.nm[st.p.indexOf(st.sh)] : '';
-    const hj = st.p.indexOf(st.hid), houseName = st.hid ? `${esc(st.nm[hj])}${house ? ' (you)' : ''} <small>\u00B7 ${st.c[hj]} chips</small>` : 'Computer';
-    const people = st.p.map((id, j) => `<div class="crp${id === st.sh ? ' sh' : ''}${id === st.hid ? ' hs' : ''}${id === myId ? ' me' : ''}"><b>${id === st.sh ? '\u{1F3B2} ' : id === st.hid ? '\u{1F3A9} ' : ''}${esc(st.nm[j])}${id === myId && !mgSolo ? ' (you)' : ''}</b><span>${st.c[j]} chips</span>${st.rn && st.r[j] ? `<em class="${st.r[j] > 0 ? 'good' : 'bad'}">${st.r[j] > 0 ? '+' : ''}${st.r[j]}</em>` : ''}</div>`).join('');
+    const hj = st.p.indexOf(st.hid), houseName = st.hid ? `${esc(st.nm[hj])}${house ? ' (you)' : ''} <small>\u00B7 ${fmtC(st.c[hj])} chips</small>` : 'Computer';
+    const people = st.p.map((id, j) => `<div class="crp${id === st.sh ? ' sh' : ''}${id === st.hid ? ' hs' : ''}${id === myId ? ' me' : ''}"><b>${id === st.sh ? '\u{1F3B2} ' : id === st.hid ? '\u{1F3A9} ' : ''}${esc(st.nm[j])}${id === myId && !mgSolo ? ' (you)' : ''}</b><span>${fmtC(st.c[j])} chips</span>${st.rn && st.r[j] ? `<em class="${st.r[j] > 0 ? 'good' : 'bad'}">${st.r[j] > 0 ? '+' : ''}${fmtC(st.r[j])}</em>` : ''}</div>`).join('');
     let ctl = '';
     if (i < 0) ctl = '<div class="pu"><button type="button" data-a="mgcr" data-x="sit">Sit at the table</button></div>';
     else {
-      if (!house) ctl += `<p class="center">${take ? 'Tap a bet on the table to take it back.' : `Pick a chip, then tap a bet on the table <small class="muted">(max ${O.max} per bet)</small>`}</p><div class="bjtray">${BJ_BETS.map(v => `<button type="button" class="bjchipb${v === chip && !take ? ' pick' : ''}" data-a="mgcr" data-x="chip" data-v="${v}"${v > st.c[i] ? ' disabled' : ''} aria-label="Use ${v} chips">${bjChip(v)}</button>`).join('')}</div><div class="pu"><button type="button" class="${take ? 'on' : 'ghost'}" data-a="mgcr" data-x="takemode">${take ? 'Done taking bets back' : 'Take a bet back'}</button><button type="button" class="ghost" data-a="mgcr" data-x="clr">Clear my bets</button></div>`;
+      if (!house) ctl += `<p class="center">${take ? 'Tap a bet on the table to take it back.' : `Pick a chip, then tap a bet on the table <small class="muted">(max ${fmtC(O.max)} per bet)</small>`}</p><div class="bjtray">${vChips().map(v => `<button type="button" class="bjchipb${v === chip && !take ? ' pick' : ''}" data-a="mgcr" data-x="chip" data-v="${v}"${v > st.c[i] ? ' disabled' : ''} aria-label="Use ${v} chips">${bjChip(v)}</button>`).join('')}</div><div class="pu"><button type="button" class="${take ? 'on' : 'ghost'}" data-a="mgcr" data-x="takemode">${take ? 'Done taking bets back' : 'Take a bet back'}</button><button type="button" class="ghost" data-a="mgcr" data-x="clr">Clear my bets</button></div>`;
       else ctl += '<p class="center">You\u2019re the house: you collect the losing bets and pay the winners.</p>';
       ctl += st.sh === myId ? `<div class="pu"><button type="button" class="crroll" data-a="mgcr" data-x="roll">\u{1F3B2} Roll the dice</button></div>` : `<p class="center muted">${shName ? `${esc(shName)} is the shooter.` : ''}${boss && st.sh && st.sh !== myId ? '' : ''}</p>${boss && st.sh && st.sh !== myId && !mgSolo ? '<div class="pu"><button type="button" class="ghost" data-a="mgcr" data-x="roll">Roll for them</button></div>' : ''}`;
     }
     const rq = st.rq || [], myRq = rq.find(r => r[0] === myId), amt = Math.min(BJ_MAXBUY, me.crBuyAmt || 0), broke = i >= 0 && !house && st.c[i] <= 0 && !CR_AREAS.some(k => b[k]);
-    const buy = i < 0 || house ? '' : myRq ? `<div class="bjbuy"><span>\u23F3 Waiting for the host to OK <b>${myRq[1]}</b> more chips\u2026</span><button type="button" class="ghost" data-a="mgcr" data-x="nobuy">Cancel</button></div>`
+    const buy = i < 0 || house ? '' : myRq ? `<div class="bjbuy"><span>\u23F3 Waiting for the host to OK <b>${fmtC(myRq[1])}</b> more chips\u2026</span><button type="button" class="ghost" data-a="mgcr" data-x="nobuy">Cancel</button></div>`
       : !(me.crBuy || broke) ? `<button type="button" class="ghost bjtoggle" data-a="mgcr" data-x="buyopen">\u2795 Buy in for more chips</button>`
-      : `<div class="bjbuy col"><b>${broke ? '\u{1F4B8} Out of chips! Buy in' : '\u2795 Buy in for more chips'}</b><small class="muted">Tap chips to add them up.</small><div class="bjtray">${BJ_BETS.map(v => `<button type="button" class="bjchipb" data-a="mgcr" data-x="bchip" data-v="${v}"${amt + v > BJ_MAXBUY ? ' disabled' : ''}>${bjChip(v)}</button>`).join('')}</div><p class="bjbuyamt">Buy-in: <b>${amt}</b> chips</p><div class="pu"><button type="button" data-a="mgcr" data-x="buy" data-v="${amt}"${amt ? '' : ' disabled'}>${boss ? `Buy ${amt || ''} chips` : `Ask the host for ${amt || ''} chips`}</button><button type="button" class="ghost" data-a="mgcr" data-x="bclr"${amt ? '' : ' disabled'}>Clear</button>${broke ? '' : '<button type="button" class="ghost" data-a="mgcr" data-x="buyopen">Close</button>'}</div></div>`;
-    const approve = boss && !mgSolo && rq.length ? `<div class="bjapprove"><b>Buy-in requests</b>${rq.map(([id, v]) => { const j = st.p.indexOf(id); return j < 0 ? '' : `<div class="mrow"><span>${esc(st.nm[j])} wants <b>${v}</b> chips</span><button type="button" data-a="mgcr" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgcr" data-x="deny" data-o="${esc(id)}">No</button></div>`; }).join('')}</div>` : '';
-    const opts = !boss ? '' : !me.crSet ? `<button type="button" class="ghost bjtoggle" data-a="mgcr" data-x="setopen">\u2699\uFE0F Table settings</button>` : `<div class="bjopts"><b>\u2699\uFE0F Table settings</b><p>Who is the house?</p><div class="pu">${[['cpu', 'Computer'], ...st.p.map((id, j) => [id, st.nm[j] + (id === myId ? ' (me)' : '')])].map(([id, n]) => `<button type="button" class="${(id === 'cpu' ? !st.hid : st.hid === id) ? 'on' : 'ghost'}" data-a="mgcr" data-x="house" data-o="${esc(id)}"${st.pt ? ' disabled' : ''}>${esc(n)}</button>`).join('')}</div><small class="muted">${st.pt ? 'You can change the house after this point is decided.' : 'The house only changes when you pick someone.'}</small><p>Max bet per spot</p><div class="pu">${CR_MAXES.map(n => `<button type="button" class="${O.max === n ? 'on' : 'ghost'}" data-a="mgcr" data-x="opt" data-v="${n}">${n}</button>`).join('')}</div><div class="pu"><button type="button" class="ghost" data-a="mgcr" data-x="setopen">Close settings</button></div></div>`;
+      : `<div class="bjbuy col"><b>${broke ? '\u{1F4B8} Out of chips! Buy in' : '\u2795 Buy in for more chips'}</b><small class="muted">Tap chips to add them up.</small><div class="bjtray">${vChips().map(v => `<button type="button" class="bjchipb" data-a="mgcr" data-x="bchip" data-v="${v}"${amt + v > BJ_MAXBUY ? ' disabled' : ''}>${bjChip(v)}</button>`).join('')}</div><p class="bjbuyamt">Buy-in: <b>${fmtC(amt)}</b> chips</p><div class="pu"><button type="button" data-a="mgcr" data-x="buy" data-v="${amt}"${amt ? '' : ' disabled'}>${boss ? `Buy ${amt ? fmtC(amt) : ''} chips` : `Ask the host for ${amt ? fmtC(amt) : ''} chips`}</button><button type="button" class="ghost" data-a="mgcr" data-x="bclr"${amt ? '' : ' disabled'}>Clear</button>${broke ? '' : '<button type="button" class="ghost" data-a="mgcr" data-x="buyopen">Close</button>'}</div></div>`;
+    const approve = boss && !mgSolo && rq.length ? `<div class="bjapprove"><b>Buy-in requests</b>${rq.map(([id, v]) => { const j = st.p.indexOf(id); return j < 0 ? '' : `<div class="mrow"><span>${esc(st.nm[j])} wants <b>${fmtC(v)}</b> chips</span><button type="button" data-a="mgcr" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgcr" data-x="deny" data-o="${esc(id)}">No</button></div>`; }).join('')}</div>` : '';
+    const opts = !boss ? '' : !me.crSet ? `<button type="button" class="ghost bjtoggle" data-a="mgcr" data-x="setopen">\u2699\uFE0F Table settings</button>` : `<div class="bjopts"><b>\u2699\uFE0F Table settings</b><p>Who is the house?</p><div class="pu">${[['cpu', 'Computer'], ...st.p.map((id, j) => [id, st.nm[j] + (id === myId ? ' (me)' : '')])].map(([id, n]) => `<button type="button" class="${(id === 'cpu' ? !st.hid : st.hid === id) ? 'on' : 'ghost'}" data-a="mgcr" data-x="house" data-o="${esc(id)}"${st.pt ? ' disabled' : ''}>${esc(n)}</button>`).join('')}</div><small class="muted">${st.pt ? 'You can change the house after this point is decided.' : 'The house only changes when you pick someone.'}</small><p>Max bet per spot: <b>${fmtC(O.max)}</b></p>${maxBuilder('mgcr')}<div class="pu"><button type="button" class="ghost" data-a="mgcr" data-x="setopen">Close settings</button></div></div>`;
     return `<div class="mgp bjwrap crwrap"><div class="mgh"><b>\u{1F3B2} Craps</b><span class="muted">House: ${houseName}</span></div>
 ${approve}${st.msg ? `<p class="center bjmsg"><b>${esc(st.msg)}</b></p>` : ''}
 <div class="crtable"><div class="crtop">${dice}<div class="crpt">${st.pt ? `Point: <b>${st.pt}</b>` : 'Come-out roll'}</div></div><div class="crnums">${puck}</div>
@@ -2782,11 +2790,13 @@ ${ctl}<div class="crpeople">${people}</div>${buy}${opts}
       else if (x === 'up') { if (!(st?.pt && CR_AREAS.some(k => st.b[st.p.indexOf(myId)]?.[k] && !crCanTake(st, k))) || mgWarnTwice('upcr', 'Leave now? Your Pass/Don\u2019t Pass bet stays with the house. Tap again to leave.')) mgSend({ g: 'cr', a: 'up' }); }
       else if (x === 'chip') { me.crChip = +b.dataset.v; me.crTake = false; sfx('pick'); }
       else if (x === 'takemode') me.crTake = !me.crTake;
-      else if (x === 'bchip') { me.crBuyAmt = Math.min(BJ_MAXBUY, (me.crBuyAmt || 0) + (+b.dataset.v || 0)); sfx('pick'); }
+      else if (x === 'bchip') { me.crBuyAmt = Math.min(BJ_MAXBUY, q4((me.crBuyAmt || 0) + (+b.dataset.v || 0))); sfx('pick'); }
       else if (x === 'bclr') me.crBuyAmt = 0;
       else if (x === 'buyopen') { me.crBuy = !me.crBuy; me.crBuyAmt = 0; }
-      else if (x === 'setopen') me.crSet = !me.crSet;
-      else { if (x === 'buy') { me.crBuy = false; me.crBuyAmt = 0; } mgSend({ g: 'cr', a: 'cr', x, v: x === 'bet' ? (me.crChip && BJ_BETS.includes(me.crChip) ? me.crChip : 5) : +b.dataset.v || 0, ...(b.dataset.o ? { o: b.dataset.o } : {}) }); sfx(x === 'roll' ? 'board' : 'pick'); }
+      else if (x === 'setopen') { me.crSet = !me.crSet; me.maxAmt = 0; }
+      else if (x === 'mchip') { me.maxAmt = Math.min(BJ_MAXBET, q4((me.maxAmt || 0) + (+b.dataset.v || 0))); sfx('pick'); }
+      else if (x === 'mclr') me.maxAmt = 0;
+      else { if (x === 'buy') { me.crBuy = false; me.crBuyAmt = 0; } if (x === 'opt') me.maxAmt = 0; mgSend({ g: 'cr', a: 'cr', x, v: x === 'bet' ? (me.crChip && vChips().includes(me.crChip) ? me.crChip : 5) : +b.dataset.v || 0, ...(b.dataset.o ? { o: b.dataset.o } : {}) }); sfx(x === 'roll' ? 'board' : 'pick'); }
     }
     mgRender(mgView());
     if (a === 'mgopen') mgScroll();
@@ -2796,8 +2806,8 @@ ${ctl}<div class="crpeople">${people}</div>${buy}${opts}
     const C = s.cas; if (!C) return '';
     const rows = (C.r || []).slice().sort((a, b) => b[2] - a[2]);
     const host = mode === 'host';
-    if (!C.on) return rows.length ? `<div class="card cas done"><h3>\u{1F3C6} Casino night results</h3>${rows.map((r, k) => `<div class="casrow"><b>${k + 1}. ${esc(r[1])}</b><span>${r[2]} chips</span><small class="muted">bought in ${r[3]} \u00B7 ${r[2] - r[3] >= 0 ? '+' : ''}${r[2] - r[3]}</small></div>`).join('')}${host ? '<div class="pu"><button type="button" class="ghost" data-a="casclear">Hide results</button></div>' : ''}</div>` : '';
-    return `<div class="card cas"><h3>\u{1F3B0} Speakeasy casino night</h3><p class="muted">A chip tournament: everyone starts at 0 and the host hands out chips. Your stack follows you between the Blackjack and Craps tables below. Most chips at the end wins.</p>${rows.map((r, k) => `<div class="casrow${r[0] === myId ? ' me' : ''}"><b>${k + 1}. ${esc(r[1])}${r[0] === myId ? ' (you)' : ''}</b><span>${r[2]} chips</span><small class="muted">in ${r[3]} \u00B7 ${r[2] - r[3] >= 0 ? '+' : ''}${r[2] - r[3]}</small>${host ? `<form class="casgive" data-f="casgive" data-id="${esc(r[0])}"><input name="v" type="number" inputmode="numeric" step="1" placeholder="+chips" aria-label="Chips for ${esc(r[1])}"><button>Give</button></form>` : ''}</div>`).join('') || '<p class="center muted">Nobody here yet.</p>'}${host ? '<p class="muted center" style="font-size:13px">Type an amount and tap Give (use a minus to take chips back). Buy-ins at the tables still come to you to approve.</p><div class="pu"><button type="button" class="ghost" data-a="casend">End casino night and show the winner</button></div>' : ''}</div>`;
+    if (!C.on) return rows.length ? `<div class="card cas done"><h3>\u{1F3C6} Casino night results</h3>${rows.map((r, k) => `<div class="casrow"><b>${k + 1}. ${esc(r[1])}</b><span>${fmtC(r[2])} chips</span><small class="muted">bought in ${fmtC(r[3])} \u00B7 ${r[2] - r[3] >= 0 ? '+' : ''}${fmtC(r[2] - r[3])}</small></div>`).join('')}${host ? '<div class="pu"><button type="button" class="ghost" data-a="casclear">Hide results</button></div>' : ''}</div>` : '';
+    return `<div class="card cas"><h3>\u{1F3B0} Speakeasy casino night</h3><p class="muted">A chip tournament: everyone starts at 0 and the host hands out chips. Your stack follows you between the Blackjack and Craps tables below. Most chips at the end wins.</p>${rows.map((r, k) => `<div class="casrow${r[0] === myId ? ' me' : ''}"><b>${k + 1}. ${esc(r[1])}${r[0] === myId ? ' (you)' : ''}</b><span>${fmtC(r[2])} chips</span><small class="muted">in ${fmtC(r[3])} \u00B7 ${r[2] - r[3] >= 0 ? '+' : ''}${fmtC(r[2] - r[3])}</small>${host ? `<form class="casgive" data-f="casgive" data-id="${esc(r[0])}"><input name="v" type="number" inputmode="decimal" step="0.5" placeholder="+chips" aria-label="Chips for ${esc(r[1])}"><button>Give</button></form>` : ''}</div>`).join('') || '<p class="center muted">Nobody here yet.</p>'}${host ? '<p class="muted center" style="font-size:13px">Type an amount and tap Give (use a minus to take chips back). Buy-ins at the tables still come to you to approve.</p><div class="pu"><button type="button" class="ghost" data-a="casend">End casino night and show the winner</button></div>' : ''}</div>`;
   }
   /* Blackjack, player side */
   /* a casino-style table: felt, a dealer rail, real-looking cards and colored chips */
@@ -2809,11 +2819,12 @@ ${ctl}<div class="crpeople">${people}</div>${buy}${opts}
     const r = c[0] === 'T' ? '10' : c[0], su = BJ_SUIT[c[1]];
     return `<span class="bjc${c[1] === 'h' || c[1] === 'd' ? ' red' : ''}${fresh}"${dl}><i>${r}<br>${su}</i><b>${su}</b></span>`;
   }
-  const bjChip = (v, sm) => `<span class="bjchip v${v}${sm ? ' sm' : ''}"><span>${v}</span></span>`;
+  const bjChip = (v, sm) => `<span class="bjchip v${v === 0.5 ? '05' : v}${sm ? ' sm' : ''}"><span>${v === 0.5 ? '50\u00A2' : v}</span></span>`;
+  const vChips = () => !mgSolo && view?.cas?.on ? [0.5, ...BJ_BETS] : BJ_BETS;
   function bjStack(n) { // a bet shown as a small pile of chips
     if (!n) return ''; const out = []; let r = n;
-    for (const v of [100, 50, 25, 10, 5, 1]) while (r >= v && out.length < 7) { out.push(v); r -= v; }
-    return `<span class="bjstack">${out.reverse().map((v, k) => `<span class="bjchip v${v} sm" style="bottom:${k * 4}px"><span></span></span>`).join('')}</span><b class="bjamt">${n}</b>`;
+    for (const v of [100, 50, 25, 10, 5, 1, 0.5, 0.25]) while (r >= v - 1e-9 && out.length < 7) { out.push(v); r = q4(r - v); }
+    return `<span class="bjstack">${out.reverse().map((v, k) => `<span class="bjchip v${v === 0.5 || v === 0.25 ? '05' : v} sm" style="bottom:${k * 4}px"><span></span></span>`).join('')}</span><b class="bjamt">${fmtC(n)}</b>`;
   }
   function bjHTML(st) {
     st = st || bjFresh();
@@ -2825,34 +2836,34 @@ ${ctl}<div class="crpeople">${people}</div>${buy}${opts}
     const dealt = st.p.map((_, j) => j).filter(j => j !== st.hs && st.hd[j]), N = dealt.length, STEP = 450; // deal order: everyone's first card, the dealer's, then everyone's second
     const wait = (j, c) => j === st.hs && !hide && c >= 1 ? (c - 1) * 600 : c < 2 ? (c * (N + 1) + (j === st.hs ? N : dealt.indexOf(j))) * STEP : 0; // after the hand: the hole card flips, then the dealer's draws come one by one
     const cards = (h, j, hideHole) => { const o = []; for (let k = 0; k < (h || '').length; k += 2) o.push(bjCardHTML(hideHole && k === 2 ? '??' : h.slice(k, k + 2), `${hk}:${st.p[j]}:${k}${hideHole && k === 2 ? 'h' : ''}`, wait(j, k / 2))); return `<div class="bjcards">${o.join('')}</div>`; };
-    const tag = j => { const sv = st.sv[j], rs = st.rs[j]; return `${sv === 'bu' ? '<b class="bjtag bad">Bust</b>' : sv === 'bj' ? '<b class="bjtag good">Blackjack!</b>' : sv === 'st' && st.ph === 'play' ? '<b class="bjtag">Stand</b>' : ''}${rs ? `<b class="bjtag ${rs[0] === '+' ? 'good' : rs[0] === '-' ? 'bad' : ''}">${rs === 'push' ? 'Push' : rs}</b>` : ''}`; };
+    const tag = j => { const sv = st.sv[j], rs = st.rs[j]; return `${sv === 'bu' ? '<b class="bjtag bad">Bust</b>' : sv === 'bj' ? '<b class="bjtag good">Blackjack!</b>' : sv === 'st' && st.ph === 'play' ? '<b class="bjtag">Stand</b>' : ''}${rs ? `<b class="bjtag ${rs[0] === '+' ? 'good' : rs[0] === '-' ? 'bad' : ''}">${rs === 'push' ? 'Push' : rs[0] + fmtC(rs.slice(1))}</b>` : ''}`; };
     const total = (h, show) => h && show ? `<b class="bjtot">${bjVal(h)}</b>` : '';
-    const dealer = st.p.length ? `<div class="bjdealer"><div class="bjlbl">\u{1F3A9} Dealer: ${esc(st.nm[st.hs] || '')}${house ? ' (you)' : ''}${isCpu(st.p[st.hs]) ? '' : ` <small>\u00B7 ${st.c[st.hs]} chips</small>`}</div>${st.hd[st.hs] ? cards(st.hd[st.hs], st.hs, hide) : '<div class="bjcards empty"></div>'}<div>${total(st.hd[st.hs], !hide)} ${st.ph === 'done' && !isCpu(st.p[st.hs]) ? tag(st.hs) : ''}</div></div>` : '';
-    const arc = `<div class="bjarc">Blackjack pays ${O.pay === '11' ? '1 to 1' : '3 to 2'}</div><div class="bjarc2">Dealer stands on 17 \u00B7 Max bet ${O.max} \u00B7 ${O.rot ? `deal passes every ${O.rot === 1 ? 'hand' : O.rot + ' hands'}` : 'deal passes when the shoe runs out'}</div>`;
+    const dealer = st.p.length ? `<div class="bjdealer"><div class="bjlbl">\u{1F3A9} Dealer: ${esc(st.nm[st.hs] || '')}${house ? ' (you)' : ''}${isCpu(st.p[st.hs]) ? '' : ` <small>\u00B7 ${fmtC(st.c[st.hs])} chips</small>`}</div>${st.hd[st.hs] ? cards(st.hd[st.hs], st.hs, hide) : '<div class="bjcards empty"></div>'}<div>${total(st.hd[st.hs], !hide)} ${st.ph === 'done' && !isCpu(st.p[st.hs]) ? tag(st.hs) : ''}</div></div>` : '';
+    const arc = `<div class="bjarc">Blackjack pays ${O.pay === '11' ? '1 to 1' : '3 to 2'}</div><div class="bjarc2">Dealer stands on 17 \u00B7 Max bet ${fmtC(O.max)} \u00B7 ${O.rot ? `deal passes every ${O.rot === 1 ? 'hand' : O.rot + ' hands'}` : 'deal passes when the shoe runs out'}</div>`;
     const seats = st.p.map((id, j) => {
       if (j === st.hs) return '';
       const oj = bjOwn(st, j), meSeat = oj === i, many = st.p.some(x => bjSub(x) && x.split('#')[0] === st.p[oj]);
       const nm = esc(st.nm[oj]) + (meSeat && !mgSolo ? ' (you)' : '') + (many ? ` \u00B7 Hand ${handNo(j)}` : '');
       const sel = meSeat && multi && st.ph === 'bet' && me.bjH === j;
-      return `<div class="bjseat${j === st.t ? ' cur' : ''}${meSeat ? ' me' : ''}${sel ? ' sel' : ''}">${st.hd[j] ? cards(st.hd[j], j) : `<div class="bjcards empty">${st.ph === 'bet' ? '' : '<small>Sitting out</small>'}</div>`}<div class="bjinfo">${total(st.hd[j], true)} ${tag(j)}</div><div class="bjspot">${bjStack(st.bt[j])}</div><div class="bjname">${nm}</div>${oj === j ? `<div class="bjbank">${st.c[j]} chips</div>` : ''}</div>`;
+      return `<div class="bjseat${j === st.t ? ' cur' : ''}${meSeat ? ' me' : ''}${sel ? ' sel' : ''}">${st.hd[j] ? cards(st.hd[j], j) : `<div class="bjcards empty">${st.ph === 'bet' ? '' : '<small>Sitting out</small>'}</div>`}<div class="bjinfo">${total(st.hd[j], true)} ${tag(j)}</div><div class="bjspot">${bjStack(st.bt[j])}</div><div class="bjname">${nm}</div>${oj === j ? `<div class="bjbank">${fmtC(st.c[j])} chips</div>` : ''}</div>`;
     }).join('');
     const rq = st.rq || [], myRq = rq.find(r => r[0] === myId), hb = me.bjH;
     let ctl = '';
     if (i < 0) ctl = bjHum(st) >= BJ_MAX ? '<p class="center muted">The table is full.</p>' : '<div class="pu"><button type="button" data-a="mgbj" data-x="sit">Sit at the table</button></div>';
     else if (st.ph === 'bet') {
       if (house) ctl = `<p class="center">You\u2019re the dealer. Wait for bets, then tap Deal.</p>`;
-      else ctl = `${multi ? `<p class="center">Play up to <b>${mine.length} hands</b>. Pick a hand, then tap chips. A hand with no bet sits out.</p><div class="pu bjhands">${mine.map(j => `<button type="button" class="${j === hb ? 'on' : 'ghost'}" data-a="mgbj" data-x="hsel" data-h="${j}">Hand ${handNo(j)}${st.bt[j] ? ` \u00B7 ${st.bt[j]}` : ''}</button>`).join('')}</div>` : ''}${st.dc?.[hb] ? `<p class="center bjdbl">\u{1F525} You lost the last hand, so you can bet up to <b>${bjLimit(st, hb)}</b> on this one.</p>` : ''}<p class="center">Tap chips to bet <small class="muted">(up to ${bjLimit(st, hb)})</small> \u00B7 ${multi ? `Hand ${handNo(hb)}` : 'Your bet'}: <b>${st.bt[hb] || 0}</b></p><div class="bjtray">${BJ_BETS.map(v => `<button type="button" class="bjchipb" data-a="mgbj" data-x="bet" data-v="${v}"${v > st.c[i] || st.bt[hb] + v > bjLimit(st, hb) ? ' disabled' : ''} aria-label="Bet ${v}">${bjChip(v)}</button>`).join('')}</div><div class="pu">${st.bt[hb] ? '<button type="button" class="ghost" data-a="mgbj" data-x="clear">Clear bet</button>' : ''}${multi && st.bt[hb] ? '<button type="button" class="ghost" data-a="mgbj" data-x="copy">Same bet on every hand</button>' : ''}</div>`;
+      else ctl = `${multi ? `<p class="center">Play up to <b>${mine.length} hands</b>. Pick a hand, then tap chips. A hand with no bet sits out.</p><div class="pu bjhands">${mine.map(j => `<button type="button" class="${j === hb ? 'on' : 'ghost'}" data-a="mgbj" data-x="hsel" data-h="${j}">Hand ${handNo(j)}${st.bt[j] ? ` \u00B7 ${st.bt[j]}` : ''}</button>`).join('')}</div>` : ''}${st.dc?.[hb] ? `<p class="center bjdbl">\u{1F525} You lost the last hand, so you can bet up to <b>${fmtC(bjLimit(st, hb))}</b> on this one.</p>` : ''}<p class="center">Tap chips to bet <small class="muted">(up to ${fmtC(bjLimit(st, hb))})</small> \u00B7 ${multi ? `Hand ${handNo(hb)}` : 'Your bet'}: <b>${fmtC(st.bt[hb] || 0)}</b></p><div class="bjtray">${vChips().map(v => `<button type="button" class="bjchipb" data-a="mgbj" data-x="bet" data-v="${v}"${v > st.c[i] || st.bt[hb] + v > bjLimit(st, hb) ? ' disabled' : ''} aria-label="Bet ${v}">${bjChip(v)}</button>`).join('')}</div><div class="pu">${st.bt[hb] ? '<button type="button" class="ghost" data-a="mgbj" data-x="clear">Clear bet</button>' : ''}${multi && st.bt[hb] ? '<button type="button" class="ghost" data-a="mgbj" data-x="copy">Same bet on every hand</button>' : ''}</div>`;
       ctl += st.bt.some((b, j) => b > 0 && j !== st.hs) ? '<div class="pu"><button type="button" class="bjdeal" data-a="mgbj" data-x="deal">\u{1F0CF} Deal</button></div>' : `<p class="center muted">Place a bet, then tap Deal.${multi ? ' A hand with no bet sits out.' : ' Anyone who hasn\u2019t bet sits the hand out.'}</p>`;
     } else if (st.ph === 'play') { const myTurn = st.t >= 0 && bjOwn(st, st.t) === i, j = st.t; ctl = myTurn ? `<p class="center mgs go">Your move${multi ? ` on Hand ${handNo(j)}` : ''}! You have ${bjVal(st.hd[j])}.</p><div class="pu bjact"><button type="button" data-a="mgbj" data-x="hit">Hit</button><button type="button" data-a="mgbj" data-x="stand">Stand</button>${st.hd[j].length === 4 && st.c[i] >= st.bt[j] ? '<button type="button" class="ghost" data-a="mgbj" data-x="double">Double</button>' : ''}</div>` : `<p class="center muted">${st.t >= 0 ? esc(st.nm[bjOwn(st, st.t)]) + '\u2019s move\u2026' : ''}</p>`; }
     else ctl = '<div class="pu"><button type="button" data-a="mgbj" data-x="next">Next hand</button></div>';
     // buying more chips: tap chips to build the amount; the host approves it (playing alone, or as the host, it's instant)
     const broke = i >= 0 && st.c[i] <= 0 && !mine.some(j => st.bt[j]), amt = Math.min(BJ_MAXBUY, me.buyAmt || 0);
-    const buy = i < 0 || house ? '' : myRq ? `<div class="bjbuy"><span>\u23F3 Waiting for the host to OK <b>${myRq[1]}</b> more chips\u2026</span><button type="button" class="ghost" data-a="mgbj" data-x="nobuy">Cancel</button></div>`
+    const buy = i < 0 || house ? '' : myRq ? `<div class="bjbuy"><span>\u23F3 Waiting for the host to OK <b>${fmtC(myRq[1])}</b> more chips\u2026</span><button type="button" class="ghost" data-a="mgbj" data-x="nobuy">Cancel</button></div>`
       : !(me.bjBuy || broke) ? `<button type="button" class="ghost bjtoggle" data-a="mgbj" data-x="buyopen">\u2795 Buy in for more chips</button>`
-      : `<div class="bjbuy col"><b>${broke ? '\u{1F4B8} Out of chips! Buy in' : '\u2795 Buy in for more chips'}</b><small class="muted">Tap chips to add them up (as many times as you like).</small><div class="bjtray">${BJ_BETS.map(v => `<button type="button" class="bjchipb" data-a="mgbj" data-x="bchip" data-v="${v}"${amt + v > BJ_MAXBUY ? ' disabled' : ''} aria-label="Add ${v}">${bjChip(v)}</button>`).join('')}</div><p class="bjbuyamt">Buy-in: <b>${amt}</b> chips</p><div class="pu"><button type="button" data-a="mgbj" data-x="buy" data-v="${amt}"${amt ? '' : ' disabled'}>${boss ? `Buy ${amt || ''} chips` : `Ask the host for ${amt || ''} chips`}</button><button type="button" class="ghost" data-a="mgbj" data-x="bclr"${amt ? '' : ' disabled'}>Clear</button>${broke ? '' : '<button type="button" class="ghost" data-a="mgbj" data-x="buyopen">Close</button>'}</div><small class="muted">${boss ? 'You\u2019re the host, so it\u2019s instant.' : 'The host has to approve it.'} Up to ${BJ_MAXBUY} at a time.</small></div>`;
-    const approve = boss && !mgSolo && rq.length ? `<div class="bjapprove"><b>Buy-in requests</b>${rq.map(([id, v]) => { const j = st.p.indexOf(id); return j < 0 ? '' : `<div class="mrow"><span>${esc(st.nm[j])} wants <b>${v}</b> chips</span><button type="button" data-a="mgbj" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgbj" data-x="deny" data-o="${esc(id)}">No</button></div>`; }).join('')}</div>` : '';
+      : `<div class="bjbuy col"><b>${broke ? '\u{1F4B8} Out of chips! Buy in' : '\u2795 Buy in for more chips'}</b><small class="muted">Tap chips to add them up (as many times as you like).</small><div class="bjtray">${vChips().map(v => `<button type="button" class="bjchipb" data-a="mgbj" data-x="bchip" data-v="${v}"${amt + v > BJ_MAXBUY ? ' disabled' : ''} aria-label="Add ${v}">${bjChip(v)}</button>`).join('')}</div><p class="bjbuyamt">Buy-in: <b>${fmtC(amt)}</b> chips</p><div class="pu"><button type="button" data-a="mgbj" data-x="buy" data-v="${amt}"${amt ? '' : ' disabled'}>${boss ? `Buy ${amt ? fmtC(amt) : ''} chips` : `Ask the host for ${amt ? fmtC(amt) : ''} chips`}</button><button type="button" class="ghost" data-a="mgbj" data-x="bclr"${amt ? '' : ' disabled'}>Clear</button>${broke ? '' : '<button type="button" class="ghost" data-a="mgbj" data-x="buyopen">Close</button>'}</div><small class="muted">${boss ? 'You\u2019re the host, so it\u2019s instant.' : 'The host has to approve it.'} Up to ${BJ_MAXBUY} at a time.</small></div>`;
+    const approve = boss && !mgSolo && rq.length ? `<div class="bjapprove"><b>Buy-in requests</b>${rq.map(([id, v]) => { const j = st.p.indexOf(id); return j < 0 ? '' : `<div class="mrow"><span>${esc(st.nm[j])} wants <b>${fmtC(v)}</b> chips</span><button type="button" data-a="mgbj" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgbj" data-x="deny" data-o="${esc(id)}">No</button></div>`; }).join('')}</div>` : '';
     const optB = (o, v, label) => `<button type="button" class="${(o === 'pay' ? O.pay === String(v) : O[o] === v) ? 'on' : 'ghost'}" data-a="mgbj" data-x="opt" data-o="${o}" data-v="${v}"${st.ph === 'play' ? ' disabled' : ''}>${label}</button>`;
-    const opts = !boss ? '' : !me.bjSet ? `<button type="button" class="ghost bjtoggle" data-a="mgbj" data-x="setopen">\u2699\uFE0F Table settings</button>` : `<div class="bjopts"><b>\u2699\uFE0F Table settings</b><p>Blackjack pays</p><div class="pu">${optB('pay', 32, '3 to 2')}${optB('pay', 11, '1 to 1')}</div><p>The deal passes to the next player</p><div class="pu">${optB('rot', 1, 'Every hand')}${optB('rot', 2, 'Every 2 hands')}${optB('rot', 3, 'Every 3 hands')}${optB('rot', 0, 'When the shoe runs out')}</div><p>Max bet per hand</p><div class="pu">${BJ_MAXES.map(n => optB('max', n, String(n))).join('')}</div><small class="muted">Lose a hand and you can bet up to double on the next one, even past the max.</small><p>Hands you play against the computer</p><div class="pu">${[1, 2, 3, 4, 5].map(n => optB('hands', n, String(n))).join('')}</div><small class="muted">${st.ph === 'play' ? 'You can change these between hands. ' : ''}With friends at the table, everyone plays one hand.</small><div class="pu"><button type="button" class="ghost" data-a="mgbj" data-x="setopen">Close settings</button></div></div>`;
+    const opts = !boss ? '' : !me.bjSet ? `<button type="button" class="ghost bjtoggle" data-a="mgbj" data-x="setopen">\u2699\uFE0F Table settings</button>` : `<div class="bjopts"><b>\u2699\uFE0F Table settings</b><p>Blackjack pays</p><div class="pu">${optB('pay', 32, '3 to 2')}${optB('pay', 11, '1 to 1')}</div><p>The deal passes to the next player</p><div class="pu">${optB('rot', 1, 'Every hand')}${optB('rot', 2, 'Every 2 hands')}${optB('rot', 3, 'Every 3 hands')}${optB('rot', 0, 'When the shoe runs out')}</div><p>Max bet per hand: <b>${fmtC(O.max)}</b></p>${maxBuilder('mgbj')}<small class="muted">Lose a hand and you can bet up to double on the next one, even past the max.</small><p>Hands you play against the computer</p><div class="pu">${[1, 2, 3, 4, 5].map(n => optB('hands', n, String(n))).join('')}</div><small class="muted">${st.ph === 'play' ? 'You can change these between hands. ' : ''}With friends at the table, everyone plays one hand.</small><div class="pu"><button type="button" class="ghost" data-a="mgbj" data-x="setopen">Close settings</button></div></div>`;
     return `<div class="mgp bjwrap"><div class="mgh"><b>\u2660\uFE0F Blackjack</b><span class="muted">${st.left ? `Shoe: ${st.left} cards left` : ''}${st.dk ? ` \u00B7 ${st.dk} decks` : ''}</span></div>
 ${approve}${st.msg ? `<p class="center bjmsg"><b>${esc(st.msg)}</b></p>` : ''}<div class="bjtable">${dealer}${arc}<div class="bjseats">${seats || '<p class="center muted">Nobody at the table yet.</p>'}</div></div>${ctl}${buy}${opts}
 <div class="pu">${i >= 0 ? '<button type="button" class="ghost" data-a="mgbj" data-x="up">Leave the table</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
@@ -2869,11 +2880,13 @@ ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
       if (x === 'sit') { if (!live || mgWarnTwice('sitbj', `You\u2019re in the middle of ${MG[playing].name}. Tap again to leave it and sit down.`)) mgSend({ g: 'bj', a: 'sit' }); }
       else if (x === 'up') { if (st?.ph !== 'play' || mgWarnTwice('upbj', 'Leave in the middle of a hand? You\u2019ll lose your bet. Tap again to leave.')) mgSend({ g: 'bj', a: 'up' }); }
       else if (x === 'hsel') { me.bjH = +b.dataset.h; sfx('pick'); } // these four only change this screen
-      else if (x === 'bchip') { me.buyAmt = Math.min(BJ_MAXBUY, (me.buyAmt || 0) + (+b.dataset.v || 0)); sfx('pick'); }
+      else if (x === 'bchip') { me.buyAmt = Math.min(BJ_MAXBUY, q4((me.buyAmt || 0) + (+b.dataset.v || 0))); sfx('pick'); }
       else if (x === 'bclr') me.buyAmt = 0;
       else if (x === 'buyopen') { me.bjBuy = !me.bjBuy; me.buyAmt = 0; }
-      else if (x === 'setopen') me.bjSet = !me.bjSet;
-      else { if (x === 'buy') { me.bjBuy = false; me.buyAmt = 0; } mgSend({ g: 'bj', a: 'bj', x, v: +b.dataset.v || 0, ...(b.dataset.o ? { o: b.dataset.o } : {}), ...(x === 'bet' || x === 'clear' || x === 'copy' ? { h: me.bjH ?? -1 } : {}) }); sfx('pick'); }
+      else if (x === 'setopen') { me.bjSet = !me.bjSet; me.maxAmt = 0; }
+      else if (x === 'mchip') { me.maxAmt = Math.min(BJ_MAXBET, q4((me.maxAmt || 0) + (+b.dataset.v || 0))); sfx('pick'); }
+      else if (x === 'mclr') me.maxAmt = 0;
+      else { if (x === 'buy') { me.bjBuy = false; me.buyAmt = 0; } if (x === 'opt' && b.dataset.o === 'max') me.maxAmt = 0; mgSend({ g: 'bj', a: 'bj', x, v: +b.dataset.v || 0, ...(b.dataset.o ? { o: b.dataset.o } : {}), ...(x === 'bet' || x === 'clear' || x === 'copy' ? { h: me.bjH ?? -1 } : {}) }); sfx('pick'); }
     }
     mgRender(mgView());
     if (a === 'mgopen') mgScroll();
