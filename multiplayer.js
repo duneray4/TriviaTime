@@ -2140,6 +2140,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .crarea.a7{width:60%!important;margin:8px auto 0!important;min-height:60px;background:rgba(201,42,42,.85)!important;border-color:#fff!important}.ttmp .crarea.a7 b{font-size:16px}
 .ttmp .crarea.pass{width:100%!important;min-height:66px;margin:8px 0 0!important;border:3px solid #fff!important;border-radius:6px 6px 40px 40px!important}.ttmp .crarea.pass b{font-size:24px;letter-spacing:6px}
 .ttmp .crarea .crb{position:absolute;right:6px;bottom:6px;margin:0}.ttmp .crbox .crarea .crb{position:relative;right:auto;bottom:auto;margin:2px auto 0}
+.ttmp .mgdock{max-width:760px;margin:0 auto;padding:6px 12px 8px;background:rgba(16,12,44,.97);border-top:2px solid #d4af37;box-shadow:0 -6px 18px rgba(0,0,0,.45)}.ttmp .mgdock[hidden]{display:none}.ttmp .mgdock p{margin:2px 0;font-size:14px}.ttmp .mgdock .pu{margin:4px 0}.ttmp .mgdock .bjtray{margin:2px 0;gap:6px}.ttmp .mgdock .bjtray .bjchip{width:44px;height:44px}.ttmp .mgdock .bjdeal,.ttmp .mgdock .crroll{min-height:50px;font-size:19px}.ttmp .mgdock .bjact button{min-height:48px}.ttmp .mgdock .mgs{margin:2px 0}
 .ttmp .bjtable{position:relative;margin:6px 0 10px;padding:14px 10px 16px;border-radius:24px 24px 50% 50%/24px 24px 70px 70px;background:radial-gradient(ellipse at 50% 30%,#1f9a58 0%,#0f6b3a 55%,#09482a 100%);border:10px solid #6b4423;box-shadow:inset 0 0 0 2px #d4af37,inset 0 0 40px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.5);color:#fff}
 .ttmp .bjdealer{text-align:center;padding-bottom:6px}.ttmp .bjlbl{font-weight:800;font-size:14px;letter-spacing:.3px;margin-bottom:4px}.ttmp .bjlbl small{font-weight:500;opacity:.85}
 .ttmp .bjarc{text-align:center;color:#f5d76e;font:800 14px/1.2 Georgia,serif;letter-spacing:2px;text-transform:uppercase;margin:6px 0 0;text-shadow:0 1px 2px rgba(0,0,0,.6)}.ttmp .bjarc2{text-align:center;color:rgba(255,255,255,.8);font:italic 12px Georgia,serif;margin:2px 0 10px}
@@ -2203,7 +2204,7 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
     if (ui) return;
     ensureCSS();
     ui = document.createElement('div'); ui.className = 'ttmp'; ui.setAttribute('role', 'dialog'); ui.setAttribute('aria-label', 'TriviaTime live game');
-    ui.innerHTML = `<div class="bar"><b>TriviaTime Live</b><span class="sp"></span><span id="tt-who" class="muted"></span><button class="ghost" id="tt-mute" aria-label="Sound on or off"></button><button class="ghost" id="tt-home">Home</button></div><div id="tt-vids"></div><div id="tt-vb"></div><main id="tt-main" aria-live="polite"></main><div class="btm"><div id="tt-hb"></div><div id="tt-rx" class="rxbar" hidden>${RX.map(e => `<button type="button" class="ghost" data-rx="${e}" aria-label="React ${e}">${e}</button>`).join('')}<span class="rxsep"></span>${SND.map(([k, e, l]) => `<button type="button" class="ghost snd" data-rx="s:${k}" aria-label="${l}" title="${l}">${e}</button>`).join('')}</div></div>`;
+    ui.innerHTML = `<div class="bar"><b>TriviaTime Live</b><span class="sp"></span><span id="tt-who" class="muted"></span><button class="ghost" id="tt-mute" aria-label="Sound on or off"></button><button class="ghost" id="tt-home">Home</button></div><div id="tt-vids"></div><div id="tt-vb"></div><main id="tt-main" aria-live="polite"></main><div class="btm"><div id="tt-dock" class="mgdock" hidden></div><div id="tt-hb"></div><div id="tt-rx" class="rxbar" hidden>${RX.map(e => `<button type="button" class="ghost" data-rx="${e}" aria-label="React ${e}">${e}</button>`).join('')}<span class="rxsep"></span>${SND.map(([k, e, l]) => `<button type="button" class="ghost snd" data-rx="s:${k}" aria-label="${l}" title="${l}">${e}</button>`).join('')}</div></div>`;
     document.body.appendChild(ui);
     $('#tt-home', ui).onclick = goHome;
     const mb = $('#tt-mute', ui), sm = () => mb.textContent = store.get('mute') ? 'Sound off' : 'Sound on';
@@ -2472,6 +2473,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
     const sub = `<div class="meta"><span>Round ${s.rd} of ${s.cfg.rounds}</span><span>Question ${s.qi + 1} of ${s.n}</span>${s.q ? `<span>${esc(s.q.c)} · ${DIFF[s.q.d] || ''}</span>` : ''}</div>`;
 
     ui.classList.toggle('spk', s.ph === 'spk');
+    if (s.ph !== 'lobby') { const dk = $('#tt-dock', ui); if (dk && !dk.hidden) { dk.innerHTML = ''; dk.dataset.h = ''; dk.hidden = true; } }
     if (s.ph === 'spk' && s.tn) {
       if (newPhase) { me.spkWatch = null; sfx('board'); }
       const h = spkHTML(s); if (m.dataset.h !== h) { m.innerHTML = h; m.dataset.h = h; }
@@ -2801,7 +2803,7 @@ ${area('fi', 'Field', '<span class="fnums"><i>2</i> 3 \u00B7 4 \u00B7 9 \u00B7 1
 ${area('a7', 'Any Seven', 'one roll \u00B7 4 to 1', 'a7')}
 ${area('pa', 'Pass Line', 'pays 1 to 1', 'pass')}
 ${st.hist?.length ? `<div class="crhist">Last rolls: ${st.hist.map(t => `<span${t === 7 ? ' class="s7"' : ''}>${t}</span>`).join('')}</div>` : ''}</div>
-${ctl}<div class="crpeople">${people}</div>${buy}${opts}
+<!--dock-->${ctl}<!--/dock--><div class="crpeople">${people}</div>${buy}${opts}
 <div class="pu">${i >= 0 ? '<button type="button" class="ghost" data-a="mgcr" data-x="up">Leave the table</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
 <details class="crhow"><summary>How to play</summary><p><b>Come-out roll:</b> 7 or 11 wins on the Pass Line, 2, 3 or 12 is craps (Don\u2019t Pass wins on 2 or 3; 12 is a push). Any other number becomes the point.</p><p><b>Point:</b> roll the point again and Pass wins; roll a 7 first (seven out) and Don\u2019t Pass wins, and the dice move to the next shooter.</p><p><b>Field</b> and <b>Any 7</b> are settled on the very next roll. <b>Place 6/8</b> win every time that number rolls, until a 7.</p></details>
 <p class="center muted" style="font-size:13px">Play chips only, no real money.</p></div>`;
@@ -2892,7 +2894,7 @@ ${ctl}<div class="crpeople">${people}</div>${buy}${opts}
     const optB = (o, v, label) => `<button type="button" class="${(o === 'pay' ? O.pay === String(v) : O[o] === v) ? 'on' : 'ghost'}" data-a="mgbj" data-x="opt" data-o="${o}" data-v="${v}"${st.ph === 'play' ? ' disabled' : ''}>${label}</button>`;
     const opts = !boss ? '' : !me.bjSet ? `<button type="button" class="ghost bjtoggle" data-a="mgbj" data-x="setopen">\u2699\uFE0F Table settings</button>` : `<div class="bjopts"><b>\u2699\uFE0F Table settings</b><p>Blackjack pays</p><div class="pu">${optB('pay', 32, '3 to 2')}${optB('pay', 11, '1 to 1')}</div><p>The deal passes to the next player</p><div class="pu">${optB('rot', 1, 'Every hand')}${optB('rot', 2, 'Every 2 hands')}${optB('rot', 3, 'Every 3 hands')}${optB('rot', 0, 'When the shoe runs out')}</div><p>Max bet per hand: <b>${fmtC(O.max)}</b></p>${maxBuilder('mgbj')}<small class="muted">Lose a hand and you can bet up to double on the next one, even past the max.</small><p>Hands you play against the computer</p><div class="pu">${[1, 2, 3, 4, 5].map(n => optB('hands', n, String(n))).join('')}</div><small class="muted">${st.ph === 'play' ? 'You can change these between hands. ' : ''}With friends at the table, everyone plays one hand.</small><div class="pu"><button type="button" class="ghost" data-a="mgbj" data-x="setopen">Close settings</button></div></div>`;
     return `<div class="mgp bjwrap"><div class="mgh"><b>\u2660\uFE0F Blackjack</b><span class="muted">${st.left ? `Shoe: ${st.left} cards left` : ''}${st.dk ? ` \u00B7 ${st.dk} decks` : ''}</span></div>
-${approve}${st.msg ? `<p class="center bjmsg"><b>${esc(st.msg)}</b></p>` : ''}<div class="bjtable">${dealer}${arc}<div class="bjseats">${seats || '<p class="center muted">Nobody at the table yet.</p>'}</div></div>${ctl}${buy}${opts}
+${approve}${st.msg ? `<p class="center bjmsg"><b>${esc(st.msg)}</b></p>` : ''}<div class="bjtable">${dealer}${arc}<div class="bjseats">${seats || '<p class="center muted">Nobody at the table yet.</p>'}</div></div><!--dock-->${ctl}<!--/dock-->${buy}${opts}
 <div class="pu">${i >= 0 ? '<button type="button" class="ghost" data-a="mgbj" data-x="up">Leave the table</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
 ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
 <p class="center muted" style="font-size:13px">Play chips only, no real money. Everyone starts with ${BJ_START}. When you run low, buy in for more and the host approves it.</p></div>`;
@@ -2922,7 +2924,9 @@ ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
   function mgWarnTwice(key, text) { if (me.mgSure === key) { me.mgSure = null; me.mgWarn = null; return true; } me.mgSure = key; me.mgWarn = text; clearTimeout(me.mgSureT); me.mgSureT = setTimeout(() => { me.mgSure = null; me.mgWarn = null; mgRender(mgView()); }, 5000); return false; }
   function mgRender(s) {
     const el = ui && $('#tt-mg', ui); if (!el || !s || s.ph !== 'lobby' || (mgSolo && s.mg !== LOC)) return;
-    const h = mgHTML(s); if (el.dataset.h !== h) { const inp = el.querySelector('[data-mgin]'), val = inp?.value, foc = !!inp && document.activeElement === inp; el.innerHTML = h; el.dataset.h = h; const n2 = el.querySelector('[data-mgin]'); if (n2 && val) n2.value = val; if (n2 && foc) n2.focus(); }
+    const full = mgHTML(s), dm = full.match(/<!--dock-->([\s\S]*?)<!--\/dock-->/), h = dm ? full.replace(dm[0], '') : full;
+    const dk = $('#tt-dock', ui); if (dk) { const dh = dm ? dm[1] : ''; if (dk.dataset.h !== dh) { dk.innerHTML = dh; dk.dataset.h = dh; } dk.hidden = !dh; }
+    if (el.dataset.h !== h) { const inp = el.querySelector('[data-mgin]'), val = inp?.value, foc = !!inp && document.activeElement === inp; el.innerHTML = h; el.dataset.h = h; const n2 = el.querySelector('[data-mgin]'); if (n2 && val) n2.value = val; if (n2 && foc) n2.focus(); }
   }
   function mgClick(a, b) {
     const s = mgView(); if (!s || s.ph !== 'lobby') return;
