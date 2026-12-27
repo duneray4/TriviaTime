@@ -2272,6 +2272,510 @@ window.TT_PIC = {
     []
    ]
   ]
+ },
+ "Movies Through the Decades": {
+  "e": [
+   [
+    "👸🍎🪞 · 1937",
+    "Snow White and the Seven Dwarfs",
+    "Star Wars",
+    "Lady and the Tramp",
+    "Dumbo",
+    [
+     "Snow White"
+    ]
+   ],
+   [
+    "🐘👂🎪 · 1941",
+    "Dumbo",
+    "Singin' in the Rain",
+    "Finding Dory",
+    "The Incredibles",
+    []
+   ],
+   [
+    "🦌🌲🔥 · 1942",
+    "Bambi",
+    "Interstellar",
+    "Charlotte's Web",
+    "Lady and the Tramp",
+    []
+   ],
+   [
+    "☔💃🎤 · 1952",
+    "Singin' in the Rain",
+    "Zootopia",
+    "Monsters, Inc.",
+    "Inside Out",
+    [
+     "Singing in the Rain"
+    ]
+   ],
+   [
+    "🐶🍝❤️ · 1955",
+    "Lady and the Tramp",
+    "Interstellar",
+    "Beetlejuice",
+    "Charlotte's Web",
+    []
+   ],
+   [
+    "🐕⚫⚪ · 1961",
+    "101 Dalmatians",
+    "Bambi",
+    "Dumbo",
+    "Encanto",
+    [
+     "One Hundred and One Dalmatians"
+    ]
+   ],
+   [
+    "🚀⭐⚔️ · 1977",
+    "Star Wars",
+    "Monsters, Inc.",
+    "Interstellar",
+    "Moana",
+    []
+   ],
+   [
+    "👹🚪👧 · 2001",
+    "Monsters, Inc.",
+    "Star Wars",
+    "School of Rock",
+    "Interstellar",
+    [
+     "Monsters Inc"
+    ]
+   ],
+   [
+    "🦸‍♂️🧤💎 · 2019",
+    "Avengers: Endgame",
+    "Encanto",
+    "Snow White and the Seven Dwarfs",
+    "Charlotte's Web",
+    [
+     "Endgame"
+    ]
+   ],
+   [
+    "🐟👵🔍 · 2016",
+    "Finding Dory",
+    "Monsters, Inc.",
+    "Inside Out",
+    "Dumbo",
+    []
+   ],
+   [
+    "👻🏠🪲 · 1988",
+    "Beetlejuice",
+    "Inside Out",
+    "Dumbo",
+    "Moana",
+    []
+   ],
+   [
+    "🎸🏫🎒 · 2003",
+    "School of Rock",
+    "Bambi",
+    "Dumbo",
+    "Avengers: Endgame",
+    []
+   ],
+   [
+    "👨‍🚀🌽🕳️ · 2014",
+    "Interstellar",
+    "Star Wars",
+    "Bambi",
+    "Beetlejuice",
+    []
+   ],
+   [
+    "💗🧠😢 · 2015",
+    "Inside Out",
+    "School of Rock",
+    "Avengers: Endgame",
+    "Beetlejuice",
+    []
+   ],
+   [
+    "🐷🕷️🕸️ · 1973",
+    "Charlotte's Web",
+    "Dumbo",
+    "Avengers: Endgame",
+    "Beetlejuice",
+    []
+   ],
+   [
+    "🌊🛶🐓 · 2016",
+    "Moana",
+    "Avengers: Endgame",
+    "Finding Dory",
+    "Snow White and the Seven Dwarfs",
+    []
+   ],
+   [
+    "🦋🏠🕯️ · 2021",
+    "Encanto",
+    "Bambi",
+    "Snow White and the Seven Dwarfs",
+    "Monsters, Inc.",
+    []
+   ],
+   [
+    "💛👓🍌 · 2010",
+    "Despicable Me",
+    "Singin' in the Rain",
+    "Moana",
+    "Charlotte's Web",
+    []
+   ],
+   [
+    "🐰🦊🚓 · 2016",
+    "Zootopia",
+    "Interstellar",
+    "Avengers: Endgame",
+    "Inside Out",
+    []
+   ],
+   [
+    "🦸‍♂️👨‍👩‍👧‍👦🔴 · 2004",
+    "The Incredibles",
+    "Moana",
+    "Lady and the Tramp",
+    "Zootopia",
+    []
+   ]
+  ],
+  "m": [
+   [
+    "🌪️🔥💃 · 1939",
+    "Gone with the Wind",
+    "The Good, the Bad and the Ugly",
+    "Citizen Kane",
+    "Men in Black",
+    []
+   ],
+   [
+    "🌹❄️🛷 · 1941",
+    "Citizen Kane",
+    "Frankenstein",
+    "Crocodile Dundee",
+    "Rocky III",
+    []
+   ],
+   [
+    "✈️🇲🇦🎹 · 1942",
+    "Casablanca",
+    "Rocky III",
+    "Apollo 13",
+    "Ant-Man",
+    []
+   ],
+   [
+    "🎄😇🔔 · 1946",
+    "It's a Wonderful Life",
+    "Casablanca",
+    "Coco",
+    "Close Encounters of the Third Kind",
+    []
+   ],
+   [
+    "🧛🦇🏰 · 1931",
+    "Dracula",
+    "A Star Is Born",
+    "The Good, the Bad and the Ugly",
+    "Crocodile Dundee",
+    []
+   ],
+   [
+    "⚡🧟🔩 · 1931",
+    "Frankenstein",
+    "Joker",
+    "Casablanca",
+    "Citizen Kane",
+    []
+   ],
+   [
+    "🤠🔫💰 · 1966",
+    "The Good, the Bad and the Ugly",
+    "Godzilla",
+    "Kill Bill: Volume 1",
+    "Rocky III",
+    [
+     "The Good the Bad and the Ugly"
+    ]
+   ],
+   [
+    "🛸👽🎵 · 1977",
+    "Close Encounters of the Third Kind",
+    "Frankenstein",
+    "Joker",
+    "It's a Wonderful Life",
+    []
+   ],
+   [
+    "🐊🔪🇦🇺 · 1986",
+    "Crocodile Dundee",
+    "Casablanca",
+    "Beauty and the Beast",
+    "The Dark Knight",
+    []
+   ],
+   [
+    "🌹🐻🕯️ · 1991",
+    "Beauty and the Beast",
+    "The Good, the Bad and the Ugly",
+    "It's a Wonderful Life",
+    "Joker",
+    []
+   ],
+   [
+    "🕴️🕶️👽 · 1997",
+    "Men in Black",
+    "Godzilla",
+    "Apollo 13",
+    "Frankenstein",
+    []
+   ],
+   [
+    "🥊🐅🏆 · 1982",
+    "Rocky III",
+    "Close Encounters of the Third Kind",
+    "Dracula",
+    "Joker",
+    []
+   ],
+   [
+    "🐜🦸‍♂️🔬 · 2015",
+    "Ant-Man",
+    "Apollo 13",
+    "Close Encounters of the Third Kind",
+    "It's a Wonderful Life",
+    []
+   ],
+   [
+    "🎤⭐🎸 · 2018",
+    "A Star Is Born",
+    "Beauty and the Beast",
+    "The Dark Knight",
+    "Crocodile Dundee",
+    []
+   ],
+   [
+    "🃏🎭🪜 · 2019",
+    "Joker",
+    "The Dark Knight",
+    "Crocodile Dundee",
+    "Rocky III",
+    []
+   ],
+   [
+    "🧑‍🚀🌕🇺🇸 · 1995",
+    "Apollo 13",
+    "Crocodile Dundee",
+    "The Dark Knight",
+    "The Good, the Bad and the Ugly",
+    []
+   ],
+   [
+    "🦖🎥🇯🇵 · 1954",
+    "Godzilla",
+    "Joker",
+    "Close Encounters of the Third Kind",
+    "Frankenstein",
+    []
+   ],
+   [
+    "🎸🌼💀 · 2017",
+    "Coco",
+    "Close Encounters of the Third Kind",
+    "The Dark Knight",
+    "Dracula",
+    []
+   ],
+   [
+    "👰🗡️💛 · 2003",
+    "Kill Bill: Volume 1",
+    "Beauty and the Beast",
+    "The Good, the Bad and the Ugly",
+    "Men in Black",
+    [
+     "Kill Bill"
+    ]
+   ],
+   [
+    "🦇🃏🌃 · 2008",
+    "The Dark Knight",
+    "Casablanca",
+    "Ant-Man",
+    "Crocodile Dundee",
+    []
+   ]
+  ],
+  "h": [
+   [
+    "🚂🤠🔫 · 1903",
+    "The Great Train Robbery",
+    "2001: A Space Odyssey",
+    "Barbie",
+    "Lawrence of Arabia",
+    []
+   ],
+   [
+    "🤖🏙️👩 · 1927",
+    "Metropolis",
+    "2001: A Space Odyssey",
+    "Rear Window",
+    "Parasite",
+    []
+   ],
+   [
+    "🧛🐀⚰️ · 1922",
+    "Nosferatu",
+    "Metropolis",
+    "Rear Window",
+    "The Great Train Robbery",
+    []
+   ],
+   [
+    "🎬🌇🎞️ · 1950",
+    "Sunset Boulevard",
+    "Oppenheimer",
+    "2001: A Space Odyssey",
+    "Parasite",
+    []
+   ],
+   [
+    "🔭🪟🏢 · 1954",
+    "Rear Window",
+    "The Shining",
+    "Metropolis",
+    "Taxi Driver",
+    []
+   ],
+   [
+    "🌀🗼😵 · 1958",
+    "Vertigo",
+    "2001: A Space Odyssey",
+    "Sunset Boulevard",
+    "Metropolis",
+    []
+   ],
+   [
+    "🐦🏘️😱 · 1963",
+    "The Birds",
+    "The Graduate",
+    "Gladiator",
+    "Nosferatu",
+    []
+   ],
+   [
+    "👩‍🦳💍🎓 · 1967",
+    "The Graduate",
+    "The Shining",
+    "Barbie",
+    "Vertigo",
+    []
+   ],
+   [
+    "🐒🦴🚀 · 1968",
+    "2001: A Space Odyssey",
+    "Parasite",
+    "A Clockwork Orange",
+    "The Great Train Robbery",
+    [
+     "2001"
+    ]
+   ],
+   [
+    "👁️🥛🎩 · 1971",
+    "A Clockwork Orange",
+    "Sunset Boulevard",
+    "The Shining",
+    "The Birds",
+    []
+   ],
+   [
+    "🚕🌃🪞 · 1976",
+    "Taxi Driver",
+    "Metropolis",
+    "The Shining",
+    "Apocalypse Now",
+    []
+   ],
+   [
+    "🚁🌴🔥 · 1979",
+    "Apocalypse Now",
+    "Rear Window",
+    "Metropolis",
+    "The Birds",
+    []
+   ],
+   [
+    "🏨❄️🪓 · 1980",
+    "The Shining",
+    "2001: A Space Odyssey",
+    "Metropolis",
+    "The Birds",
+    []
+   ],
+   [
+    "🌧️🤖🦄 · 1982",
+    "Blade Runner",
+    "The Great Train Robbery",
+    "Taxi Driver",
+    "The Shawshank Redemption",
+    []
+   ],
+   [
+    "🔒🔨⛏️ · 1994",
+    "The Shawshank Redemption",
+    "Apocalypse Now",
+    "Vertigo",
+    "A Clockwork Orange",
+    []
+   ],
+   [
+    "🏠🪨🍑 · 2019",
+    "Parasite",
+    "Nosferatu",
+    "The Birds",
+    "Metropolis",
+    []
+   ],
+   [
+    "💣⚛️🏜️ · 2023",
+    "Oppenheimer",
+    "Parasite",
+    "Lawrence of Arabia",
+    "Gladiator",
+    []
+   ],
+   [
+    "🎀👱‍♀️💗 · 2023",
+    "Barbie",
+    "Nosferatu",
+    "Blade Runner",
+    "Sunset Boulevard",
+    []
+   ],
+   [
+    "🐪🏜️🗡️ · 1962",
+    "Lawrence of Arabia",
+    "The Shining",
+    "Barbie",
+    "Rear Window",
+    []
+   ],
+   [
+    "🏛️⚔️🐅 · 2000",
+    "Gladiator",
+    "Barbie",
+    "Nosferatu",
+    "Vertigo",
+    []
+   ]
+  ]
  }
 };
-window.TT_PIC_LEAD = {"Flags": "Which country's flag is this?", "Emoji Movies": "Which movie is this?", "Emoji TV Shows": "Which TV show is this?", "Emoji Phrases": "Which saying is this?", "Emoji Movie Characters": "Which movie character is this?"};
+window.TT_PIC_LEAD = {"Flags": "Which country's flag is this?", "Emoji Movies": "Which movie is this?", "Emoji TV Shows": "Which TV show is this?", "Emoji Phrases": "Which saying is this?", "Emoji Movie Characters": "Which movie character is this?", "Movies Through the Decades": "Which movie is this? The year is a hint."};

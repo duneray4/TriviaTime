@@ -79,6 +79,7 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{colo
 .pic{margin-top:12px;text-align:center}.pic.emoji{font-size:clamp(46px,13vw,80px);line-height:1.15;letter-spacing:.04em}
 .pic.flag svg{width:min(100%,280px);display:block;margin:0 auto;border-radius:6px;box-shadow:0 3px 0 #0003,0 0 0 1px #0002}
 .pic .big{font-size:19px}
+.pic.emoji .em{display:block}.pic.emoji .yr{display:inline-block;margin-top:6px;font-family:"Lilita One";font-size:clamp(20px,5.5vw,28px);letter-spacing:.06em;background:#14262c;color:var(--sun);border-radius:999px;padding:3px 14px 4px;line-height:1.1}
 .pic.photo{overflow:hidden;border-radius:14px}.pic.blurring img{transition:filter .15s linear}
 .pic.photo img{display:block;margin:0 auto;width:min(100%,420px);max-height:min(38vh,300px);object-fit:cover;border-radius:14px;border:3px solid #fff7ea;box-shadow:0 4px 0 #0003,0 12px 24px #0005;background:#0003}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -272,18 +273,18 @@ html{overflow-x:clip}
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1798390672"></script>
-<script src="questions-extra.js?v=1798390672"></script>
-<script src="flags.js?v=1798390672"></script>
-<script src="tunes.js?v=1798390672"></script>
-<script src="questions-picture.js?v=1798390672"></script>
-<script src="questions-photo.js?v=1798390672"></script>
-<script src="questions-daily.js?v=1798390672"></script>
-<script src="themes.js?v=1798390672"></script>
-<script src="avatars.js?v=1798390672"></script>
-<script src="firebase-config.js?v=1798390672"></script>
-<script src="multiplayer.js?v=1798390672"></script>
-<script src="feedback.js?v=1798390672"></script>
+<script src="questions.js?v=1798403857"></script>
+<script src="questions-extra.js?v=1798403857"></script>
+<script src="flags.js?v=1798403857"></script>
+<script src="tunes.js?v=1798403857"></script>
+<script src="questions-picture.js?v=1798403857"></script>
+<script src="questions-photo.js?v=1798403857"></script>
+<script src="questions-daily.js?v=1798403857"></script>
+<script src="themes.js?v=1798403857"></script>
+<script src="avatars.js?v=1798403857"></script>
+<script src="firebase-config.js?v=1798403857"></script>
+<script src="multiplayer.js?v=1798403857"></script>
+<script src="feedback.js?v=1798403857"></script>
 <script>
 {
 const Q = {};
@@ -686,7 +687,7 @@ const view = {
       <div class="qcard">
         <div class="meta"><span>${S.final ? `Final wager · ${S.bet.toLocaleString()} points` : `${esc(q.c)} · ${DIFF[q.d || S.diff].label}`}</span><span>Question ${S.qi+1} of ${S.qs.length} · <span id="secs">${Math.ceil(S.left)}</span>s</span></div>
         <h3>${esc(q.text)}</h3>
-        ${q.pic?.kind === 'emoji' ? `<div class="pic emoji">${esc(q.pic.v)}</div>` : ''}
+        ${q.pic?.kind === 'emoji' ? `<div class="pic emoji">${emojiPic(q.pic.v)}</div>` : ''}
         ${q.pic?.kind === 'photo' ? `<div class="pic photo${isBlur(q) ? ' blurring' : ''}"><img src="${esc(q.pic.v)}" alt="Mystery photo" decoding="async" ${isBlur(q) && !done ? `style="filter:blur(${blurPx()}px)"` : ''}></div>` : ''}
         ${q.pic?.kind === 'flag' ? `<div class="pic flag">${window.TT_drawFlag ? TT_drawFlag(q.pic.v) : ''}</div>` : ''}
         ${q.pic?.kind === 'tune' ? `<div class="pic"><button class="big" data-act="tune">Play the tune</button></div>` : ''}
@@ -881,6 +882,7 @@ function confetti(){
 /* ---------- game flow ---------- */
 function go(screen){ S.screen = screen; if (screen !== 'home') music.stop(); else if (ac && !document.querySelector('.ttmp')) music.start(); render(); window.scrollTo(0,0); }
 addEventListener('pointerdown', () => { if (S.screen === 'home' && !document.querySelector('.ttmp')) { audio(); setTimeout(() => S.screen === 'home' && !document.querySelector('.ttmp') && music.start(), 50); } }, {once: true});
+const emojiPic = v => { const m = String(v).match(/^(.*?)\s*·\s*(\d{4}s?)$/u); return m ? `<span class="em">${esc(m[1])}</span><span class="yr">${esc(m[2])}</span>` : esc(v); };
 const isBlur = q => !!(S.blur && !S.daily && q?.pic?.kind === 'photo');
 const blurPx = () => Math.round(22 * Math.max(0, Math.min(1, S.left / TIME)) * 10) / 10;
 function flash(ok, gain){
