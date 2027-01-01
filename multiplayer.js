@@ -1039,7 +1039,7 @@
         rs: H.tn.rounds.map(ms => ms.map(m => [m.nm[0], m.nm[1], m.w === 0 || m.w === 1 ? m.w : -1, m.bye ? 1 : 0])),
         m: cur.map(m => m.bye ? { bye: 1, p: m.p, nm: m.nm } : (({ rs, lft, ...o }) => ({ ...o, dr: m.dr || 0, ff: m.ff || 0 }))(m)) };
     }
-    if (H.ph === 'lobby' && H.mg) { const mg = {}; for (const g of MG_KEYS) if (H.mg[g] && (H.mg[g].p[0] || H.mg[g].p[1])) mg[g] = H.mg[g]; if (H.mg.bj?.p?.length) mg.bj = bjPublic(H.mg.bj); if (H.mg.cr?.p?.length) mg.cr = H.mg.cr; if (Object.keys(mg).length) st.mg = mg; }
+    if (H.ph === 'lobby' && H.mg) { const mg = {}; for (const g of MG_KEYS) if (H.mg[g] && (H.mg[g].p[0] || H.mg[g].p[1])) mg[g] = H.mg[g]; if (H.mg.bj?.p?.length) mg.bj = bjPublic(H.mg.bj); if (H.mg.cr?.p?.length) mg.cr = H.mg.cr; if (H.mg.rl?.p?.length) mg.rl = H.mg.rl; if (Object.keys(mg).length) st.mg = mg; }
     if (H.casino && H.ph === 'lobby') { casSync(); const C = H.casino, ids = [...new Set([...Object.keys(C.bank), ...Object.keys(H.pl).filter(id => H.pl[id].on)])]; st.cas = { on: C.on ? 1 : 0, r: ids.map(id => [id, String(H.pl[id]?.n || 'Player').slice(0, 16), C.bank[id] || 0, C.bi[id] || 0]) }; }
     if (H.ph === 'lobby') { st.lb = H.lb; if (H.rc) st.rc = H.rc; const tp = Object.entries(H.taps || {}).filter(([id, c]) => c > 0 && H.pl[id]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (tp.length) st.tp = tp.map(([id, c]) => [String(H.pl[id].n).slice(0, 16), c]); }
     if (H.ph === 'q' && H.lc) st.lc = H.lc;
@@ -1073,12 +1073,13 @@
   function mgApply(S, id, a) {
     if (a?.g === 'bj') return bjApply(S, id, a);
     if (a?.g === 'cr') return crApply(S, id, a);
+    if (a?.g === 'rl') return rlApply(S, id, a);
     if (!a || !MG_KEYS.includes(a.g)) return false;
     const g = a.g, st = mgSeatOf(S, g), seat = st.p.indexOf(id), other = seat >= 0 ? 1 - seat : -1;
     if (a.a === 'sit') { // one game at a time: sitting here leaves any other game
       if (seat >= 0) return false;
       const free = st.p.indexOf(''); if (free < 0) return false;
-      for (const o of [...MG_KEYS, 'bj', 'cr']) if (o !== g && S[o]?.p.includes(id)) mgLeave(S, o, id);
+      for (const o of [...MG_KEYS, 'bj', 'cr', 'rl']) if (o !== g && S[o]?.p.includes(id)) mgLeave(S, o, id);
       if (st.w != null || (!st.p[0] && !st.p[1])) Object.assign(st, mgFresh(g)); // a finished or empty game starts fresh; otherwise the newcomer carries on
       st.p[free] = id; st.nm[free] = mgName(id); st.rs = [0, 0];
       return true;
@@ -1110,6 +1111,7 @@
   function mgLeave(S, g, id) { // the seat frees up and the board stays, so someone else can take over; an empty game (or one left to the computer) resets
     if (g === 'bj') { const j = S.bj?.p.indexOf(id); if (j >= 0) bjLeave(S.bj, j); return; }
     if (g === 'cr') { const j = S.cr?.p.indexOf(id); if (j >= 0) crLeave(S.cr, j); return; }
+    if (g === 'rl') { const j = S.rl?.p.indexOf(id); if (j >= 0) rlLeave(S.rl, j); return; }
     const st = S[g], i = st.p.indexOf(id); if (i < 0) return;
     st.p[i] = ''; st.nm[i] = ''; st.rs = [0, 0];
     if (isCpu(st.p[1 - i])) { st.p[1 - i] = ''; st.nm[1 - i] = ''; }
@@ -1235,7 +1237,7 @@
     const i = st.p.indexOf(id);
     if (a.a === 'sit') {
       if (i >= 0 || bjHum(st) >= BJ_MAX) return false;
-      for (const o of [...MG_KEYS, 'cr']) if (S[o]?.p.includes(id)) mgLeave(S, o, id);
+      for (const o of [...MG_KEYS, 'cr', 'rl']) if (S[o]?.p.includes(id)) mgLeave(S, o, id);
       st.p.push(id); st.nm.push(mgName(id)); st.c.push(casChips(id, BJ_START)); st.bt.push(0); st.hd.push(''); st.sv.push(''); st.rs.push(''); st.dc.push(0);
       if (st.ph !== 'play') { if (st.ph === 'done') { bjClear(st); st.ph = 'bet'; } bjFixHouse(st); }
       st.n++; return true;
@@ -1421,7 +1423,7 @@
     st.rq = st.rq || [];
     if (a.a === 'sit') {
       if (i >= 0 || st.p.length >= BJ_MAX || isCpu(id)) return false;
-      for (const o of [...MG_KEYS, 'bj', 'cr']) if (S[o]?.p.includes(id)) mgLeave(S, o, id);
+      for (const o of [...MG_KEYS, 'bj', 'cr', 'rl']) if (S[o]?.p.includes(id)) mgLeave(S, o, id);
       st.p.push(id); st.nm.push(mgName(id)); st.c.push(casChips(id, BJ_START)); st.b.push(crBets()); st.r.push(0);
       crFix(st); st.n++; return true;
     }
@@ -1452,13 +1454,120 @@
     if (ok) st.n++;
     return ok;
   }
+  /* ---- Roulette (play chips only). American wheel (0 and 00) by default, or European (single 0), picked by the room host.
+   *      Everyone bets on the same spin; anyone at the table can spin. The house is always the computer.
+   *      Bets: straight up, splits, streets, corners, six lines, the top line / first four, columns, dozens and the even-money bets. ---- */
+  const RL_US = ['0', '28', '9', '26', '30', '11', '7', '20', '32', '17', '5', '22', '34', '15', '3', '24', '36', '13', '1', '00', '27', '10', '25', '29', '12', '8', '19', '31', '18', '6', '21', '33', '16', '4', '23', '35', '14', '2'];
+  const RL_EU = ['0', '32', '15', '19', '4', '21', '2', '25', '17', '34', '6', '27', '13', '36', '11', '30', '8', '23', '10', '5', '24', '16', '33', '1', '20', '14', '31', '9', '22', '18', '29', '7', '28', '12', '35', '3', '26'];
+  const RL_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36].map(String));
+  const RL_SPIN = 7600, RL_LAND = 6000; // the whole spin, and when the ball drops into its pocket
+  const RL_ARR = ['p', 'nm', 'c', 'b', 'r'];
+  const rlCol = n => n === '0' || n === '00' ? 'g' : RL_RED.has(n) ? 'r' : 'k';
+  const rlOpt = st => ({ max: maxOK(st?.o?.max, true) ? st.o.max : 100, w: st?.o?.w === 'eu' ? 'eu' : 'us' });
+  const rlWheel = st => rlOpt(st).w === 'eu' ? RL_EU : RL_US;
+  const rlFresh = o => ({ p: [], nm: [], c: [], b: [], r: [], ph: 'bet', res: '', rn: 0, hist: [], msg: '', o: o || { max: 100, w: 'us' }, rq: [], n: 0, t0: 0, lb: {}, sp: '' });
+  function rlNums(k, w) { // the numbers a bet covers
+    let m;
+    if ((m = k.match(/^n(00|\d{1,2})$/))) return [m[1]];
+    if ((m = k.match(/^s(00|\d{1,2})_(00|\d{1,2})$/))) return [m[1], m[2]];
+    const a = +k.slice(1), r = (x, y) => Array.from({ length: y - x + 1 }, (_, i) => String(x + i));
+    if (k === 'tl') return w === 'eu' ? ['0', '1', '2', '3'] : ['0', '00', '1', '2', '3'];
+    if (k[0] === 't') return r(a, a + 2);
+    if (k[0] === 'q') return [a, a + 1, a + 3, a + 4].map(String);
+    if (k[0] === 'l') return r(a, a + 5);
+    if (k[0] === 'c') return r(1, 36).filter(n => +n % 3 === a % 3);
+    if (k[0] === 'd') return r(12 * a - 11, 12 * a);
+    return { lo: r(1, 18), hi: r(19, 36), ev: r(1, 36).filter(n => +n % 2 === 0), od: r(1, 36).filter(n => +n % 2), rd: [...RL_RED], bk: r(1, 36).filter(n => !RL_RED.has(n)) }[k] || [];
+  }
+  const rlPay = (k, w) => k === 'tl' ? (w === 'eu' ? 8 : 6) : 36 / rlNums(k, w).length - 1; // 35, 17, 11, 8, 5, 2 or 1 to 1
+  const RL_KEYS = {};
+  function rlKeys(w) { // every spot you can bet on, for this wheel
+    if (RL_KEYS[w]) return RL_KEYS[w];
+    const K = ['0', ...(w === 'eu' ? [] : ['00'])].map(z => 'n' + z);
+    for (let n = 1; n <= 36; n++) {
+      K.push('n' + n);
+      if (n <= 33) K.push(`s${n}_${n + 3}`);
+      if (n % 3) { K.push(`s${n}_${n + 1}`); if (n <= 32) K.push('q' + n); }
+      if (n % 3 === 1) { K.push('t' + n); if (n <= 31) K.push('l' + n); }
+    }
+    K.push(...(w === 'eu' ? ['s0_1', 's0_2', 's0_3'] : ['s0_1', 's0_2', 's00_2', 's00_3', 's0_00']), 'tl', 'c1', 'c2', 'c3', 'd1', 'd2', 'd3', 'lo', 'hi', 'ev', 'od', 'rd', 'bk');
+    return RL_KEYS[w] = new Set(K);
+  }
+  const rlClean = (x, w) => { const o = {}; for (const k in x || {}) if (rlKeys(w).has(k) && x[k] > 0) o[k] = x[k]; return o; };
+  function rlLeave(st, i) {
+    const id = st.p[i];
+    if (st.ph === 'spin') rlSettleOne(st, i); else for (const k in st.b[i] || {}) st.c[i] += st.b[i][k];
+    st.rq = (st.rq || []).filter(r => r[0] !== id);
+    for (const k of RL_ARR) st[k].splice(i, 1);
+    if (!st.p.length) Object.assign(st, rlFresh(st.o));
+  }
+  function rlSettleOne(st, j) {
+    const w = rlOpt(st).w, b = st.b[j] || {}; let net = 0;
+    for (const k in b) { if (rlNums(k, w).includes(st.res)) { const x = b[k] * rlPay(k, w); st.c[j] += x + b[k]; net += x; } else net -= b[k]; }
+    st.b[j] = {}; st.r[j] = net; return net;
+  }
+  function rlSettle(st) {
+    if (st.ph !== 'spin') return;
+    st.p.forEach((_, j) => rlSettleOne(st, j));
+    const n = st.res, c = rlCol(n);
+    st.hist = [n, ...(st.hist || [])].slice(0, 14);
+    st.msg = `${n} ${c === 'g' ? 'green' : c === 'r' ? 'red' : 'black'}${n !== '0' && n !== '00' ? ` \u00B7 ${+n % 2 ? 'odd' : 'even'} \u00B7 ${+n <= 18 ? '1 to 18' : '19 to 36'}` : ''}`;
+    st.ph = 'bet';
+  }
+  function rlApply(S, id, a) {
+    S.rl = S.rl || rlFresh(); const st = S.rl, i = st.p.indexOf(id), w = rlOpt(st).w;
+    for (const k of RL_ARR) if (!Array.isArray(st[k]) || st[k].length !== st.p.length) st[k] = st.p.map((_, j) => st[k]?.[j] ?? (k === 'c' || k === 'r' ? 0 : k === 'b' ? {} : ''));
+    st.b = st.b.map(x => rlClean(x, w)); st.rq = st.rq || []; st.lb = st.lb || {};
+    if (st.ph === 'spin' && Date.now() - st.t0 > RL_SPIN + 4000) rlSettle(st); // the spinner's timer got lost (closed tab): finish the spin
+    if (a.a === 'sit') {
+      if (i >= 0 || st.p.length >= BJ_MAX || isCpu(id)) return false;
+      for (const o of [...MG_KEYS, 'bj', 'cr']) if (S[o]?.p.includes(id)) mgLeave(S, o, id);
+      st.p.push(id); st.nm.push(mgName(id)); st.c.push(casChips(id, BJ_START)); st.b.push({}); st.r.push(0);
+      st.n++; return true;
+    }
+    if (a.a !== 'rl') { if (a.a === 'up' && i >= 0) { rlLeave(st, i); st.n++; return true; } return false; }
+    const x = a.x, boss = id === myId;
+    if (boss && x === 'settle') { if (st.ph !== 'spin' || a.k !== st.rn) return false; rlSettle(st); st.n++; return true; }
+    if (boss && (x === 'ok' || x === 'deny')) {
+      const r = st.rq.find(r => r[0] === a.o); if (!r) return false;
+      st.rq = st.rq.filter(q => q !== r); const j = st.p.indexOf(r[0]);
+      if (x === 'ok' && j >= 0) { st.c[j] += r[1]; casBought(r[0], r[1]); st.msg = `${st.nm[j]} bought in for ${fmtC(r[1])} more chips.`; } else if (j >= 0) st.msg = `The host said no to ${st.nm[j]}\u2019s buy-in.`;
+      st.n++; return true;
+    }
+    if (boss && x === 'opt' && st.ph === 'bet') {
+      if (a.o === 'max' && maxOK(a.v, casOn())) st.o = { ...rlOpt(st), max: a.v };
+      else if (a.o === 'w' && (a.v === 1 || a.v === 2) && !st.b.some(b => Object.keys(b).length)) { st.o = { ...rlOpt(st), w: a.v === 2 ? 'eu' : 'us' }; st.lb = {}; st.msg = a.v === 2 ? 'European wheel: a single 0.' : 'American wheel: 0 and 00.'; }
+      else return false;
+      st.n++; return true;
+    }
+    if (i < 0) return false;
+    let ok = false;
+    const b = st.b[i], max = rlOpt(st).max;
+    if (x === 'buy') { const v = q4(a.v); if (v >= (casOn() ? 0.5 : 1) && v <= BJ_MAXBUY) { if (boss) { st.c[i] += v; casBought(id, v); st.msg = `${st.nm[i]} bought in for ${fmtC(v)} more chips.`; } else st.rq = [...st.rq.filter(r => r[0] !== id), [id, v]].slice(-BJ_MAX); ok = true; } }
+    else if (x === 'nobuy') { const L = st.rq.length; st.rq = st.rq.filter(r => r[0] !== id); ok = st.rq.length !== L; }
+    else if (st.ph !== 'bet') return false; // no more bets while the ball is rolling
+    else if (x === 'bet') { const k = a.o, v = q4(a.v); if (rlKeys(w).has(k) && chipOK(v, casOn()) && v <= st.c[i] && (b[k] || 0) + v <= max) { st.c[i] -= v; b[k] = (b[k] || 0) + v; ok = true; } }
+    else if (x === 'take') { const k = a.o; if (b[k]) { st.c[i] += b[k]; delete b[k]; ok = true; } }
+    else if (x === 'clr') { for (const k in b) { st.c[i] += b[k]; delete b[k]; ok = true; } }
+    else if (x === 'rebet') { const L = st.lb[id] || {}; for (const k in L) { if (!rlKeys(w).has(k)) continue; const need = Math.min(L[k], max) - (b[k] || 0); if (need > 0 && need <= st.c[i]) { st.c[i] -= need; b[k] = (b[k] || 0) + need; ok = true; } } }
+    else if (x === 'spin') {
+      const W = rlWheel(st); st.lb = {}; st.p.forEach((p, j) => { if (Object.keys(st.b[j]).length) st.lb[p] = { ...st.b[j] }; });
+      st.res = W[Math.random() * W.length | 0]; st.ph = 'spin'; st.t0 = Date.now(); st.rn++; st.sp = id; st.r = st.p.map(() => 0);
+      st.msg = `${st.nm[i]} spun the wheel. No more bets!`;
+      const k = st.rn; setTimeout(() => mgSend({ g: 'rl', a: 'rl', x: 'settle', k }), RL_SPIN); // runs on the host (or your own device when playing alone)
+      ok = true;
+    }
+    if (ok) st.n++;
+    return ok;
+  }
   /* ---- Casino night (a Speakeasy chip tournament): everyone starts at 0, the host hands out play chips, and blackjack + craps share each person's stack ---- */
   const casOn = () => !!(H && H.casino?.on && mode === 'host' && !mgSolo);
   const casChips = (id, dflt) => casOn() ? (H.casino.bank[id] || 0) : dflt;
   function casBought(id, v) { if (casOn()) H.casino.bi[id] = (H.casino.bi[id] || 0) + v; }
   function casSync() { // the stack at whichever table you sit at is your tournament stack
     if (!casOn() || !H.mg) return;
-    const B = H.casino.bank, bj = H.mg.bj, cr = H.mg.cr;
+    const B = H.casino.bank, bj = H.mg.bj, cr = H.mg.cr, rl = H.mg.rl;
+    if (rl) rl.p.forEach((id, j) => { B[id] = rl.c[j]; });
     if (bj) bj.p.forEach((id, j) => { if (!isCpu(id) && !bjSub(id)) B[id] = bj.c[j]; });
     if (cr) cr.p.forEach((id, j) => { B[id] = cr.c[j]; });
   }
@@ -1469,6 +1578,7 @@
     B[id] = nv; H.casino.bi[id] = (H.casino.bi[id] || 0) + d;
     const bj = H.mg?.bj, cr = H.mg?.cr, j1 = bj ? bj.p.indexOf(id) : -1, j2 = cr ? cr.p.indexOf(id) : -1;
     if (j1 >= 0) { bj.c[j1] = nv; bj.n++; } if (j2 >= 0) { cr.c[j2] = nv; cr.n++; }
+    const rl = H.mg?.rl, j3 = rl ? rl.p.indexOf(id) : -1; if (j3 >= 0) { rl.c[j3] = nv; rl.n++; }
     return true;
   }
   function casStart() {
@@ -1477,6 +1587,7 @@
     H.mg = H.mg || {}; // everyone at the tables starts the tournament at 0
     if (H.mg.bj) { H.mg.bj.c = H.mg.bj.c.map(() => 0); H.mg.bj.bt = H.mg.bj.bt.map(() => 0); H.mg.bj.rq = []; H.mg.bj.n++; }
     if (H.mg.cr) { H.mg.cr.c = H.mg.cr.c.map(() => 0); H.mg.cr.b = H.mg.cr.b.map(() => crBets()); H.mg.cr.rq = []; H.mg.cr.n++; }
+    if (H.mg.rl) { const R = H.mg.rl; if (R.ph === 'spin') rlSettle(R); R.c = R.c.map(() => 0); R.b = R.b.map(() => ({})); R.rq = []; R.lb = {}; R.n++; }
     broadcast();
   }
   function casEnd() { if (!H?.casino?.on) return; casSync(); H.casino.on = false; H.casino.end = Date.now(); broadcast(); }
@@ -2222,7 +2333,7 @@ ${regs.length ? `<h3 style="margin-top:14px">Regulars</h3><p class="muted">Every
 .ttmp .crarea.field{width:100%!important;min-height:84px;margin:6px 0 0!important;border-color:#ffd43b!important}.ttmp .crarea.field b{font-size:24px;color:#ffd43b;letter-spacing:4px}.ttmp .fnums{display:block;font:700 15px Georgia,serif;color:#fff}.ttmp .fnums i{display:inline-block;width:24px;height:24px;line-height:20px;border:2px solid #ffd43b;border-radius:50%;font-style:normal;color:#ffd43b}.ttmp .fdbl{display:block;font-size:11px;color:#ffd43b}
 .ttmp .crarea.a7{width:60%!important;margin:8px auto 0!important;min-height:60px;background:rgba(201,42,42,.85)!important;border-color:#fff!important}.ttmp .crarea.a7 b{font-size:16px}
 .ttmp .crarea.pass{width:100%!important;min-height:66px;margin:8px 0 0!important;border:3px solid #fff!important;border-radius:6px 6px 40px 40px!important}.ttmp .crarea.pass b{font-size:24px;letter-spacing:6px}
-.ttmp .crarea .crb{position:absolute;right:6px;bottom:6px;margin:0}.ttmp .crbox .crarea .crb{position:relative;right:auto;bottom:auto;margin:2px auto 0}.ttmp .crtable.vegas{padding:10px 8px;border-radius:26px}.ttmp .crlay{display:flex;flex-direction:column;gap:8px}.ttmp .crmain{display:flex;flex-direction:column;gap:6px;min-width:0}@media (min-width:700px){.ttmp .crlay{display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:start}}.ttmp .vegas .crbox{margin:4px 0 0}.ttmp .crcol{position:relative;display:flex;flex-direction:column;border-right:2px solid #fff;min-width:0}.ttmp .crcol:last-child{border-right:0}.ttmp .crcol.pton{background:rgba(255,255,255,.12)}.ttmp .crcol>.crpuck{position:absolute;top:22px;right:2px;width:22px;height:22px;font-size:8px;line-height:16px;z-index:1}.ttmp .crbox .crcol .crarea{border:0!important;border-radius:0!important;min-height:80px}.ttmp .crdcz,.ttmp .crcoz{min-height:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 1px;font-size:10px;position:relative}.ttmp .crdcz{border-bottom:1px dashed rgba(255,255,255,.55);background:rgba(0,0,0,.18)}.ttmp .crcoz{border-top:1px dashed rgba(255,255,255,.55)}.ttmp .crmine{display:block;background:#f5d76e;color:#111;border-radius:8px;padding:0 4px;font-weight:700;white-space:nowrap}.ttmp .crdot{position:absolute;top:3px;left:3px;width:7px;height:7px;border-radius:50%;background:#74c0fc}.ttmp .crspot{min-height:30px!important;padding:2px 6px!important;margin:2px 0!important;font-size:12px!important;border-radius:14px!important;background:#ffd43b!important;color:#111!important;border:2px solid #fff!important;width:auto!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.ttmp .crspot small{font-size:10px;opacity:.75}.ttmp .crspot:disabled{opacity:.6}.ttmp .crbox .crspot{padding:1px 4px!important;font-size:10px!important;min-height:24px!important;max-width:100%}.ttmp .crbox .crspot small{display:none}.ttmp .crrow{display:flex;gap:6px}.ttmp .crrow .crarea{flex:1;min-height:64px;width:auto!important;margin:0!important}.ttmp .crarea.dcbar{flex:0 0 32%!important;background:rgba(0,0,0,.35)!important;border-radius:6px!important}.ttmp .crarea.dcbar b{font-size:12px}.ttmp .crarea.comeb{border:3px solid #fff!important;border-radius:6px!important}.ttmp .crarea.comeb b{font-size:30px;letter-spacing:8px;color:#ff6b6b;text-shadow:0 1px 0 #fff}.ttmp .vegas .crarea.field{margin:0!important}.ttmp .crrow.big{align-items:stretch}.ttmp .crarea.bign{flex:0 0 18%!important;border-radius:6px!important;background:rgba(201,42,42,.35)!important}.ttmp .crarea.bign b{font-size:13px}.ttmp .crdpz{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.ttmp .vegas .crarea.dpbar{margin:0!important}.ttmp .vegas .crarea.pass{margin:0!important}.ttmp .crmain>.crspot{align-self:center}.ttmp .crprops{border:3px solid #ffd43b;border-radius:10px;padding:6px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:5px}.ttmp .crph{text-align:center;font:800 13px Georgia,serif;color:#ffd43b;letter-spacing:2px;text-transform:uppercase}.ttmp .crg2{display:grid;grid-template-columns:1fr 1fr;gap:5px}.ttmp .crg4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}@media (min-width:700px){.ttmp .crg4{grid-template-columns:1fr 1fr}}.ttmp .crarea.pr{min-height:58px;width:auto!important;margin:0!important;padding:4px 2px!important;border-radius:8px!important}.ttmp .crarea.pr b{font-size:12px;letter-spacing:0}.ttmp .crarea.pr small{font-size:10px}.ttmp .crarea.pr .crb{position:relative;right:auto;bottom:auto;width:30px;height:30px;margin:1px auto 0}.ttmp .crarea.pr .crb:empty{display:none}.ttmp .crarea.pr.s7{background:rgba(201,42,42,.85)!important}.ttmp .crdd{display:block;font-size:20px;line-height:1.1}.ttmp .crdpz>.crarea{width:100%!important}.ttmp .mgdock .crctl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px}.ttmp .mgdock .crctl>p{flex-basis:100%}.ttmp .mgdock .crctl .pu{margin:0}.ttmp .mgdock .crctl .bjtray{margin:0}.ttmp .mgdock .crctl .pu button{min-height:44px;margin:0}.ttmp .mgdock .crroll{min-height:48px!important;font-size:18px!important}@media (max-width:520px){.ttmp .mgdock .crctl .bjtray .bjchip{width:40px;height:40px}}.ttmp .crstack{position:relative;display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.45);border:2px solid #d4af37;font-size:15px}.ttmp .crstack b{color:#f5d76e;font-size:18px}.ttmp .crstack.pop{animation:crpop .5s ease-out}@keyframes crpop{40%{transform:scale(1.25);box-shadow:0 0 18px #ffd43b}}.ttmp .crplus{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-weight:900;color:#8ce99a;font-size:20px;text-shadow:0 2px 4px #000;animation:crplus 1.4s ease-out forwards;pointer-events:none;white-space:nowrap}@keyframes crplus{to{transform:translate(-50%,-46px);opacity:0}}.ttmp .crfly{position:fixed;z-index:10001;pointer-events:none;width:28px;height:28px}.ttmp .crfly .bjchip{width:28px;height:28px}.ttmp .rebet{background:#2f9e44!important;color:#fff!important}.ttmp .crplus.minus{color:#ff8787}.ttmp .crstack.lose{animation:crlose .5s ease-out}@keyframes crlose{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}50%{box-shadow:0 0 14px #fa5252}}.ttmp .d3wrap{position:fixed;left:0;right:0;top:22%;z-index:10000;display:flex;justify-content:center;pointer-events:auto;animation:d3in .2s ease-out}.ttmp .d3wrap.out{opacity:0;transition:opacity .35s}@keyframes d3in{from{opacity:0}}.ttmp .d3felt{position:relative;width:min(92vw,520px);height:150px;border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#22a862,#0b5d32 80%);border:8px solid #6b4423;box-shadow:inset 0 0 0 2px #d4af37,0 12px 40px rgba(0,0,0,.65);overflow:hidden;perspective:600px}.ttmp .d3die{position:absolute;left:0;top:30px;width:64px;height:64px;transform-style:preserve-3d}.ttmp .d3cube{position:relative;width:64px;height:64px;transform-style:preserve-3d}.ttmp .d3f{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;gap:2px;border-radius:12px;background:radial-gradient(circle at 30% 25%,#ff6b6b,#c92a2a 60%,#8a1414);box-shadow:inset 0 0 6px rgba(0,0,0,.45);backface-visibility:hidden}.ttmp .d3f i{border-radius:50%;margin:2px}.ttmp .d3f i.on{background:#fff;box-shadow:inset 0 2px 2px rgba(0,0,0,.35)}.ttmp .d3f1{transform:translateZ(32px)}.ttmp .d3f6{transform:rotateY(180deg) translateZ(32px)}.ttmp .d3f2{transform:rotateY(90deg) translateZ(32px)}.ttmp .d3f5{transform:rotateY(-90deg) translateZ(32px)}.ttmp .d3f3{transform:rotateX(90deg) translateZ(32px)}.ttmp .d3f4{transform:rotateX(-90deg) translateZ(32px)}.ttmp .d3tot{position:absolute;right:12px;top:8px;font:900 30px/1 Georgia,serif;color:#ffd43b;text-shadow:0 2px 6px #000;opacity:0;transform:scale(.4);transition:all .25s ease-out}.ttmp .d3tot.on{opacity:1;transform:scale(1)}.ttmp .crnote{margin:0;font-size:11px;opacity:.8;text-align:center}
+.ttmp .crarea .crb{position:absolute;right:6px;bottom:6px;margin:0}.ttmp .crbox .crarea .crb{position:relative;right:auto;bottom:auto;margin:2px auto 0}.ttmp .crtable.vegas{padding:10px 8px;border-radius:26px}.ttmp .crlay{display:flex;flex-direction:column;gap:8px}.ttmp .crmain{display:flex;flex-direction:column;gap:6px;min-width:0}@media (min-width:700px){.ttmp .crlay{display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:start}}.ttmp .vegas .crbox{margin:4px 0 0}.ttmp .crcol{position:relative;display:flex;flex-direction:column;border-right:2px solid #fff;min-width:0}.ttmp .crcol:last-child{border-right:0}.ttmp .crcol.pton{background:rgba(255,255,255,.12)}.ttmp .crcol>.crpuck{position:absolute;top:22px;right:2px;width:22px;height:22px;font-size:8px;line-height:16px;z-index:1}.ttmp .crbox .crcol .crarea{border:0!important;border-radius:0!important;min-height:80px}.ttmp .crdcz,.ttmp .crcoz{min-height:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 1px;font-size:10px;position:relative}.ttmp .crdcz{border-bottom:1px dashed rgba(255,255,255,.55);background:rgba(0,0,0,.18)}.ttmp .crcoz{border-top:1px dashed rgba(255,255,255,.55)}.ttmp .crmine{display:block;background:#f5d76e;color:#111;border-radius:8px;padding:0 4px;font-weight:700;white-space:nowrap}.ttmp .crdot{position:absolute;top:3px;left:3px;width:7px;height:7px;border-radius:50%;background:#74c0fc}.ttmp .crspot{min-height:30px!important;padding:2px 6px!important;margin:2px 0!important;font-size:12px!important;border-radius:14px!important;background:#ffd43b!important;color:#111!important;border:2px solid #fff!important;width:auto!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important}.ttmp .crspot small{font-size:10px;opacity:.75}.ttmp .crspot:disabled{opacity:.6}.ttmp .crbox .crspot{padding:1px 4px!important;font-size:10px!important;min-height:24px!important;max-width:100%}.ttmp .crbox .crspot small{display:none}.ttmp .crrow{display:flex;gap:6px}.ttmp .crrow .crarea{flex:1;min-height:64px;width:auto!important;margin:0!important}.ttmp .crarea.dcbar{flex:0 0 32%!important;background:rgba(0,0,0,.35)!important;border-radius:6px!important}.ttmp .crarea.dcbar b{font-size:12px}.ttmp .crarea.comeb{border:3px solid #fff!important;border-radius:6px!important}.ttmp .crarea.comeb b{font-size:30px;letter-spacing:8px;color:#ff6b6b;text-shadow:0 1px 0 #fff}.ttmp .vegas .crarea.field{margin:0!important}.ttmp .crrow.big{align-items:stretch}.ttmp .crarea.bign{flex:0 0 18%!important;border-radius:6px!important;background:rgba(201,42,42,.35)!important}.ttmp .crarea.bign b{font-size:13px}.ttmp .crdpz{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.ttmp .vegas .crarea.dpbar{margin:0!important}.ttmp .vegas .crarea.pass{margin:0!important}.ttmp .crmain>.crspot{align-self:center}.ttmp .crprops{border:3px solid #ffd43b;border-radius:10px;padding:6px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:5px}.ttmp .crph{text-align:center;font:800 13px Georgia,serif;color:#ffd43b;letter-spacing:2px;text-transform:uppercase}.ttmp .crg2{display:grid;grid-template-columns:1fr 1fr;gap:5px}.ttmp .crg4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}@media (min-width:700px){.ttmp .crg4{grid-template-columns:1fr 1fr}}.ttmp .crarea.pr{min-height:58px;width:auto!important;margin:0!important;padding:4px 2px!important;border-radius:8px!important}.ttmp .crarea.pr b{font-size:12px;letter-spacing:0}.ttmp .crarea.pr small{font-size:10px}.ttmp .crarea.pr .crb{position:relative;right:auto;bottom:auto;width:30px;height:30px;margin:1px auto 0}.ttmp .crarea.pr .crb:empty{display:none}.ttmp .crarea.pr.s7{background:rgba(201,42,42,.85)!important}.ttmp .crdd{display:block;font-size:20px;line-height:1.1}.ttmp .crdpz>.crarea{width:100%!important}.ttmp .mgdock .crctl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px}.ttmp .mgdock .crctl>p{flex-basis:100%}.ttmp .mgdock .crctl .pu{margin:0}.ttmp .mgdock .crctl .bjtray{margin:0}.ttmp .mgdock .crctl .pu button{min-height:44px;margin:0}.ttmp .mgdock .crroll{min-height:48px!important;font-size:18px!important}@media (max-width:520px){.ttmp .mgdock .crctl .bjtray .bjchip{width:40px;height:40px}}.ttmp .crstack{position:relative;display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.45);border:2px solid #d4af37;font-size:15px}.ttmp .crstack b{color:#f5d76e;font-size:18px}.ttmp .crstack.pop{animation:crpop .5s ease-out}@keyframes crpop{40%{transform:scale(1.25);box-shadow:0 0 18px #ffd43b}}.ttmp .crplus{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-weight:900;color:#8ce99a;font-size:20px;text-shadow:0 2px 4px #000;animation:crplus 1.4s ease-out forwards;pointer-events:none;white-space:nowrap}@keyframes crplus{to{transform:translate(-50%,-46px);opacity:0}}.ttmp .crfly{position:fixed;z-index:10001;pointer-events:none;width:28px;height:28px}.ttmp .crfly .bjchip{width:28px;height:28px}.ttmp .rebet{background:#2f9e44!important;color:#fff!important}.ttmp .crplus.minus{color:#ff8787}.ttmp .crstack.lose{animation:crlose .5s ease-out}@keyframes crlose{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}50%{box-shadow:0 0 14px #fa5252}}.ttmp .d3wrap{position:fixed;left:0;right:0;top:22%;z-index:10000;display:flex;justify-content:center;pointer-events:auto;animation:d3in .2s ease-out}.ttmp .d3wrap.out{opacity:0;transition:opacity .35s}@keyframes d3in{from{opacity:0}}.ttmp .d3felt{position:relative;width:min(92vw,520px);height:150px;border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#22a862,#0b5d32 80%);border:8px solid #6b4423;box-shadow:inset 0 0 0 2px #d4af37,0 12px 40px rgba(0,0,0,.65);overflow:hidden;perspective:600px}.ttmp .d3die{position:absolute;left:0;top:30px;width:64px;height:64px;transform-style:preserve-3d}.ttmp .d3cube{position:relative;width:64px;height:64px;transform-style:preserve-3d}.ttmp .d3f{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;gap:2px;border-radius:12px;background:radial-gradient(circle at 30% 25%,#ff6b6b,#c92a2a 60%,#8a1414);box-shadow:inset 0 0 6px rgba(0,0,0,.45);backface-visibility:hidden}.ttmp .d3f i{border-radius:50%;margin:2px}.ttmp .d3f i.on{background:#fff;box-shadow:inset 0 2px 2px rgba(0,0,0,.35)}.ttmp .d3f1{transform:translateZ(32px)}.ttmp .d3f6{transform:rotateY(180deg) translateZ(32px)}.ttmp .d3f2{transform:rotateY(90deg) translateZ(32px)}.ttmp .d3f5{transform:rotateY(-90deg) translateZ(32px)}.ttmp .d3f3{transform:rotateX(90deg) translateZ(32px)}.ttmp .d3f4{transform:rotateX(-90deg) translateZ(32px)}.ttmp .d3tot{position:absolute;right:12px;top:8px;font:900 30px/1 Georgia,serif;color:#ffd43b;text-shadow:0 2px 6px #000;opacity:0;transform:scale(.4);transition:all .25s ease-out}.ttmp .d3tot.on{opacity:1;transform:scale(1)}.ttmp .rltable{margin:6px 0 10px;padding:12px 10px 14px;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#1f9a58,#0b5d32 80%);border:10px solid #6b4423;box-shadow:inset 0 0 0 2px #d4af37,0 8px 22px rgba(0,0,0,.5);color:#fff}.ttmp .rltop{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.ttmp .rlwheel{position:relative;width:min(86vw,330px,46vh);min-width:240px;aspect-ratio:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}.ttmp .rlsvg{display:block;width:100%;height:100%}.ttmp .rlnum text{fill:#fff;font:800 9.5px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}.ttmp .rlres{position:absolute;right:-4px;bottom:-4px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #d4af37;box-shadow:0 4px 10px rgba(0,0,0,.6);animation:rlpop .45s ease-out}.ttmp .rlres b{font:900 24px Georgia,serif;color:#fff}.ttmp .rlres.r{background:#c92a2a}.ttmp .rlres.k{background:#111}.ttmp .rlres.g{background:#2b8a3e}@keyframes rlpop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}}.ttmp .rlhist{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:330px}.ttmp .rlhist small{font:700 12px Georgia,serif;color:#f5d76e;letter-spacing:1px;text-transform:uppercase}.ttmp .rlhist>div{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}.ttmp .rlhn{min-width:26px;padding:2px 4px;border-radius:6px;text-align:center;font:800 13px system-ui,sans-serif;border:1px solid rgba(255,255,255,.4)}.ttmp .rlhn.r{background:#c92a2a}.ttmp .rlhn.k{background:#111}.ttmp .rlhn.g{background:#2b8a3e}.ttmp .rlhn.last{outline:2px solid #ffd43b;transform:scale(1.12)}.ttmp .rlboard{display:grid;grid-template-columns:42px minmax(0,1fr) 46px;grid-template-areas:"z n c" ". d ." ". o .";border:2px solid #fff;border-radius:6px 6px 6px 6px;background:rgba(0,0,0,.08);max-width:720px;margin:0 auto;user-select:none}.ttmp .rlzeros{grid-area:z;display:flex;flex-direction:column;position:relative}.ttmp .rlzeros .rlc{flex:1}.ttmp .rlnums{grid-area:n;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(3,46px);position:relative}.ttmp .rlnums .rlc{grid-column:var(--hc);grid-row:var(--hr)}.ttmp .rlcols{grid-area:c;display:flex;flex-direction:column}.ttmp .rlcols .rlc{flex:1;font-size:10px}.ttmp .rldoz{grid-area:d;display:flex}.ttmp .rlout{grid-area:o;display:flex}.ttmp .rldoz .rlc,.ttmp .rlout .rlc{flex:1;min-height:40px!important}.ttmp .rlc{position:relative;display:flex;align-items:center;justify-content:center;margin:0!important;padding:0!important;min-height:0!important;width:auto!important;border:1px solid rgba(255,255,255,.85)!important;border-radius:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font:800 13px Georgia,serif;letter-spacing:.5px;text-transform:uppercase;transition:background .15s}.ttmp .rlc b{font:900 17px Georgia,serif}.ttmp .rlc.r{background:linear-gradient(#d63a3a,#a51f1f)!important}.ttmp .rlc.k{background:linear-gradient(#2a2a2a,#0d0d0d)!important}.ttmp .rlc.g{background:linear-gradient(#37b24d,#1e7b34)!important}.ttmp .rlc.z b{font-size:20px}.ttmp .rlc:disabled{opacity:1;cursor:default}.ttmp .rlc:not(:disabled):active{filter:brightness(1.3)}.ttmp .rlc.win{box-shadow:inset 0 0 0 3px #ffd43b,0 0 16px #ffd43b!important;z-index:1;animation:rlwin 1.2s ease-in-out 3}@keyframes rlwin{50%{filter:brightness(1.5)}}.ttmp .rldia{display:inline-block;width:22px;height:22px;transform:rotate(45deg);border:2px solid #fff}.ttmp .rldia.r{background:#c92a2a}.ttmp .rldia.k{background:#111}.ttmp .rlh{position:absolute;left:calc(var(--hx) * 1%);top:calc(var(--hy) * 1%);width:22px!important;height:22px!important;margin:-11px 0 0 -11px!important;padding:0!important;min-height:0!important;border-radius:50%!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:2}.ttmp .rlh::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.28)}.ttmp .rlh.has{z-index:3}.ttmp .rlh.has::after{display:none}.ttmp .rlh:disabled{cursor:default}.ttmp .rlbet{position:absolute;left:50%;top:50%;width:26px!important;height:26px!important;border-width:3px!important;transform:translate(-50%,-50%);pointer-events:none;z-index:2;box-shadow:0 0 0 1px var(--c),0 2px 4px rgba(0,0,0,.7)!important}.ttmp .rlbet span{width:auto!important;min-width:16px;height:16px!important;padding:0 2px;border-radius:8px!important;font:900 9px/1 system-ui,sans-serif!important;border-width:1px!important}.ttmp .rlc .rlbet{left:auto;right:-2px;top:auto;bottom:-4px;transform:none}.ttmp .rlo{position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#74c0fc;box-shadow:0 0 0 1px #fff}.ttmp .rlctl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px}.ttmp .rlctl .pu,.ttmp .rlctl .bjtray{margin:0}.ttmp .rlctl .crstack small{font-size:12px;opacity:.8}.ttmp .rlspin{min-height:52px!important;font-size:19px!important;background:linear-gradient(#ffd43b,#f08c00)!important;color:#1a1200!important;border:2px solid #fff3b0!important}.ttmp .mgdock .rlctl .bjchip{width:42px;height:42px}@media (max-width:620px){.ttmp .rlboard{grid-template-columns:36px 40px minmax(0,1fr);grid-template-areas:". . z" "o d n" ". . c";max-width:360px}.ttmp .rlzeros{flex-direction:row-reverse;height:44px}.ttmp .rlnums{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(12,38px)}.ttmp .rlnums .rlc{grid-column:var(--vc);grid-row:var(--vr)}.ttmp .rlh{left:calc(var(--vx) * 1%);top:calc(var(--vy) * 1%)}.ttmp .rlcols{flex-direction:row-reverse;height:40px}.ttmp .rldoz,.ttmp .rlout{flex-direction:column}.ttmp .rldoz .rlc,.ttmp .rlout .rlc{min-height:0!important;writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px}.ttmp .rlout .rlc .rldia{width:16px;height:16px}.ttmp .rldoz .rlc .rlbet,.ttmp .rlout .rlc .rlbet{transform:rotate(180deg)}}.ttmp .crnote{margin:0;font-size:11px;opacity:.8;text-align:center}
 .ttmp .mgdock{max-width:760px;margin:0 auto;padding:6px 12px 8px;background:rgba(16,12,44,.97);border-top:2px solid #d4af37;box-shadow:0 -6px 18px rgba(0,0,0,.45)}.ttmp .mgdock[hidden]{display:none}.ttmp .mgdock p{margin:2px 0;font-size:14px}.ttmp .mgdock .pu{margin:4px 0}.ttmp .mgdock .bjtray{margin:2px 0;gap:6px}.ttmp .mgdock .bjtray .bjchip{width:44px;height:44px}.ttmp .mgdock .bjdeal,.ttmp .mgdock .crroll{min-height:50px;font-size:19px}.ttmp .mgdock .bjact button{min-height:48px}.ttmp .mgdock .mgs{margin:2px 0}
 .ttmp .bjtable{position:relative;margin:6px 0 10px;padding:14px 10px 16px;border-radius:24px 24px 50% 50%/24px 24px 70px 70px;background:radial-gradient(ellipse at 50% 30%,#1f9a58 0%,#0f6b3a 55%,#09482a 100%);border:10px solid #6b4423;box-shadow:inset 0 0 0 2px #d4af37,inset 0 0 40px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.5);color:#fff}
 .ttmp .bjdealer{text-align:center;padding-bottom:6px}.ttmp .bjlbl{font-weight:800;font-size:14px;letter-spacing:.3px;margin-bottom:4px}.ttmp .bjlbl small{font-weight:500;opacity:.85}
@@ -2736,7 +2847,7 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
     }
   }
   /* lobby mini games, player side */
-  const MG_ICON = { cr: '\u{1F3B2}', ttt: '\u274C\u2B55', c4: '\u{1F534}\u{1F7E1}', ck: '\u26AB\u{1F534}', ch: '\u265E', db: '\u{1F532}', man: '\u{1F95C}', bs: '\u{1F6A2}', mm: '\u{1F3B4}', rps: '\u270A\u270B', hl: '\u2195\uFE0F', hm: '\u{1F524}', ws: '\u{1F500}', rd: '\u26A1', bj: '\u2660\uFE0F\u2665\uFE0F' };
+  const MG_ICON = { rl: '\u{1F3A1}', cr: '\u{1F3B2}', ttt: '\u274C\u2B55', c4: '\u{1F534}\u{1F7E1}', ck: '\u26AB\u{1F534}', ch: '\u265E', db: '\u{1F532}', man: '\u{1F95C}', bs: '\u{1F6A2}', mm: '\u{1F3B4}', rps: '\u270A\u270B', hl: '\u2195\uFE0F', hm: '\u{1F524}', ws: '\u{1F500}', rd: '\u26A1', bj: '\u2660\uFE0F\u2665\uFE0F' };
   const CH_GLYPH = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F' };
   let mgSolo = false; const LOC = {}; // solo "vs computer" games live only on this device
   const mgView = () => mgSolo ? { ph: 'lobby', mg: LOC } : view;
@@ -2762,15 +2873,18 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
       const st = G[g], p = st?.p || ['', ''], mine = p.indexOf(myId), n = p.filter(Boolean).length;
       const status = !n ? 'Tap to play' : n === 1 ? (mine >= 0 ? 'Waiting for someone\u2026' : `${nmOf(st, p[0] ? 0 : 1)} is waiting. Tap to join!`) : `${nmOf(st, 0)} vs ${nmOf(st, 1)}${st.w != null ? ' (done)' : ''}`;
       return `<button type="button" class="mgt${me.mgOpen === g ? ' on' : ''}" data-a="mgopen" data-g="${g}"><span class="mgic">${MG_ICON[g]}</span><b>${MG[g].name}</b><small>${status}</small></button>`;
-    }).filter(() => !s.cas?.on).join('') + (() => { const n = (G.cr?.p || []).length; return `<button type="button" class="mgt${me.mgOpen === 'cr' ? ' on' : ''}" data-a="mgopen" data-g="cr"><span class="mgic">${MG_ICON.cr}</span><b>Craps</b><small>${G.cr?.p?.includes(myId) ? 'You\u2019re at the table' : n ? n + ' at the table. Tap to join!' : 'Tap to play'}</small></button>`; })() + (() => { const n = (G.bj?.p || []).filter(x => !isCpu(x)).length; return `<button type="button" class="mgt${me.mgOpen === 'bj' ? ' on' : ''}" data-a="mgopen" data-g="bj"><span class="mgic">${MG_ICON.bj}</span><b>Blackjack</b><small>${G.bj?.p?.includes(myId) ? 'You\u2019re at the table' : n ? n + ' at the table. Tap to sit!' : 'Tap to sit'}</small></button>`; })();
+    }).filter(() => !s.cas?.on).join('') + (() => { const n = (G.cr?.p || []).length; return `<button type="button" class="mgt${me.mgOpen === 'cr' ? ' on' : ''}" data-a="mgopen" data-g="cr"><span class="mgic">${MG_ICON.cr}</span><b>Craps</b><small>${G.cr?.p?.includes(myId) ? 'You\u2019re at the table' : n ? n + ' at the table. Tap to join!' : 'Tap to play'}</small></button>`; })() + (() => { const n = (G.rl?.p || []).length; return `<button type="button" class="mgt${me.mgOpen === 'rl' ? ' on' : ''}" data-a="mgopen" data-g="rl"><span class="mgic">${MG_ICON.rl}</span><b>Roulette</b><small>${G.rl?.p?.includes(myId) ? 'You\u2019re at the table' : n ? n + ' at the table. Tap to join!' : 'Tap to play'}</small></button>`; })() + (() => { const n = (G.bj?.p || []).filter(x => !isCpu(x)).length; return `<button type="button" class="mgt${me.mgOpen === 'bj' ? ' on' : ''}" data-a="mgopen" data-g="bj"><span class="mgic">${MG_ICON.bj}</span><b>Blackjack</b><small>${G.bj?.p?.includes(myId) ? 'You\u2019re at the table' : n ? n + ' at the table. Tap to sit!' : 'Tap to sit'}</small></button>`; })();
     let panel = '';
     const g = me.mgOpen;
     const bjRq = mode === 'host' && !mgSolo && g !== 'bj' ? (G.bj?.rq || []).filter(r => G.bj.p.includes(r[0])) : [];
     const crRq = mode === 'host' && !mgSolo && g !== 'cr' ? (G.cr?.rq || []).filter(r => G.cr.p.includes(r[0])) : [];
+    const rlRq = mode === 'host' && !mgSolo && g !== 'rl' ? (G.rl?.rq || []).filter(r => G.rl.p.includes(r[0])) : [];
+    if (rlRq.length) panel += `<div class="bjapprove"><b>\u{1F3A1} Roulette buy-in requests</b>${rlRq.map(([id, v]) => `<div class="mrow"><span>${esc(G.rl.nm[G.rl.p.indexOf(id)])} wants <b>${fmtC(v)}</b> chips</span><button type="button" data-a="mgrl" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgrl" data-x="deny" data-o="${esc(id)}">No</button></div>`).join('')}</div>`;
     if (crRq.length) panel += `<div class="bjapprove"><b>\u{1F3B2} Craps buy-in requests</b>${crRq.map(([id, v]) => `<div class="mrow"><span>${esc(G.cr.nm[G.cr.p.indexOf(id)])} wants <b>${fmtC(v)}</b> chips</span><button type="button" data-a="mgcr" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgcr" data-x="deny" data-o="${esc(id)}">No</button></div>`).join('')}</div>`;
     if (bjRq.length) panel += `<div class="bjapprove"><b>\u{1F0CF} Blackjack buy-in requests</b>${bjRq.map(([id, v]) => `<div class="mrow"><span>${esc(G.bj.nm[G.bj.p.indexOf(id)])} wants <b>${fmtC(v)}</b> chips</span><button type="button" data-a="mgbj" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgbj" data-x="deny" data-o="${esc(id)}">No</button></div>`).join('')}</div>`;
     if (g === 'bj') panel += bjHTML(G.bj);
     else if (g === 'cr') panel += crHTML(G.cr);
+    else if (g === 'rl') panel += rlHTML(G.rl);
     else if (g && MG[g]) {
       const st = G[g] || { p: ['', ''], nm: ['', ''], ...MG[g].init(), t: 0, n: 0 }, seat = st.p.indexOf(myId), full = st.p[0] && st.p[1];
       if (me.mgN !== g + st.n) { me.mgN = g + st.n; me.mgSel = null; }
@@ -2779,7 +2893,7 @@ ${s.cp ? `<div class="card catch"><p class="muted">${esc(s.cp[0])} says:</p><p c
       if (myTurn && g === 'ck' && st.j >= 0) sel = st.j;
       if (myTurn && sel != null && (g === 'ck' || g === 'ch')) targets = MG[g].legal(st, st.t).filter(m => m[0] === sel).map(m => m[1]);
       const marks = MG[g].marks, who = i => st.p[i] ? `${nmOf(st, i)}${st.p[i] === myId ? ' (you)' : ''}` : '<span class="muted">empty seat</span>';
-      const elsewhere = [...MG_KEYS, 'bj', 'cr'].find(o => o !== g && G[o]?.p?.includes(myId)), rs = st.rs || [0, 0], other = seat >= 0 ? 1 - seat : -1;
+      const elsewhere = [...MG_KEYS, 'bj', 'cr', 'rl'].find(o => o !== g && G[o]?.p?.includes(myId)), rs = st.rs || [0, 0], other = seat >= 0 ? 1 - seat : -1;
       const status = !full ? (seat >= 0 ? (st.lft && st.n > 0 && st.w == null ? 'Your opponent left. Waiting for someone to take their seat and carry on.' : 'Waiting for an opponent.') : st.n > 0 && st.w == null ? 'A player left. Take the seat to carry on their game!' : 'A seat is free.')
         : st.w === 'd' ? 'It\u2019s a draw!' : st.w != null ? (st.p[st.w] === myId ? 'You win! \u{1F389}' : `${nmOf(st, st.w)} wins!`)
         : MG[g].status ? MG[g].status(st, seat) : myTurn ? `Your turn${st.chk ? ' (you\u2019re in check!)' : ''}${g === 'ck' && st.j >= 0 ? '. Keep jumping!' : ''}` : `${nmOf(st, st.t)}\u2019s turn${st.chk ? ' (in check)' : ''}`;
@@ -2977,13 +3091,190 @@ ${area('ac', 'Any Craps', '2, 3 or 12 \u00B7 7 to 1', 'pr s7')}
     mgRender(mgView());
     if (a === 'mgopen') mgScroll();
   }
+  /* Roulette, player side: the wheel is drawn once per wheel type; a small animator turns it and moves the ball from the time the spin was first seen here */
+  const RL_SVG = {}, rlSeen = new Map(), RL_R = { track: 133, pocket: 101, rim: 150 };
+  let rlCur = null, rlRaf = 0, rlLast = { rn: -1, landed: false, ticks: 0 };
+  function rlWheelSVG(w) {
+    if (RL_SVG[w]) return RL_SVG[w];
+    const W = w === 'eu' ? RL_EU : RL_US, N = W.length, h = 180 / N, P = (r, a) => { const t = (a - 90) * Math.PI / 180; return [(r * Math.cos(t)).toFixed(2), (r * Math.sin(t)).toFixed(2)]; };
+    const wedge = (r1, r2, a1, a2) => { const [x1, y1] = P(r2, a1), [x2, y2] = P(r2, a2), [x3, y3] = P(r1, a2), [x4, y4] = P(r1, a1); return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`; };
+    const fill = { r: 'url(#rlR)', k: 'url(#rlK)', g: 'url(#rlG)' };
+    let pockets = '', nums = '', frets = '';
+    W.forEach((n, k) => {
+      const a = k * 360 / N;
+      pockets += `<path d="${wedge(92, 122, a - h, a + h)}" fill="${fill[rlCol(n)]}"/>`;
+      pockets += `<path d="${wedge(92, 104, a - h, a + h)}" fill="rgba(0,0,0,.28)"/>`; // the pocket floor is a little darker
+      const [tx, ty] = P(113, a); nums += `<text x="${tx}" y="${ty}" transform="rotate(${a} ${tx} ${ty})">${n}</text>`;
+      const [fx1, fy1] = P(92, a - h), [fx2, fy2] = P(122, a - h); frets += `<line x1="${fx1}" y1="${fy1}" x2="${fx2}" y2="${fy2}"/>`;
+    });
+    const arms = [0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><rect x="-3.2" y="-46" width="6.4" height="36" rx="3" fill="url(#rlGold)"/><circle cx="0" cy="-47" r="5.5" fill="url(#rlGold)"/></g>`).join('');
+    const defl = Array.from({ length: 8 }, (_, k) => { const a = k * 45 + 22.5, [x, y] = P(RL_R.track - 8, a); return `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 -7L4 0L0 7L-4 0Z" fill="url(#rlGold)" stroke="#5c4410" stroke-width=".6"/>`; }).join('');
+    return RL_SVG[w] = `<svg class="rlsvg" id="tt-rlw" viewBox="-160 -160 320 320" aria-hidden="true"><defs>
+<radialGradient id="rlWood" cx="50%" cy="40%" r="60%"><stop offset="70%" stop-color="#7a4a22"/><stop offset="92%" stop-color="#4a2a10"/><stop offset="100%" stop-color="#2b1606"/></radialGradient>
+<radialGradient id="rlTrack" cx="50%" cy="50%" r="50%"><stop offset="78%" stop-color="#2a1a0c"/><stop offset="88%" stop-color="#8a5a2e"/><stop offset="96%" stop-color="#3a2210"/></radialGradient>
+<radialGradient id="rlCone" cx="45%" cy="38%" r="65%"><stop offset="0%" stop-color="#d9a35c"/><stop offset="55%" stop-color="#9c6428"/><stop offset="100%" stop-color="#5a3310"/></radialGradient>
+<linearGradient id="rlGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="45%" stop-color="#d4af37"/><stop offset="100%" stop-color="#7a5a12"/></linearGradient>
+<linearGradient id="rlR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e03131"/><stop offset="100%" stop-color="#9b1010"/></linearGradient>
+<linearGradient id="rlK" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b2b2b"/><stop offset="100%" stop-color="#050505"/></linearGradient>
+<linearGradient id="rlG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2f9e44"/><stop offset="100%" stop-color="#0b5d1e"/></linearGradient>
+<radialGradient id="rlBall" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="60%" stop-color="#e8e8e8"/><stop offset="100%" stop-color="#8a8a8a"/></radialGradient>
+<radialGradient id="rlShine" cx="50%" cy="20%" r="70%"><stop offset="0%" stop-color="rgba(255,255,255,.22)"/><stop offset="60%" stop-color="rgba(255,255,255,0)"/></radialGradient>
+</defs>
+<circle r="${RL_R.rim + 8}" fill="url(#rlWood)"/><circle r="${RL_R.rim}" fill="url(#rlTrack)"/>
+<circle r="${RL_R.rim}" fill="none" stroke="#d4af37" stroke-width="1.5" opacity=".7"/><circle r="124" fill="#1a0f05"/>
+${defl}
+<g id="tt-rlrot"><g class="rlpk">${pockets}</g><g class="rlfret" stroke="url(#rlGold)" stroke-width="1.4">${frets}</g>
+<circle r="122" fill="none" stroke="url(#rlGold)" stroke-width="1.6"/><circle r="104" fill="none" stroke="url(#rlGold)" stroke-width="1"/>
+<g class="rlnum">${nums}</g>
+<circle r="92" fill="url(#rlCone)" stroke="url(#rlGold)" stroke-width="2"/><circle r="70" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="8"/>
+${arms}<circle r="13" fill="url(#rlGold)" stroke="#5c4410" stroke-width="1"/><circle r="5" fill="#fff3b0"/></g>
+<circle r="${RL_R.rim}" fill="url(#rlShine)" pointer-events="none"/>
+<circle id="tt-rlshadow" r="6" fill="rgba(0,0,0,.45)"/><circle id="tt-rlball" r="6" fill="url(#rlBall)"/>
+</svg>`;
+  }
+  const rlRest = rn => (rn * 137.508) % 360; // where the wheel stops after spin rn
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  function rlPose(st, now) { // the wheel's angle and the ball's angle and radius at this moment
+    const W = rlWheel(st), N = W.length, idx = Math.max(0, W.indexOf(st.res || '0')), pa = idx * 360 / N;
+    const seen = rlSeen.get(st.rn), t = seen == null ? Infinity : now - seen;
+    const A0 = rlRest(st.rn - 1), A1 = rlRest(st.rn), span = ((A1 - A0) % 360 + 360) % 360 + 720;
+    if (!st.rn || t >= RL_SPIN) return { w: A1, b: A1 + pa, r: RL_R.pocket, moving: false, landed: true };
+    const wa = A0 + span * ease(Math.min(1, t / RL_SPIN));
+    if (t >= RL_LAND) return { w: wa, b: wa + pa, r: RL_R.pocket, moving: true, landed: true };
+    const wl = A0 + span * ease(RL_LAND / RL_SPIN), land = wl + pa, s = t / RL_LAND;
+    const b = land + 360 * 7 * (1 - ease(s)) + 360 * 2 * (1 - s); // the ball runs the other way round and slows down
+    let r = RL_R.track;
+    if (s > .6) { const q = (s - .6) / .4; r = RL_R.track - (RL_R.track - RL_R.pocket) * Math.min(1, q * 1.25) + 9 * Math.abs(Math.sin(q * Math.PI * 4.5)) * (1 - q) ** 1.5; } // drops off the track, hits the frets and bounces before it settles
+    return { w: wa, b, r, moving: true, landed: false, hop: s > .6 };
+  }
+  function rlDraw() {
+    const st = rlCur, rot = $('#tt-rlrot', ui), ball = $('#tt-rlball', ui), sh = $('#tt-rlshadow', ui);
+    if (!st || !rot || !ball) { rlRaf = 0; return false; }
+    const p = rlPose(st, Date.now()), t = (p.b - 90) * Math.PI / 180;
+    rot.setAttribute('transform', `rotate(${p.w.toFixed(2)})`);
+    const x = (p.r * Math.cos(t)).toFixed(2), y = (p.r * Math.sin(t)).toFixed(2);
+    ball.setAttribute('cx', x); ball.setAttribute('cy', y); sh.setAttribute('cx', (+x + 2).toFixed(2)); sh.setAttribute('cy', (+y + 3).toFixed(2));
+    if (rlLast.rn === st.rn && p.hop && !p.landed && Math.random() < .08 && rlLast.ticks < 6) { rlLast.ticks++; sfx('tick'); }
+    if (rlLast.rn === st.rn && p.landed && !rlLast.landed && rlSeen.get(st.rn) != null && Date.now() - rlSeen.get(st.rn) < RL_SPIN + 500) { rlLast.landed = true; sfx('pick'); const v = mgView(); if (v) mgRender(v); }
+    return p.moving;
+  }
+  function rlLoop() { if (rlDraw()) rlRaf = requestAnimationFrame(rlLoop); else { rlRaf = 0; } }
+  const rlAnimating = st => { const s = rlSeen.get(st?.rn); return s != null && Date.now() - s < RL_SPIN; };
+  const rlHidden = st => { const s = rlSeen.get(st?.rn); return s != null && Date.now() - s < RL_LAND; }; // keep the result quiet until the ball drops
+  function rlChip(v) { // a bet on the felt: one chip in the colour of its biggest chip, with the amount
+    const c = [100, 50, 25, 10, 5, 1, 0.5].find(x => v >= x) || 0.5;
+    return `<span class="rlbet bjchip v${c === 0.5 ? '05' : c}"><span>${fmtC(v)}</span></span>`;
+  }
+  function rlHTML(st) {
+    st = st || rlFresh();
+    const O = rlOpt(st), i = st.p.indexOf(myId), boss = mgSolo || mode === 'host', b = i >= 0 ? st.b[i] || {} : {}, W = O.w;
+    const chip = me.rlChip && vChips().includes(me.rlChip) ? me.rlChip : 5, take = !!me.rlTake, betting = st.ph === 'bet';
+    // first look at this spin: animate it if it's still rolling, and bring the wheel into view
+    rlCur = st;
+    if (st.rn && !rlSeen.has(st.rn)) {
+      const spin = st.ph === 'spin'; rlSeen.set(st.rn, spin ? Date.now() : null); rlLast = { rn: st.rn, landed: !spin, ticks: 0 };
+      if (spin) { sfx('board'); setTimeout(() => { const el = $('#tt-rlw', ui); if (el) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 170) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 30); }
+    }
+    // chips fly once the ball has landed and the host has paid out
+    if (st.ph === 'bet' && st.rn && i >= 0 && st.r[i] && rlFxDone !== st.rn && rlSeen.get(st.rn) != null) {
+      rlFxDone = st.rn; const wait = Math.max(0, rlSeen.get(st.rn) + RL_LAND + 500 - Date.now()), amt = st.r[i];
+      setTimeout(() => chipFx(amt, '#tt-rlw'), wait);
+    } else if (st.ph === 'bet' && st.rn && rlSeen.get(st.rn) == null) rlFxDone = st.rn;
+    if (!rlRaf && rlAnimating(st)) setTimeout(() => { if (!rlRaf) rlRaf = requestAnimationFrame(rlLoop); }, 0);
+    const quiet = rlHidden(st), tot = k => st.b.reduce((s, x) => s + (x?.[k] || 0), 0);
+    const can = k => i >= 0 && betting && (take ? !!b[k] : chip <= st.c[i] && (b[k] || 0) + chip <= O.max);
+    const won = !quiet && st.ph === 'bet' && st.res ? st.res : '';
+    const cell = (k, label, cls, style, aria) => `<button type="button" class="rlc ${cls}${won && rlNums(k, W).includes(won) && k[0] === 'n' ? ' win' : ''}" style="${style || ''}" data-a="mgrl" data-x="${take ? 'take' : 'bet'}" data-o="${k}"${can(k) ? '' : ' disabled'} aria-label="Bet ${aria || label}">${k[0] === 'n' ? `<b>${label}</b>` : label}${b[k] ? rlChip(b[k]) : ''}${tot(k) - (b[k] || 0) > 0 ? '<i class="rlo"></i>' : ''}</button>`;
+    // where a number sits: across (12 x 3, 3 on top) on a wide screen, down (3 x 12) on a phone
+    const pos = n => ({ hc: Math.ceil(n / 3), hr: 3 - (n - 1) % 3, vc: (n - 1) % 3 + 1, vr: Math.ceil(n / 3) });
+    const ctr = n => { const p = pos(n); return { hx: (p.hc - .5) / 12 * 100, hy: (p.hr - .5) / 3 * 100, vx: (p.vc - .5) / 3 * 100, vy: (p.vr - .5) / 12 * 100 }; };
+    const avg = ns => { const c = ns.map(ctr), m = f => c.reduce((s, x) => s + x[f], 0) / c.length; return { hx: m('hx'), hy: m('hy'), vx: m('vx'), vy: m('vy') }; };
+    const hot = (k, p, lbl) => `<button type="button" class="rlh${b[k] ? ' has' : ''}" style="--hx:${p.hx.toFixed(2)};--hy:${p.hy.toFixed(2)};--vx:${p.vx.toFixed(2)};--vy:${p.vy.toFixed(2)}" data-a="mgrl" data-x="${take ? 'take' : 'bet'}" data-o="${k}"${can(k) ? '' : ' disabled'} aria-label="${lbl}" title="${lbl}">${b[k] ? rlChip(b[k]) : ''}${tot(k) - (b[k] || 0) > 0 ? '<i class="rlo"></i>' : ''}</button>`;
+    let hots = '';
+    for (const k of rlKeys(W)) {
+      const ns = rlNums(k, W).map(Number);
+      if (/^s\d+_\d+$/.test(k) && !/^s(0|00)_/.test(k)) hots += hot(k, avg(ns), `Split ${ns.join(' and ')} (17 to 1)`);
+      else if (k[0] === 'q') hots += hot(k, avg(ns), `Corner ${ns.join(', ')} (8 to 1)`);
+      else if (k[0] === 't' && k !== 'tl') { const p = avg(ns); hots += hot(k, { hx: p.hx, hy: 100, vx: 0, vy: p.vy }, `Street ${ns[0]} to ${ns[2]} (11 to 1)`); }
+      else if (k[0] === 'l') { const p = avg(ns); hots += hot(k, { hx: p.hx, hy: 100, vx: 0, vy: p.vy }, `Six line ${ns[0]} to ${ns[5]} (5 to 1)`); }
+      else if (/^s(0|00)_\d/.test(k)) { const n = +k.split('_')[1], p = ctr(n); hots += hot(k, { hx: 0, hy: p.hy, vx: p.vx, vy: 0 }, `Split ${k.slice(1).replace('_', ' and ')} (17 to 1)`); }
+    }
+    hots += hot('tl', { hx: 0, hy: 100, vx: 0, vy: 0 }, W === 'eu' ? 'First four 0, 1, 2, 3 (8 to 1)' : 'Top line 0, 00, 1, 2, 3 (6 to 1)');
+    const numCells = Array.from({ length: 36 }, (_, k) => { const n = k + 1, p = pos(n); return cell('n' + n, String(n), 'num ' + rlCol(String(n)), `--hc:${p.hc};--hr:${p.hr};--vc:${p.vc};--vr:${p.vr}`, String(n)); }).join('');
+    const zeros = (W === 'eu' ? ['0'] : ['00', '0']).map(z => cell('n' + z, z, 'z g')).join('') + (W === 'eu' ? '' : hot('s0_00', { hx: 50, hy: 50, vx: 50, vy: 50 }, 'Split 0 and 00 (17 to 1)'));
+    const board = `<div class="rlboard ${W}"><div class="rlzeros">${zeros}</div><div class="rlnums">${numCells}${hots}</div>
+<div class="rlcols">${['c3', 'c2', 'c1'].map(k => cell(k, '2 to 1', 'out col')).join('')}</div>
+<div class="rldoz">${[['d1', '1st 12'], ['d2', '2nd 12'], ['d3', '3rd 12']].map(([k, l]) => cell(k, l, 'out')).join('')}</div>
+<div class="rlout">${[['lo', '1 to 18'], ['ev', 'EVEN'], ['rd', '<i class="rldia r"></i>', 'red'], ['bk', '<i class="rldia k"></i>', 'black'], ['od', 'ODD'], ['hi', '19 to 36']].map(([k, l, ar]) => cell(k, l, 'out', '', ar)).join('')}</div></div>`;
+    const hist = (st.hist || []).slice(quiet && st.ph === 'bet' ? 1 : 0).map((n, k) => `<span class="rlhn ${rlCol(n)}${k === 0 ? ' last' : ''}">${n}</span>`).join('');
+    const p0 = rlPose(st, Date.now()), tb = (p0.b - 90) * Math.PI / 180;
+    const wheel = rlWheelSVG(W).replace('<g id="tt-rlrot">', `<g id="tt-rlrot" transform="rotate(${p0.w.toFixed(2)})">`).replace('<circle id="tt-rlball" r="6"', `<circle id="tt-rlball" r="6" cx="${(p0.r * Math.cos(tb)).toFixed(2)}" cy="${(p0.r * Math.sin(tb)).toFixed(2)}"`).replace('<circle id="tt-rlshadow" r="6"', `<circle id="tt-rlshadow" r="6" cx="${(p0.r * Math.cos(tb) + 2).toFixed(2)}" cy="${(p0.r * Math.sin(tb) + 3).toFixed(2)}"`);
+    const mineTot = Object.values(b).reduce((s, v) => s + v, 0), L = st.lb?.[myId];
+    const reb = betting && !take && L && Object.keys(L).some(k => (b[k] || 0) < Math.min(L[k], O.max));
+    const people = st.p.map((id, j) => `<div class="crp${id === st.sp && st.ph === 'spin' ? ' sh' : ''}${id === myId ? ' me' : ''}"><b>${esc(st.nm[j])}${id === myId && !mgSolo ? ' (you)' : ''}</b><span>${fmtC(st.c[j])} chips</span>${!quiet && st.ph === 'bet' && st.rn && st.r[j] ? `<em class="${st.r[j] > 0 ? 'good' : 'bad'}">${st.r[j] > 0 ? '+' : ''}${fmtC(st.r[j])}</em>` : ''}</div>`).join('');
+    let ctl = '';
+    if (i < 0) ctl = '<div class="pu"><button type="button" data-a="mgrl" data-x="sit">Sit at the table</button></div>';
+    else {
+      ctl = `<p class="center">${!betting ? '\u{1F3B1} The ball is rolling\u2026 no more bets!' : take ? '\u270B Tap the bet you want to remove.' : `Pick a chip, then tap the felt. Tap a line between numbers to split them. <small class="muted">(max ${fmtC(O.max)} per spot)</small>`}</p>`;
+      ctl += `<div class="rlctl"><div class="crstack" id="tt-mystack">\u{1FA99} <b>${fmtC(st.c[i])}</b> chips${mineTot ? `<small> \u00B7 ${fmtC(mineTot)} on the felt</small>` : ''}</div><div class="bjtray">${vChips().map(v => `<button type="button" class="bjchipb${v === chip && !take ? ' pick' : ''}" data-a="mgrl" data-x="chip" data-v="${v}"${v > st.c[i] || !betting ? ' disabled' : ''} aria-label="Use ${v} chips">${bjChip(v)}</button>`).join('')}</div>`;
+      ctl += `<div class="pu">${reb ? '<button type="button" class="rebet" data-a="mgrl" data-x="rebet">\u21BA Rebet</button>' : ''}<button type="button" class="${take ? 'on' : 'ghost'}" data-a="mgrl" data-x="takemode"${(mineTot || take) && betting ? '' : ' disabled'}>${take ? 'Done removing' : '\u270B Remove a bet'}</button>${mineTot && betting && !take ? '<button type="button" class="ghost" data-a="mgrl" data-x="clr">Clear all</button>' : ''}</div>`;
+      ctl += betting ? '<div class="pu"><button type="button" class="rlspin" data-a="mgrl" data-x="spin">\u{1F3A1} Spin the wheel</button></div>' : '';
+      ctl += '</div>';
+    }
+    const rq = st.rq || [], myRq = rq.find(r => r[0] === myId), amt = Math.min(BJ_MAXBUY, me.rlBuyAmt || 0), broke = i >= 0 && betting && st.c[i] <= 0 && !mineTot;
+    const buy = i < 0 ? '' : myRq ? `<div class="bjbuy"><span>\u23F3 Waiting for the host to OK <b>${fmtC(myRq[1])}</b> more chips\u2026</span><button type="button" class="ghost" data-a="mgrl" data-x="nobuy">Cancel</button></div>`
+      : !(me.rlBuy || broke) ? `<button type="button" class="ghost bjtoggle" data-a="mgrl" data-x="buyopen">\u2795 Buy in for more chips</button>`
+      : `<div class="bjbuy col"><b>${broke ? '\u{1F4B8} Out of chips! Buy in' : '\u2795 Buy in for more chips'}</b><small class="muted">Tap chips to add them up.</small><div class="bjtray">${vChips().map(v => `<button type="button" class="bjchipb" data-a="mgrl" data-x="bchip" data-v="${v}"${amt + v > BJ_MAXBUY ? ' disabled' : ''}>${bjChip(v)}</button>`).join('')}</div><p class="bjbuyamt">Buy-in: <b>${fmtC(amt)}</b> chips</p><div class="pu"><button type="button" data-a="mgrl" data-x="buy" data-v="${amt}"${amt ? '' : ' disabled'}>${boss ? `Buy ${amt ? fmtC(amt) : ''} chips` : `Ask the host for ${amt ? fmtC(amt) : ''} chips`}</button><button type="button" class="ghost" data-a="mgrl" data-x="bclr"${amt ? '' : ' disabled'}>Clear</button>${broke ? '' : '<button type="button" class="ghost" data-a="mgrl" data-x="buyopen">Close</button>'}</div></div>`;
+    const approve = boss && !mgSolo && rq.length ? `<div class="bjapprove"><b>Buy-in requests</b>${rq.map(([id, v]) => { const j = st.p.indexOf(id); return j < 0 ? '' : `<div class="mrow"><span>${esc(st.nm[j])} wants <b>${fmtC(v)}</b> chips</span><button type="button" data-a="mgrl" data-x="ok" data-o="${esc(id)}">Approve</button><button type="button" class="ghost" data-a="mgrl" data-x="deny" data-o="${esc(id)}">No</button></div>`; }).join('')}</div>` : '';
+    const anyBets = st.b.some(x => x && Object.keys(x).length);
+    const opts = !boss ? '' : !me.rlSet ? `<button type="button" class="ghost bjtoggle" data-a="mgrl" data-x="setopen">\u2699\uFE0F Table settings</button>` : `<div class="bjopts"><b>\u2699\uFE0F Table settings</b><p>Wheel</p><div class="pu"><button type="button" class="${W === 'us' ? 'on' : 'ghost'}" data-a="mgrl" data-x="opt" data-o="w" data-v="1"${anyBets || !betting ? ' disabled' : ''}>American (0 and 00)</button><button type="button" class="${W === 'eu' ? 'on' : 'ghost'}" data-a="mgrl" data-x="opt" data-o="w" data-v="2"${anyBets || !betting ? ' disabled' : ''}>European (single 0)</button></div>${anyBets ? '<small class="muted">Change the wheel when there are no bets on the felt.</small>' : ''}<p>Max bet per spot: <b>${fmtC(O.max)}</b></p>${maxBuilder('mgrl')}<div class="pu"><button type="button" class="ghost" data-a="mgrl" data-x="setopen">Close settings</button></div></div>`;
+    const msg = quiet ? (st.msg && st.ph === 'spin' ? st.msg : 'No more bets!') : st.msg;
+    const last = won ? `<div class="rlres ${rlCol(won)}"><b>${won}</b></div>` : '';
+    return `<div class="mgp bjwrap rlwrap"><div class="mgh"><b>\u{1F3A1} Roulette</b><span class="muted">${W === 'eu' ? 'European wheel \u00B7 single 0' : 'American wheel \u00B7 0 and 00'}</span></div>
+${approve}${msg ? `<p class="center bjmsg"><b>${esc(msg)}</b></p>` : ''}
+<div class="rltable"><div class="rltop"><div class="rlwheel${!betting ? ' spinning' : ''}">${wheel}${last}</div><div class="rlhist"><small>Last numbers</small><div>${hist || '<span class="muted">none yet</span>'}</div></div></div>
+${board}</div>
+<!--dock-->${ctl}<!--/dock--><div class="crpeople">${people}</div>${buy}${opts}
+<div class="pu">${i >= 0 ? '<button type="button" class="ghost" data-a="mgrl" data-x="up">Leave the table</button>' : ''}<button type="button" class="ghost" data-a="mgclose">Close</button></div>
+<details class="crhow"><summary>How to play and payouts</summary><p>Pick a chip, then tap the felt to bet. Anyone at the table can spin; once the ball is rolling, bets are closed. Winning bets are paid and your stake comes back; use <b>Rebet</b> to put the same bets down again.</p>
+<p><b>Inside bets:</b> a single number pays 35 to 1. Tap the line between two numbers for a <b>split</b> (17 to 1), the outer edge of a row of three for a <b>street</b> (11 to 1), where four numbers meet for a <b>corner</b> (8 to 1), and the outer edge between two streets for a <b>six line</b> (5 to 1). ${W === 'eu' ? 'The corner by 0 and 1 is the <b>first four</b>: 0, 1, 2, 3 (8 to 1).' : 'The corner by 0 and 1 is the <b>top line</b>: 0, 00, 1, 2, 3 (6 to 1).'}</p>
+<p><b>Outside bets:</b> columns and dozens pay 2 to 1; red, black, odd, even, 1 to 18 and 19 to 36 pay even money. ${W === 'eu' ? '0 loses' : '0 and 00 lose'} every outside bet.</p></details>
+<p class="center muted" style="font-size:13px">Play chips only, no real money.</p></div>`;
+  }
+  let rlFxDone = -1;
+  function rlClick(a, b, s) {
+    const st = s.mg?.rl, seated = st?.p?.includes(myId);
+    const playing = MG_KEYS.find(o => s.mg?.[o]?.p?.includes(myId)), pst = playing && s.mg[playing], live = pst && pst.p[0] && pst.p[1] && pst.w == null;
+    if (a === 'mgclose') me.mgOpen = null;
+    else if (a === 'mgopen') { me.mgOpen = 'rl'; if (!seated && (mgSolo || !live) && !(s.mg?.bj?.ph === 'play' && s.mg.bj.p.includes(myId))) mgSend({ g: 'rl', a: 'sit' }); sfx('pick'); }
+    else if (a === 'mgrl') {
+      const x = b.dataset.x;
+      if (x === 'sit') mgSend({ g: 'rl', a: 'sit' });
+      else if (x === 'up') { if (st?.ph !== 'spin' || mgWarnTwice('uprl', 'The ball is rolling. Leave now and your bets are settled on this spin. Tap again to leave.')) mgSend({ g: 'rl', a: 'up' }); }
+      else if (x === 'chip') { me.rlChip = +b.dataset.v; me.rlTake = false; sfx('pick'); }
+      else if (x === 'takemode') me.rlTake = !me.rlTake;
+      else if (x === 'bchip') { me.rlBuyAmt = Math.min(BJ_MAXBUY, q4((me.rlBuyAmt || 0) + (+b.dataset.v || 0))); sfx('pick'); }
+      else if (x === 'bclr') me.rlBuyAmt = 0;
+      else if (x === 'buyopen') { me.rlBuy = !me.rlBuy; me.rlBuyAmt = 0; }
+      else if (x === 'setopen') { me.rlSet = !me.rlSet; me.maxAmt = 0; }
+      else if (x === 'mchip') { me.maxAmt = Math.min(BJ_MAXBET, q4((me.maxAmt || 0) + (+b.dataset.v || 0))); sfx('pick'); }
+      else if (x === 'mclr') me.maxAmt = 0;
+      else {
+        if (x === 'buy') { me.rlBuy = false; me.rlBuyAmt = 0; } if (x === 'opt') me.maxAmt = 0; if (x === 'spin' || x === 'clr') me.rlTake = false;
+        if (x === 'take' && me.rlTake) { const my = st?.b?.[st.p.indexOf(myId)] || {}; if (Object.keys(my).length <= 1) me.rlTake = false; }
+        mgSend({ g: 'rl', a: 'rl', x, v: x === 'bet' ? (me.rlChip && vChips().includes(me.rlChip) ? me.rlChip : 5) : +b.dataset.v || 0, ...(b.dataset.o ? { o: b.dataset.o } : {}) }); sfx(x === 'spin' ? 'board' : 'pick');
+      }
+    }
+    mgRender(mgView());
+    if (a === 'mgopen') mgScroll();
+  }
   /* Casino night card in the lobby */
   function casHTML(s) {
     const C = s.cas; if (!C) return '';
     const rows = (C.r || []).slice().sort((a, b) => b[2] - a[2]);
     const host = mode === 'host';
     if (!C.on) return rows.length ? `<div class="card cas done"><h3>\u{1F3C6} Casino night results</h3>${rows.map((r, k) => `<div class="casrow"><b>${k + 1}. ${esc(r[1])}</b><span>${fmtC(r[2])} chips</span><small class="muted">bought in ${fmtC(r[3])} \u00B7 ${r[2] - r[3] >= 0 ? '+' : ''}${fmtC(r[2] - r[3])}</small></div>`).join('')}${host ? '<div class="pu"><button type="button" class="ghost" data-a="casclear">Hide results</button></div>' : ''}</div>` : '';
-    return `<div class="card cas"><h3>\u{1F3B0} Speakeasy casino night</h3><p class="muted">A chip tournament: everyone starts at 0 and the host hands out chips. Your stack follows you between the Blackjack and Craps tables below. Most chips at the end wins.</p>${rows.map((r, k) => `<div class="casrow${r[0] === myId ? ' me' : ''}"><b>${k + 1}. ${esc(r[1])}${r[0] === myId ? ' (you)' : ''}</b><span>${fmtC(r[2])} chips</span><small class="muted">in ${fmtC(r[3])} \u00B7 ${r[2] - r[3] >= 0 ? '+' : ''}${fmtC(r[2] - r[3])}</small>${host ? `<form class="casgive" data-f="casgive" data-id="${esc(r[0])}"><input name="v" type="number" inputmode="decimal" step="0.5" placeholder="+chips" aria-label="Chips for ${esc(r[1])}"><button>Give</button></form>` : ''}</div>`).join('') || '<p class="center muted">Nobody here yet.</p>'}${host ? '<p class="muted center" style="font-size:13px">Type an amount and tap Give (use a minus to take chips back). Buy-ins at the tables still come to you to approve.</p><div class="pu"><button type="button" class="ghost" data-a="casend">End casino night and show the winner</button></div>' : ''}</div>`;
+    return `<div class="card cas"><h3>\u{1F3B0} Speakeasy casino night</h3><p class="muted">A chip tournament: everyone starts at 0 and the host hands out chips. Your stack follows you between the Blackjack, Craps and Roulette tables below. Most chips at the end wins.</p>${rows.map((r, k) => `<div class="casrow${r[0] === myId ? ' me' : ''}"><b>${k + 1}. ${esc(r[1])}${r[0] === myId ? ' (you)' : ''}</b><span>${fmtC(r[2])} chips</span><small class="muted">in ${fmtC(r[3])} \u00B7 ${r[2] - r[3] >= 0 ? '+' : ''}${fmtC(r[2] - r[3])}</small>${host ? `<form class="casgive" data-f="casgive" data-id="${esc(r[0])}"><input name="v" type="number" inputmode="decimal" step="0.5" placeholder="+chips" aria-label="Chips for ${esc(r[1])}"><button>Give</button></form>` : ''}</div>`).join('') || '<p class="center muted">Nobody here yet.</p>'}${host ? '<p class="muted center" style="font-size:13px">Type an amount and tap Give (use a minus to take chips back). Buy-ins at the tables still come to you to approve.</p><div class="pu"><button type="button" class="ghost" data-a="casend">End casino night and show the winner</button></div>' : ''}</div>`;
   }
   /* Blackjack, player side */
   /* a casino-style table: felt, a dealer rail, real-looking cards and colored chips */
@@ -3085,11 +3376,12 @@ ${me.mgWarn ? `<p class="center mgwarn">${esc(me.mgWarn)}</p>` : ''}
     const s = mgView(); if (!s || s.ph !== 'lobby') return;
     if (a === 'mglv') { me.cpuLv = CPU_LV[b.dataset.lv] ? b.dataset.lv : 'm'; store.set('cpulv', me.cpuLv); for (const k of MG_KEYS) if (LOC[k] && (LOC[k].n === 0 || LOC[k].w != null)) delete LOC[k]; if (me.mgOpen && !LOC[me.mgOpen]) { const g0 = me.mgOpen; mgSend({ g: g0, a: 'sit' }); mgSend({ g: g0, a: 'cpu', lv: me.cpuLv }); } mgRender(s); return; }
     const g = a === 'mgopen' ? b.dataset.g : me.mgOpen;
+    if (a === 'mgrl' || (g === 'rl' && a !== 'mgbj' && a !== 'mgcr')) return rlClick(a, b, s);
     if (a === 'mgcr' || (g === 'cr' && a !== 'mgbj')) return crClick(a, b, s);
     if (g === 'bj' || a === 'mgbj') return bjClick(a, b, s);
     if (!MG[g]) return;
     const st = s.mg?.[g], p = st?.p || ['', ''];
-    const playing = [...MG_KEYS, 'bj', 'cr'].find(o => s.mg?.[o]?.p?.includes(myId)), pst = playing && s.mg[playing], live = pst && (playing === 'bj' ? pst.ph === 'play' : pst.p[0] && pst.p[1] && pst.w == null);
+    const playing = [...MG_KEYS, 'bj', 'cr', 'rl'].find(o => s.mg?.[o]?.p?.includes(myId)), pst = playing && s.mg[playing], live = pst && (playing === 'bj' ? pst.ph === 'play' : pst.p[0] && pst.p[1] && pst.w == null);
     const warn = (key, text) => { if (me.mgSure === key) { me.mgSure = null; me.mgWarn = null; return true; } me.mgSure = key; me.mgWarn = text; clearTimeout(me.mgSureT); me.mgSureT = setTimeout(() => { me.mgSure = null; me.mgWarn = null; mgRender(view); }, 5000); return false; };
     if (a !== 'mgsit' && a !== 'mgup') { me.mgSure = null; me.mgWarn = null; }
     if (a === 'mgopen' && mgSolo) { me.mgOpen = g; me.mgSel = null; if (!p.includes(myId)) mgSend({ g, a: 'sit' }); if (!LOC[g]?.p.some(isCpu)) mgSend({ g, a: 'cpu', lv: me.cpuLv || store.get('cpulv') || 'm' }); sfx('pick'); }
