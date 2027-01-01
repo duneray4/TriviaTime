@@ -47,7 +47,11 @@ window.TT_Q_EXTRA = {
    ["How many cents are in a US dollar?","100","50","10","1,000"],
    ["What do you call a group of stars forming a pattern?","Constellation","Galaxy","Comet","Nebula"],
    ["Which number is a dozen?","12","10","6","20"],
-   ["Which shape is a stop sign?","Octagon","Hexagon","Square","Circle"]
+   ["Which shape is a stop sign?","Octagon","Hexagon","Square","Circle"],
+   ["How many hours are in two days?","48","36","24","72"],
+   ["What colour are most London double-decker buses?","Red","Blue","Green","Yellow"],
+   ["Which day comes after Thursday?","Friday","Wednesday","Saturday","Monday"],
+   ["What do you call a baby kangaroo?","Joey","Kit","Pup","Cub"]
   ],
   m: [
    ["How many minutes are in a full day?","1,440","1,200","1,000","2,400"],
@@ -141,7 +145,12 @@ window.TT_Q_EXTRA = {
    ["Which is the only US state that starts with 'P'?","Pennsylvania","Pittsburgh","Providence","Portland"],
    ["What is a 'baker's dozen'?","13","12","14","11"],
    ["What is the world's most widely spoken language including second-language speakers?","English","Mandarin Chinese","Spanish","Hindi"],
-   ["Which animal's fingerprints are almost identical to humans'?","Koala","Chimpanzee","Gorilla","Sloth"]
+   ["Which animal's fingerprints are almost identical to humans'?","Koala","Chimpanzee","Gorilla","Sloth"],
+   ["What is a group of owls called?","A parliament","A murder","A pride","A gaggle"],
+   ["Which element has the chemical symbol \"Sn\"?","Tin","Tungsten","Sodium","Silicon"],
+   ["What colour is the \"black box\" flight recorder on planes?","Orange","Black","Red","Yellow"],
+   ["What is the collective noun for a group of flamingos?","A flamboyance","A stand","A parade","A blush"],
+   ["In which city is the Manneken Pis statue?","Brussels","Amsterdam","Copenhagen","Vienna"]
   ]
  },
  "Science": {
@@ -190,7 +199,10 @@ window.TT_Q_EXTRA = {
    ["What makes a shadow?","Blocking light","Reflecting sound","Magnetism","Gravity"],
    ["What is the name for animals that are active at night?","Nocturnal","Diurnal","Hibernating","Migratory"],
    ["Which sense organ detects sound?","Ear","Eye","Nose","Tongue"],
-   ["What tool measures temperature?","Thermometer","Barometer","Ruler","Scale"]
+   ["What tool measures temperature?","Thermometer","Barometer","Ruler","Scale"],
+   ["What do plants need from the sun to make food?","Light","Sound","Heat only","Wind"],
+   ["What is H2O commonly called?","Water","Salt","Sugar","Air"],
+   ["What kind of energy does a moving object have?","Kinetic","Potential","Nuclear","Chemical"]
   ],
   m: [
    ["What part of the cell is often called its powerhouse?","Mitochondria","Nucleus","Ribosome","Cell wall"],
@@ -237,7 +249,8 @@ window.TT_Q_EXTRA = {
    ["What is vinegar's main acid?","Acetic acid","Citric acid","Lactic acid","Sulfuric acid"],
    ["Which noble gas glows red-orange in signs?","Neon","Argon","Krypton","Xenon"],
    ["What metal is the best conductor of electricity?","Silver","Copper","Gold","Aluminum"],
-   ["What is the term for an animal's natural home?","Habitat","Niche","Biome","Colony"]
+   ["What is the term for an animal's natural home?","Habitat","Niche","Biome","Colony"],
+   ["What does a seismograph measure?","Earthquakes","Wind speed","Rainfall","Air pressure"]
   ],
   h: [
    ["What is the chemical symbol for tungsten?","W","Tu","Tn","Tg"],
@@ -284,7 +297,9 @@ window.TT_Q_EXTRA = {
    ["What is the boundary between Earth's crust and mantle called?","Moho","Gutenberg","Lehmann","Conrad"],
    ["What is the name for the bright glow in polar skies?","Aurora","Zodiacal light","Airglow","Halo"],
    ["What is the chemical formula for ozone?","O3","O2","CO3","H2O2"],
-   ["What does the 'c' stand for in E = mc²?","Speed of light","Constant","Charge","Calorie"]
+   ["What does the 'c' stand for in E = mc²?","Speed of light","Constant","Charge","Calorie"],
+   ["What is the half-life concept used to measure?","Radioactive decay","Sound speed","Light years","Plant growth"],
+   ["What is the approximate speed of sound in air at sea level?","343 m/s","3,000 m/s","34 m/s","1,200 m/s"]
   ]
  },
  "History": {
@@ -333,7 +348,8 @@ window.TT_Q_EXTRA = {
    ["Who was king of England when he broke from the Catholic Church to divorce?","Henry VIII","Richard III","Edward VI","James I"],
    ["Which queen ruled Britain for over 70 years until 2022?","Elizabeth II","Victoria","Mary I","Anne"],
    ["In which city was President John F. Kennedy assassinated?","Dallas","Houston","Washington, D.C.","Chicago"],
-   ["Which famous document did King John sign in 1215?","Magna Carta","Domesday Book","Bill of Rights","Treaty of Paris"]
+   ["Which famous document did King John sign in 1215?","Magna Carta","Domesday Book","Bill of Rights","Treaty of Paris"],
+   ["Which ancient people built the Colosseum?","Romans","Greeks","Egyptians","Persians"]
   ],
   m: [
    ["Who was the first woman to win a Nobel Prize?","Marie Curie","Florence Nightingale","Rosalind Franklin","Ada Lovelace"],
@@ -380,7 +396,9 @@ window.TT_Q_EXTRA = {
    ["Which ancient Greek city was famous for its warriors?","Sparta","Athens","Corinth","Thebes"],
    ["Which famous battle had 300 Spartans fighting Persia?","Thermopylae","Marathon","Salamis","Plataea"],
    ["What did the 19th Amendment give American women?","The right to vote","The right to own property","The right to work","The right to divorce"],
-   ["In which year did the Berlin Wall go up?","1961","1949","1953","1971"]
+   ["In which year did the Berlin Wall go up?","1961","1949","1953","1971"],
+   ["Which empire was ruled by Genghis Khan?","Mongol Empire","Ottoman Empire","Persian Empire","Roman Empire"],
+   ["Which US president issued the Emancipation Proclamation?","Abraham Lincoln","Andrew Johnson","Ulysses S. Grant","James Buchanan"]
   ],
   h: [
    ["In what year did the Western Roman Empire fall?","476 AD","410 AD","1453 AD","330 AD"],
@@ -427,7 +445,9 @@ window.TT_Q_EXTRA = {
    ["In which year did Nelson Mandela leave prison?","1990","1985","1994","1988"],
    ["What were the Japanese warrior class called?","Samurai","Ninja","Shogun","Daimyo"],
    ["What was the title of Japan's military rulers?","Shogun","Samurai","Emperor","Daimyo"],
-   ["Which Chinese leader led the Long March?","Mao Zedong","Chiang Kai-shek","Sun Yat-sen","Deng Xiaoping"]
+   ["Which Chinese leader led the Long March?","Mao Zedong","Chiang Kai-shek","Sun Yat-sen","Deng Xiaoping"],
+   ["In which year was the Magna Carta signed?","1215","1066","1415","1605"],
+   ["What was the name of the plane that dropped the atomic bomb on Hiroshima?","Enola Gay","Bockscar","Memphis Belle","Spirit of St. Louis"]
   ]
  },
  "Geography": {
@@ -523,7 +543,9 @@ window.TT_Q_EXTRA = {
    ["Which sea is so salty people float easily in it?","Dead Sea","Red Sea","Black Sea","Caspian Sea"],
    ["What is the largest lake in the world by area?","Caspian Sea","Lake Superior","Lake Victoria","Lake Baikal"],
    ["What is the deepest lake in the world?","Lake Baikal","Lake Tanganyika","Crater Lake","Lake Superior"],
-   ["Which European country has the most people?","Germany","France","United Kingdom","Italy"]
+   ["Which European country has the most people?","Germany","France","United Kingdom","Italy"],
+   ["Which country has the most people in the world, as of the mid-2020s?","India","China","USA","Indonesia"],
+   ["Which country has the city of Cusco?","Peru","Chile","Bolivia","Colombia"]
   ],
   h: [
    ["What is the driest non-polar desert on Earth?","Atacama","Sahara","Gobi","Kalahari"],
@@ -570,7 +592,8 @@ window.TT_Q_EXTRA = {
    ["Which two countries share the longest international border?","Canada and USA","Russia and China","Argentina and Chile","Russia and Kazakhstan"],
    ["Which European microstate lies between France and Spain?","Andorra","Monaco","Liechtenstein","San Marino"],
    ["Which microstate is completely surrounded by Italy, besides Vatican City?","San Marino","Monaco","Malta","Andorra"],
-   ["What is the largest country in Africa by area?","Algeria","Congo DR","Sudan","Libya"]
+   ["What is the largest country in Africa by area?","Algeria","Congo DR","Sudan","Libya"],
+   ["What is the smallest country in Africa by area?","Seychelles","Gambia","Eswatini","Djibouti"]
   ]
  },
  "Movies": {
@@ -619,7 +642,8 @@ window.TT_Q_EXTRA = {
    ["Which Pixar film is about a family of superheroes?","The Incredibles","Inside Out","Up","Onward"],
    ["Which Pixar movie features emotions like Joy and Sadness?","Inside Out","Soul","Coco","Luca"],
    ["Which Pixar film has a house lifted by balloons?","Up","Cars","Brave","Elemental"],
-   ["What does Rapunzel have that is very long?","Hair","Nose","Legs","Ears"]
+   ["What does Rapunzel have that is very long?","Hair","Nose","Legs","Ears"],
+   ["In which film does a boy befriend an alien who wants to phone home?","E.T.","Alien","Signs","Paul"]
   ],
   m: [
    ["Which movie features the line 'May the Force be with you'?","Star Wars","Star Trek","Dune","The Matrix"],
@@ -666,7 +690,12 @@ window.TT_Q_EXTRA = {
    ["Which Hitchcock film features the Bates Motel?","Psycho","Vertigo","Rear Window","The Birds"],
    ["Which movie is about a fight club with rules?","Fight Club","Snatch","Se7en","American Psycho"],
    ["Which 2000 film stars Russell Crowe as Maximus?","Gladiator","Troy","Braveheart","300"],
-   ["Who played Willy Wonka in the 2023 film Wonka?","Timothée Chalamet","Tom Holland","Johnny Depp","Gene Wilder"]
+   ["Who played Willy Wonka in the 2023 film Wonka?","Timothée Chalamet","Tom Holland","Johnny Depp","Gene Wilder"],
+   ["What is the name of the hobbit played by Elijah Wood?","Frodo","Sam","Bilbo","Pippin"],
+   ["Which 1994 film features the line \"Life is like a box of chocolates\"?","Forrest Gump","Pulp Fiction","The Lion King","Speed"],
+   ["What is the name of the villain in The Dark Knight played by Heath Ledger?","The Joker","Bane","Two-Face","Scarecrow"],
+   ["What is the name of the ship in Pirates of the Caribbean captained by Jack Sparrow?","Black Pearl","Flying Dutchman","Queen Anne's Revenge","Interceptor"],
+   ["Which 1975 film had the tagline \"You'll never go in the water again\"?","Jaws","Orca","Piranha","The Deep"]
   ],
   h: [
    ["What was the first feature-length film made entirely with computer animation?","Toy Story","Shrek","A Bug's Life","Antz"],
@@ -713,7 +742,10 @@ window.TT_Q_EXTRA = {
    ["What's the name of the killer in Friday the 13th's sequels?","Jason Voorhees","Michael Myers","Freddy Krueger","Leatherface"],
    ["In which film does Freddy Krueger appear first?","A Nightmare on Elm Street","Friday the 13th","Halloween","Child's Play"],
    ["What is the name of the doll in Child's Play?","Chucky","Annabelle","Billy","Robert"],
-   ["Which actor won Best Actor for Oppenheimer?","Cillian Murphy","Robert Downey Jr.","Matt Damon","Bradley Cooper"]
+   ["Which actor won Best Actor for Oppenheimer?","Cillian Murphy","Robert Downey Jr.","Matt Damon","Bradley Cooper"],
+   ["In \"Casablanca\", what is the name of Rick's bar?","Rick's Café Américain","The Blue Parrot","Café Casablanca","Sam's Place"],
+   ["Which actor played Hannibal Lecter in The Silence of the Lambs?","Anthony Hopkins","Gene Hackman","Jack Nicholson","Ralph Fiennes"],
+   ["Which film features the AI computer HAL 9000?","2001: A Space Odyssey","Alien","Blade Runner","The Terminator"]
   ]
  },
  "Television": {
@@ -762,7 +794,9 @@ window.TT_Q_EXTRA = {
    ["Which show features friends Jerry, George, Elaine and Kramer?","Seinfeld","Friends","Frasier","Cheers"],
    ["Which cartoon features Tom and his mouse rival?","Tom and Jerry","Itchy & Scratchy","Pinky and the Brain","Mickey Mouse"],
    ["Which rabbit says 'What's up, Doc?'","Bugs Bunny","Roger Rabbit","Peter Rabbit","Buster Bunny"],
-   ["Which duck shouts 'You're despicable!'?","Daffy Duck","Donald Duck","Darkwing Duck","Scrooge McDuck"]
+   ["Which duck shouts 'You're despicable!'?","Daffy Duck","Donald Duck","Darkwing Duck","Scrooge McDuck"],
+   ["What colour is SpongeBob SquarePants?","Yellow","Pink","Blue","Green"],
+   ["What is Bluey, from the kids' show?","A dog","A cat","A bird","A rabbit"]
   ],
   m: [
    ["In Friends, what is the name of the coffee shop?","Central Perk","The Daily Grind","Java Joe's","Monk's Cafe"],
@@ -809,7 +843,12 @@ window.TT_Q_EXTRA = {
    ["Which show has a team of special agents investigating navy crimes?","NCIS","JAG","CSI","Criminal Minds"],
    ["Which British car show was hosted by Jeremy Clarkson?","Top Gear","Fifth Gear","Wheeler Dealers","The Grand Tour only"],
    ["Which anime follows Goku?","Dragon Ball","Naruto","One Piece","Bleach"],
-   ["Which anime has a ninja named Naruto Uzumaki?","Naruto","Bleach","One Piece","Boruto only"]
+   ["Which anime has a ninja named Naruto Uzumaki?","Naruto","Bleach","One Piece","Boruto only"],
+   ["Which TV series is set in the fictional land of Westeros?","Game of Thrones","The Witcher","Vikings","The Last Kingdom"],
+   ["In which city is Grey's Anatomy set?","Seattle","Boston","Chicago","San Francisco"],
+   ["In \"The Crown\", which royal family is portrayed?","British","Danish","Spanish","Dutch"],
+   ["Which show features the character Michael Scott?","The Office","Parks and Recreation","Brooklyn Nine-Nine","Veep"],
+   ["In \"Squid Game\", what country is the show from?","South Korea","Japan","China","Thailand"]
   ],
   h: [
    ["In Breaking Bad, what alias does Walter White use?","Heisenberg","Schrödinger","Einstein","Oppenheimer"],
@@ -856,7 +895,10 @@ window.TT_Q_EXTRA = {
    ["Which character says 'I am the one who knocks'?","Walter White","Jesse Pinkman","Saul Goodman","Gus Fring"],
    ["What is the name of the meth lab RV in Breaking Bad?","The Krystal Ship","The Cooker","Blue Sky","The Pinkman"],
    ["In The Last of Us, what kind of fungus causes the outbreak?","Cordyceps","Mold","Yeast","Truffle"],
-   ["What was the name of the hospital in Scrubs?","Sacred Heart","Seattle Grace","County General","Princeton-Plainsboro"]
+   ["What was the name of the hospital in Scrubs?","Sacred Heart","Seattle Grace","County General","Princeton-Plainsboro"],
+   ["In The Sopranos, what is Tony's restaurant owner friend's name?","Artie Bucco","Paulie Walnuts","Silvio Dante","Christopher Moltisanti"],
+   ["What is the name of the fictional town in Twin Peaks?","Twin Peaks","Cicely","Stars Hollow","Pawnee"],
+   ["Which show is set at the fictional Sterling Cooper ad agency?","Mad Men","Suits","The Newsroom","Billions"]
   ]
  },
  "Music": {
@@ -905,7 +947,8 @@ window.TT_Q_EXTRA = {
    ["Who sang 'Levitating'?","Dua Lipa","Doja Cat","Ariana Grande","Halsey"],
    ["Who sang 'Espresso' in 2024?","Sabrina Carpenter","Olivia Rodrigo","Chappell Roan","Tate McRae"],
    ["Who sang 'Gangnam Style'?","PSY","BTS","Big Bang","EXO"],
-   ["Who sang \"Stay With Me\"?","Sam Smith","John Legend","Lewis Capaldi","James Bay"]
+   ["Who sang \"Stay With Me\"?","Sam Smith","John Legend","Lewis Capaldi","James Bay"],
+   ["What is the name of Taylor Swift's record-breaking 2023-24 tour?","The Eras Tour","The Reputation Tour","The 1989 Tour","The Fearless Tour"]
   ],
   m: [
    ["What is Lady Gaga's real first name?","Stefani","Stephanie","Gabriella","Lana"],
@@ -952,7 +995,10 @@ window.TT_Q_EXTRA = {
    ["Which festival in 1969 drew 400,000 people to New York farmland?","Woodstock","Monterey Pop","Altamont","Coachella"],
    ["Which singer is famous for 'What a Wonderful World'?","Louis Armstrong","Frank Sinatra","Nat King Cole","Ray Charles"],
    ["Which singer was called 'Ol' Blue Eyes'?","Frank Sinatra","Dean Martin","Bing Crosby","Tony Bennett"],
-   ["Who sang 'Lose Yourself' from 8 Mile?","Eminem","50 Cent","Dr. Dre","Snoop Dogg"]
+   ["Who sang 'Lose Yourself' from 8 Mile?","Eminem","50 Cent","Dr. Dre","Snoop Dogg"],
+   ["What nationality is the singer Shakira?","Colombian","Mexican","Spanish","Brazilian"],
+   ["Who sang \"Rolling in the Deep\"?","Adele","Amy Winehouse","Duffy","Sia"],
+   ["Which country did the band U2 come from?","Ireland","England","Scotland","Wales"]
   ],
   h: [
    ["Which Nirvana album shows a baby swimming toward a dollar bill on its cover?","Nevermind","In Utero","Bleach","Unplugged in New York"],
@@ -999,7 +1045,10 @@ window.TT_Q_EXTRA = {
    ["Who wrote the song 'Hallelujah'?","Leonard Cohen","Jeff Buckley","Bob Dylan","John Cale"],
    ["How many strings does a standard violin have?","4","5","6","3"],
    ["How many strings does a standard harp have, roughly?","47","22","60","36"],
-   ["What genre originated in the Bronx in the 1970s?","Hip-hop","Disco","Punk","Grunge"]
+   ["What genre originated in the Bronx in the 1970s?","Hip-hop","Disco","Punk","Grunge"],
+   ["Which guitarist was known as \"Slowhand\"?","Eric Clapton","Jimi Hendrix","Jimmy Page","Keith Richards"],
+   ["What was Prince's full first name at birth?","Prince Rogers Nelson","Prince Rodger Nixon","Prince Reginald Nelson","Prince Robert Nash"],
+   ["Which band's drummer was Keith Moon?","The Who","The Kinks","Cream","The Doors"]
   ]
  },
  "Sports": {
@@ -1095,7 +1144,10 @@ window.TT_Q_EXTRA = {
    ["Which female tennis player won 23 Grand Slam singles titles in the Open Era?","Serena Williams","Steffi Graf","Martina Navratilova","Chris Evert"],
    ["In bowling, what is it called when you knock all pins down with two balls?","Spare","Strike","Split","Gutter"],
    ["Which sport is the Stanley Cup awarded in?","Ice hockey","Basketball","Lacrosse","Baseball"],
-   ["Which sport is played in the Wimbledon of darts, the 'Ally Pally'?","Darts","Snooker","Bowls","Table tennis"]
+   ["Which sport is played in the Wimbledon of darts, the 'Ally Pally'?","Darts","Snooker","Bowls","Table tennis"],
+   ["How long is a marathon, in miles (rounded)?","26.2","24.5","30","20"],
+   ["How many players are on a basketball team on court?","Five","Six","Seven","Four"],
+   ["Which country hosts the Tour de France?","France","Italy","Spain","Belgium"]
   ],
   h: [
    ["What is the maximum standard break in snooker?","147","155","100","180"],
@@ -1142,7 +1194,11 @@ window.TT_Q_EXTRA = {
    ["Which Brazilian soccer legend won three World Cups?","Pelé","Ronaldo","Ronaldinho","Zico"],
    ["Which club has won the most UEFA Champions League titles?","Real Madrid","AC Milan","Bayern Munich","Liverpool"],
    ["Who won the 2024 Ballon d'Or?","Rodri","Vinícius Júnior","Jude Bellingham","Erling Haaland"],
-   ["Who won the most Ballon d'Or awards?","Lionel Messi","Cristiano Ronaldo","Michel Platini","Johan Cruyff"]
+   ["Who won the most Ballon d'Or awards?","Lionel Messi","Cristiano Ronaldo","Michel Platini","Johan Cruyff"],
+   ["Which country has won the most Olympic gold medals overall?","USA","Soviet Union","China","Great Britain"],
+   ["In which city were the 2020 Summer Olympics held, in 2021?","Tokyo","Paris","Beijing","Los Angeles"],
+   ["Which boxer was known as \"Iron Mike\"?","Mike Tyson","Mike Spinks","Mike Weaver","Mike McCallum"],
+   ["In which city is the famous Maracanã stadium?","Rio de Janeiro","São Paulo","Buenos Aires","Lima"]
   ]
  },
  "Animals": {
@@ -1238,7 +1294,9 @@ window.TT_Q_EXTRA = {
    ["What is the national bird of New Zealand?","Kiwi","Kea","Tui","Emu"],
    ["Which marine mammal is called the 'sea cow'?","Manatee","Walrus","Seal","Sea lion"],
    ["Which animal uses echolocation to hunt at night?","Bat","Owl","Cat","Mole"],
-   ["Which snake is the longest in the world?","Reticulated python","Green anaconda","King cobra","Black mamba"]
+   ["Which snake is the longest in the world?","Reticulated python","Green anaconda","King cobra","Black mamba"],
+   ["How many arms does a starfish usually have?","Five","Six","Eight","Four"],
+   ["Which island nation has no native snakes?","Ireland","Japan","Madagascar","Sri Lanka"]
   ],
   h: [
    ["Which land animal has the longest pregnancy?","Elephant","Giraffe","Rhinoceros","Hippopotamus"],
@@ -1285,7 +1343,9 @@ window.TT_Q_EXTRA = {
    ["Which bird mimics chainsaws and camera shutters?","Lyrebird","Mockingbird","Parrot","Myna"],
    ["Which tiny animal is known to survive in space?","Tardigrade","Rotifer","Ant","Flea"],
    ["What is the world's most venomous snake by venom strength?","Inland taipan","Black mamba","King cobra","Eastern brown snake"],
-   ["What is the world's most venomous fish?","Stonefish","Pufferfish","Lionfish","Stingray"]
+   ["What is the world's most venomous fish?","Stonefish","Pufferfish","Lionfish","Stingray"],
+   ["What is a male donkey called?","Jack","Jenny","Buck","Bull"],
+   ["How long is an elephant's pregnancy, roughly?","22 months","9 months","12 months","30 months"]
   ]
  },
  "Food & Drink": {
@@ -1334,7 +1394,8 @@ window.TT_Q_EXTRA = {
    ["What is the main ingredient in a Caesar salad?","Romaine lettuce","Spinach","Kale","Cabbage"],
    ["Which drink is made by fermenting apples?","Cider","Beer","Wine","Sake"],
    ["What is the main ingredient of a burrito's wrap?","Tortilla","Pita","Naan","Rice paper"],
-   ["Which fruit is a 'superfood' with a large pit and green flesh?","Avocado","Kiwi","Lime","Pear"]
+   ["Which fruit is a 'superfood' with a large pit and green flesh?","Avocado","Kiwi","Lime","Pear"],
+   ["What colour is the inside of a kiwi fruit?","Green","Orange","Red","Purple"]
   ],
   m: [
    ["True Champagne must come from a region of which country?","France","Italy","Spain","Germany"],
@@ -1381,7 +1442,10 @@ window.TT_Q_EXTRA = {
    ["Which grain is used to make risotto?","Arborio rice","Basmati rice","Quinoa","Barley"],
    ["Which grain is used to make couscous?","Wheat","Rice","Corn","Oats"],
    ["What is the main ingredient of a traditional Caesar dressing's salty kick?","Anchovies","Bacon","Olives","Capers"],
-   ["Which country does Gruyère cheese come from?","Switzerland","France","Germany","Austria"]
+   ["Which country does Gruyère cheese come from?","Switzerland","France","Germany","Austria"],
+   ["What is the Italian word for \"little strings\" pasta?","Spaghetti","Penne","Fusilli","Rigatoni"],
+   ["What type of nut is on top of a classic pecan pie?","Pecan","Walnut","Almond","Hazelnut"],
+   ["Which drink is made from fermented honey?","Mead","Cider","Kombucha","Kefir"]
   ],
   h: [
    ["What is the Japanese word for the savory 'fifth taste'?","Umami","Wasabi","Mirin","Dashi"],
@@ -1428,7 +1492,11 @@ window.TT_Q_EXTRA = {
    ["What is the national dish of the Philippines?","Adobo","Lumpia","Sinigang","Lechon"],
    ["Which Indian bread is cooked in a tandoor oven?","Naan","Chapati","Puri","Paratha"],
    ["Which Italian bread is flat and topped with olive oil and herbs?","Focaccia","Ciabatta","Grissini","Panettone"],
-   ["Which Italian sweet bread is eaten at Christmas?","Panettone","Pandoro only","Focaccia","Ciabatta"]
+   ["Which Italian sweet bread is eaten at Christmas?","Panettone","Pandoro only","Focaccia","Ciabatta"],
+   ["What is \"umami\" often described as?","Savoury","Sour","Bitter","Sweet"],
+   ["What is the main ingredient in a traditional Scottish haggis casing?","Sheep's stomach","Pig intestine","Cow bladder","Pastry"],
+   ["What is the name of the Korean dish of fermented cabbage?","Kimchi","Bibimbap","Bulgogi","Japchae"],
+   ["What is the French term for a mixture of diced onion, carrot and celery?","Mirepoix","Roux","Bouquet garni","Julienne"]
   ]
  },
  "Books": {
@@ -1477,7 +1545,8 @@ window.TT_Q_EXTRA = {
    ["Which book features the land of Lilliput?","Gulliver's Travels","Robinson Crusoe","Treasure Island","Don Quixote"],
    ["Who wrote 'Where the Wild Things Are'?","Maurice Sendak","Dr. Seuss","Eric Carle","Shel Silverstein"],
    ["Which book features a boy named Max who sails to a land of monsters?","Where the Wild Things Are","The Gruffalo","Monsters, Inc.","Jumanji"],
-   ["Which monster with knobbly knees did Julia Donaldson write about?","The Gruffalo","The Lorax","Shrek","Grendel"]
+   ["Which monster with knobbly knees did Julia Donaldson write about?","The Gruffalo","The Lorax","Shrek","Grendel"],
+   ["In \"The Cat in the Hat\", who wrote it?","Dr. Seuss","Roald Dahl","Eric Carle","Shel Silverstein"]
   ],
   m: [
    ["What is the name of Sherlock Holmes's friend and assistant?","Dr. Watson","Inspector Lestrade","Moriarty","Mycroft"],
@@ -1524,7 +1593,9 @@ window.TT_Q_EXTRA = {
    ["Who wrote 'The Road Not Taken'?","Robert Frost","Walt Whitman","T.S. Eliot","Langston Hughes"],
    ["Who wrote 'Leaves of Grass'?","Walt Whitman","Robert Frost","Emily Dickinson","Henry David Thoreau"],
    ["Who wrote 'The Outsiders' as a teenager?","S.E. Hinton","Judy Blume","Lois Lowry","Beverly Cleary"],
-   ["Who wrote 'The Giver'?","Lois Lowry","Madeleine L'Engle","Katherine Paterson","Louis Sachar"]
+   ["Who wrote 'The Giver'?","Lois Lowry","Madeleine L'Engle","Katherine Paterson","Louis Sachar"],
+   ["In which city is \"Les Misérables\" mostly set?","Paris","London","Lyon","Madrid"],
+   ["Which author created the detective Hercule Poirot?","Agatha Christie","Arthur Conan Doyle","Dorothy L. Sayers","P.D. James"]
   ],
   h: [
    ["Moby-Dick opens with the line 'Call me...' what?","Ishmael","Ahab","Queequeg","Starbuck"],
@@ -1906,7 +1977,8 @@ window.TT_Q_EXTRA = {
    ["What was the name of the Mars helicopter?","Ingenuity","Discovery","Endeavour","Voyager"],
    ["What is a 'light-year' a measure of?","Distance","Time","Brightness","Speed"],
    ["What do you call a space rock smaller than an asteroid?","Meteoroid","Planet","Moon","Star"],
-   ["What is the name of the first man-made object to reach the Moon?","Luna 2","Apollo 11","Sputnik","Ranger 7"]
+   ["What is the name of the first man-made object to reach the Moon?","Luna 2","Apollo 11","Sputnik","Ranger 7"],
+   ["What do we call a shooting star?","Meteor","Comet","Planet","Satellite"]
   ],
   m: [
    ["What type of galaxy is the Milky Way?","Barred spiral","Elliptical","Irregular","Ring"],
@@ -2096,7 +2168,8 @@ window.TT_Q_EXTRA = {
    ["Which Japanese sun goddess is the ancestor of emperors in myth?","Amaterasu","Izanami","Susanoo","Inari"],
    ["Which sword was pulled from the stone by Arthur?","Excalibur, in some tellings","Durendal","Gram","Kusanagi"],
    ["Which wizard advised King Arthur?","Merlin","Gandalf","Morgan","Gawain"],
-   ["Which Greek goddess of the hearth gave up her Olympus seat?","Hestia","Hera","Demeter","Hebe"]
+   ["Which Greek goddess of the hearth gave up her Olympus seat?","Hestia","Hera","Demeter","Hebe"],
+   ["What is the Roman name for the Greek god Ares?","Mars","Mercury","Jupiter","Neptune"]
   ],
   h: [
    ["What is the giant tree that links the nine worlds in Norse myth?","Yggdrasil","Asgard","Bifrost","Mjolnir"],
@@ -2239,7 +2312,8 @@ window.TT_Q_EXTRA = {
    ["Which Pokémon sings people to sleep?","Jigglypuff","Clefairy","Snorlax","Meloetta"],
    ["Which huge Pokémon blocks roads while sleeping?","Snorlax","Onix","Wailord","Slowpoke"],
    ["What is the best-selling game console of all time?","PlayStation 2","Nintendo DS","Game Boy","Switch"],
-   ["Which hero fights Dracula in the Castlevania series?","A Belmont","Link","Simon Says","Alucard only"]
+   ["Which hero fights Dracula in the Castlevania series?","A Belmont","Link","Simon Says","Alucard only"],
+   ["In Pokémon, what type is Pikachu?","Electric","Fire","Water","Grass"]
   ],
   h: [
    ["In which country was Tetris created?","Soviet Union","Japan","United States","Finland"],
@@ -2286,7 +2360,8 @@ window.TT_Q_EXTRA = {
    ["Which game won Game of the Year at The Game Awards 2023?","Baldur's Gate 3","Tears of the Kingdom","Alan Wake 2","Spider-Man 2"],
    ["Which game won Game of the Year at The Game Awards 2024?","Astro Bot","Elden Ring: Shadow of the Erdtree","Final Fantasy VII Rebirth","Balatro"],
    ["Which poker-themed roguelike was a 2024 indie hit?","Balatro","Hades","Slay the Spire","Inscryption"],
-   ["Which year was Nintendo founded, as a playing card company?","1889","1949","1972","1902"]
+   ["Which year was Nintendo founded, as a playing card company?","1889","1949","1972","1902"],
+   ["In \"Halo\", what is Master Chief's real name?","John-117","Jacob-115","James-119","Jorge-052"]
   ]
  },
  "Words & Language": {
@@ -2335,7 +2410,8 @@ window.TT_Q_EXTRA = {
    ["How do you say 'yes' in Spanish?","Sí","Oui","Ja","Da"],
    ["How do you say 'yes' in French?","Oui","Sí","Ja","Hai"],
    ["How do you say 'no' in German?","Nein","Non","Nyet","Nee"],
-   ["What is a book of word meanings called?","Dictionary","Atlas","Encyclopedia","Almanac"]
+   ["What is a book of word meanings called?","Dictionary","Atlas","Encyclopedia","Almanac"],
+   ["What word describes a person who writes books?","Author","Actor","Artist","Architect"]
   ],
   m: [
    ["Words that sound alike but differ in meaning, like 'pair' and 'pear', are called what?","Homophones","Synonyms","Antonyms","Palindromes"],
@@ -2382,7 +2458,8 @@ window.TT_Q_EXTRA = {
    ["What prefix means 'before', as in 'preview'?","Pre-","Post-","Re-","Sub-"],
    ["What suffix makes 'quick' into an adverb?","-ly","-ness","-ful","-er"],
    ["What does \"bon voyage\" mean?","Have a good trip","Good food","Good evening","Well done"],
-   ["What does \"c'est la vie\" mean?","That's life","This is love","See you later","It is late"]
+   ["What does \"c'est la vie\" mean?","That's life","This is love","See you later","It is late"],
+   ["What is a word that sounds like another but has a different meaning called?","Homophone","Synonym","Antonym","Palindrome"]
   ],
   h: [
    ["What is the only common English word ending in '-mt'?","Dreamt","Exempt","Attempt","Unkempt"],
@@ -2429,7 +2506,10 @@ window.TT_Q_EXTRA = {
    ["Which language gives us 'robot'?","Czech","Russian","Polish","German"],
    ["What was the 27th letter of the English alphabet once?","Ampersand","Thorn","Eth","Wynn"],
    ["What does the word 'alphabet' come from?","First two Greek letters","First two Latin letters","A Phoenician king","An Egyptian god"],
-   ["What is the term for the dot on 'i' and 'j'?","Tittle","Serif","Umlaut","Cedilla"]
+   ["What is the term for the dot on 'i' and 'j'?","Tittle","Serif","Umlaut","Cedilla"],
+   ["What is the longest word in English without a repeated letter, commonly cited?","Uncopyrightable","Dermatoglyphics","Subdermatoglyphic","Hydropneumatics"],
+   ["What does \"sesquipedalian\" describe?","Long words","Three feet","Six sides","Ancient texts"],
+   ["Which language gave English the word \"ketchup\"?","Hokkien Chinese","Malay","Hindi","Arabic"]
   ]
  },
  "Human Body": {
@@ -2478,7 +2558,8 @@ window.TT_Q_EXTRA = {
    ["How many lungs do people have?","2","1","3","4"],
    ["How many kidneys do most people have?","2","1","3","4"],
    ["What body part is a fingerprint on?","Fingertip","Palm","Knuckle","Wrist"],
-   ["What do people need to drink most to stay healthy?","Water","Soda","Juice","Milk"]
+   ["What do people need to drink most to stay healthy?","Water","Soda","Juice","Milk"],
+   ["How many lungs do humans have?","Two","One","Three","Four"]
   ],
   m: [
    ["How many teeth does a typical adult have, wisdom teeth included?","32","28","30","36"],
@@ -2572,7 +2653,8 @@ window.TT_Q_EXTRA = {
    ["What is the medical term for sneezing?","Sternutation","Singultus","Eructation","Pandiculation"],
    ["What is the medical term for a stomach rumble?","Borborygmus","Singultus","Eructation","Flatus"],
    ["What is the gap between neurons called?","Synapse","Axon","Dendrite","Myelin"],
-   ["What is the fatty coating around nerve fibers?","Myelin sheath","Collagen","Keratin","Cartilage"]
+   ["What is the fatty coating around nerve fibers?","Myelin sheath","Collagen","Keratin","Cartilage"],
+   ["How many chambers does the human heart have?","Four","Two","Three","Six"]
   ]
  },
  "Math & Numbers": {
@@ -2621,7 +2703,8 @@ window.TT_Q_EXTRA = {
    ["What is 144 ÷ 12?","12","11","13","14"],
    ["What is 1/2 + 1/2?","1","1/4","2","1/2"],
    ["Which fraction is bigger: 1/2 or 1/4?","1/2","1/4","They're equal","Can't tell"],
-   ["How many zeros are in one billion?","9","6","12","8"]
+   ["How many zeros are in one billion?","9","6","12","8"],
+   ["What is 7 times 8?","56","54","64","48"]
   ],
   m: [
    ["What is the square root of 169?","13","12","14","17"],
@@ -2715,7 +2798,8 @@ window.TT_Q_EXTRA = {
    ["What is 1 trillion in scientific notation?","10¹²","10⁹","10¹⁵","10⁶"],
    ["What is a googol?","10¹⁰⁰","10¹⁰","10¹⁰⁰⁰","100¹⁰"],
    ["What is the probability of rolling a 6 on a fair die?","1/6","1/3","1/2","1/12"],
-   ["What is the probability of flipping heads twice in a row?","1/4","1/2","1/3","1/8"]
+   ["What is the probability of flipping heads twice in a row?","1/4","1/2","1/3","1/8"],
+   ["What is the next prime number after 31?","37","33","35","39"]
   ]
  },
  "Inventions": {
@@ -2764,7 +2848,8 @@ window.TT_Q_EXTRA = {
    ["Which invention, made from glass lenses, helps people see better?","Eyeglasses","Microscope","Mirror","Window"],
    ["What small engine-powered vehicles fly by remote and take photos?","Drones","Kites","Gliders","Blimps"],
    ["Which invention is a flying gas bag used by the Montgolfier brothers?","Hot-air balloon","Airship","Kite","Glider"],
-   ["Which invention keeps rain off you with a folding canopy?","Umbrella","Raincoat","Awning","Parasol only"]
+   ["Which invention keeps rain off you with a folding canopy?","Umbrella","Raincoat","Awning","Parasol only"],
+   ["What do you call the device that shows the time on your wrist?","Watch","Compass","Thermometer","Barometer"]
   ],
   m: [
    ["Who discovered penicillin?","Alexander Fleming","Louis Pasteur","Joseph Lister","Edward Jenner"],
@@ -2858,7 +2943,9 @@ window.TT_Q_EXTRA = {
    ["Who invented the stethoscope?","René Laennec","William Harvey","Joseph Lister","Hippocrates"],
    ["Who first discovered insulin with Charles Best?","Frederick Banting","Alexander Fleming","Jonas Salk","Paul Ehrlich"],
    ["Who performed the first human heart transplant?","Christiaan Barnard","Michael DeBakey","Denton Cooley","Norman Shumway"],
-   ["Who created the first web search engine widely used, 'Archie'?","Alan Emtage","Larry Page","Jerry Yang","Sergey Brin"]
+   ["Who created the first web search engine widely used, 'Archie'?","Alan Emtage","Larry Page","Jerry Yang","Sergey Brin"],
+   ["Who invented the printing press with movable type in Europe?","Johannes Gutenberg","William Caxton","Leonardo da Vinci","Galileo Galilei"],
+   ["In which decade was the first iPhone released?","2000s","1990s","2010s","1980s"]
   ]
  },
  "The Office": {
@@ -2912,7 +2999,10 @@ window.TT_Q_EXTRA = {
    ["What does Michael scream when Toby comes back from Costa Rica?","No, God! Please, no!","Welcome back!","Get out!","I knew it!"],
    ["What does Michael shout in the office to fix his money problems?","I declare bankruptcy!","I quit!","I'm rich!","I'm moving!"],
    ["What do Andy, Michael and Dwight do as they jump around the office?","Parkour","Karate","Yoga","Breakdancing"],
-   ["What is Dwight's made-up office currency called?","Schrute Bucks","Dwight Dollars","Beet Bucks","Mifflin Money"]
+   ["What is Dwight's made-up office currency called?","Schrute Bucks","Dwight Dollars","Beet Bucks","Mifflin Money"],
+   ["What is the name of the boss in The Office (US)?","Michael Scott","Dwight Schrute","Jim Halpert","Toby Flenderson"],
+   ["Which character loves beets?","Dwight","Jim","Stanley","Kevin"],
+   ["Who is the receptionist Jim falls for?","Pam","Angela","Kelly","Erin"]
   ],
   m: [
    ["What is Michael's yearly office awards show called?","The Dundies","The Scotties","The Mifflins","The Schrutes"],
@@ -2964,7 +3054,9 @@ window.TT_Q_EXTRA = {
    ["Which club do Pam, Oscar and Toby start?","The Finer Things Club","The Book Club","The Wine Society","The Party Planning Committee"],
    ["Which committee does Angela run?","The Party Planning Committee","The Safety Committee","The Finer Things Club","The Social Committee"],
    ["Who plays Angela Martin?","Angela Kinsey","Kate Flannery","Phyllis Smith","Jenna Fischer"],
-   ["Who plays Kevin Malone?","Brian Baumgartner","Oscar Nunez","Creed Bratton","Leslie David Baker"]
+   ["Who plays Kevin Malone?","Brian Baumgartner","Oscar Nunez","Creed Bratton","Leslie David Baker"],
+   ["Which character keeps a jar of chili famous for spilling?","Kevin","Stanley","Oscar","Creed"],
+   ["What does Michael call his alter-ego improv spy?","Michael Scarn","Agent Scott","Prison Mike","Date Mike"]
   ],
   h: [
    ["What dish does Kevin famously spill all over the office floor?","Chili","Lasagna","Soup","Pasta salad"],
@@ -3070,7 +3162,9 @@ window.TT_Q_EXTRA = {
    ["What school do the boys go to?","South Park Elementary","South Park Middle School","Park County Elementary","Colorado Elementary"],
    ["Which dad shouts 'I thought this was America!'?","Randy Marsh","Gerald Broflovski","Stephen Stotch","Stuart McCormick"],
    ["What phrase starts Stan and Kyle's moral speeches?","You know, I learned something today...","Dude, listen...","Here's the thing...","Let me tell you..."],
-   ["Which grade are the boys in for most of the series?","Fourth grade","Second grade","Sixth grade","Third grade"]
+   ["Which grade are the boys in for most of the series?","Fourth grade","Second grade","Sixth grade","Third grade"],
+   ["Which South Park character always wears an orange parka?","Kenny","Kyle","Stan","Cartman"],
+   ["What colour is Cartman's hat?","Light blue with yellow","Green","Red","Orange"]
   ],
   m: [
    ["Which word does Mr. Mackey say constantly?","M'kay","Dude","Totally","Oh boy"],
@@ -3332,7 +3426,8 @@ window.TT_Q_EXTRA = {
    ["What is the name of Leia's adoptive father?","Bail Organa","Owen Lars","Cliegg Lars","Jan Dodonna"],
    ["Which Rebel pilot survives both Death Star attacks?","Wedge Antilles","Biggs Darklighter","Porkins","Poe Dameron"],
    ["In what year was The Phantom Menace released?","1999","1997","2001","2002"],
-   ["What weapon does Chewbacca carry?","A bowcaster","A blaster rifle","A vibro-axe","A lightbow"]
+   ["What weapon does Chewbacca carry?","A bowcaster","A blaster rifle","A vibro-axe","A lightbow"],
+   ["What is Darth Sidious's real name?","Sheev Palpatine","Sheev Plagueis","Darth Maul","Kylo Ren"]
   ]
  },
  "Harry Potter": {
@@ -3490,7 +3585,8 @@ window.TT_Q_EXTRA = {
    ["Which hidden room appears only when you need it?","The Room of Requirement","The Chamber of Secrets","The Restricted Section","The Astronomy Tower"],
    ["What is Hagrid's first name?","Rubeus","Robert","Rufus","Reginald"],
    ["What is the Black family's house-elf called?","Kreacher","Dobby","Winky","Hokey"],
-   ["In which village were Harry's parents killed?","Godric's Hollow","Hogsmeade","Little Hangleton","Ottery St Catchpole"]
+   ["In which village were Harry's parents killed?","Godric's Hollow","Hogsmeade","Little Hangleton","Ottery St Catchpole"],
+   ["What does the spell \"Alohomora\" do?","Unlocks doors","Lights a wand","Disarms","Levitates"]
   ]
  },
  "Friends": {
@@ -3596,7 +3692,8 @@ window.TT_Q_EXTRA = {
    ["What animal does Phoebe believe her mother came back as?","A cat","A dog","A bird","A fish"],
    ["What is Rachel's dad's job?","Doctor","Lawyer","Dentist","Banker"],
    ["What is the extra gravy-soaked slice in Ross's sandwich called?","The Moist Maker","The Gravy Boat","The Thanksgiving Layer","The Ross Special"],
-   ["Whose recipe turns out to be Phoebe's grandma's 'secret' cookie recipe?","Nestlé Toll House","Mrs. Fields","Betty Crocker","Pillsbury"]
+   ["Whose recipe turns out to be Phoebe's grandma's 'secret' cookie recipe?","Nestlé Toll House","Mrs. Fields","Betty Crocker","Pillsbury"],
+   ["Which song does Phoebe famously sing about a cat?","Smelly Cat","Stinky Cat","Alley Cat","Kitty Song"]
   ],
   h: [
    ["What is Monica's apartment number in most of the series?","20","5","19","14"],
@@ -3648,7 +3745,8 @@ window.TT_Q_EXTRA = {
    ["Which star plays Chandler's old classmate Susie Moss?","Julia Roberts","Susan Sarandon","Winona Ryder","Sharon Stone"],
    ["Which star plays Rachel's sorority sister Melissa?","Winona Ryder","Julia Roberts","Reese Witherspoon","Brooke Shields"],
    ["What does Monica hide in her locked closet?","A huge mess","Old diaries","Presents","Her wedding dress"],
-   ["How many episodes of Friends are there?","236","200","250","220"]
+   ["How many episodes of Friends are there?","236","200","250","220"],
+   ["What is Rachel's sister who dates Ross called?","Jill","Amy","Emily","Carol"]
   ]
  },
  "Disney": {
@@ -3806,7 +3904,9 @@ window.TT_Q_EXTRA = {
    ["Who voices Mike Wazowski?","Billy Crystal","John Goodman","Tom Hanks","Tim Allen"],
    ["Who voices Mufasa in The Lion King (1994)?","James Earl Jones","Jeremy Irons","Morgan Freeman","Danny Glover"],
    ["Who voices Scar in The Lion King (1994)?","Jeremy Irons","James Earl Jones","Tim Curry","Alan Rickman"],
-   ["Which enchanted object counts down the Beast's curse?","A rose","A mirror","A clock","A candle"]
+   ["Which enchanted object counts down the Beast's curse?","A rose","A mirror","A clock","A candle"],
+   ["What is the name of the villain in \"Tangled\"?","Mother Gothel","Maleficent","Ursula","Lady Tremaine"],
+   ["In \"Encanto\", what is Mirabel's family's last name?","Madrigal","Rivera","Garcia","Santos"]
   ]
  },
  "Marvel": {
@@ -3964,7 +4064,8 @@ window.TT_Q_EXTRA = {
    ["How many films make up the MCU's Infinity Saga?","23","20","22","25"],
    ["Who plays Kate Bishop in Hawkeye (2021)?","Hailee Steinfeld","Florence Pugh","Iman Vellani","Xochitl Gomez"],
    ["Which hero from Jersey City is Ms. Marvel?","Kamala Khan","Carol Danvers","Monica Rambeau","Riri Williams"],
-   ["What does Peter Parker name his suit's AI in Homecoming?","Karen","J.A.R.V.I.S.","F.R.I.D.A.Y.","E.D.I.T.H."]
+   ["What does Peter Parker name his suit's AI in Homecoming?","Karen","J.A.R.V.I.S.","F.R.I.D.A.Y.","E.D.I.T.H."],
+   ["What is the name of Tony Stark's AI assistant before FRIDAY?","JARVIS","KAREN","EDITH","VISION"]
   ]
  },
  "90s Nostalgia": {
@@ -4122,7 +4223,8 @@ window.TT_Q_EXTRA = {
    ["Which video rental chain had a blue-and-yellow ticket logo?","Blockbuster","Hollywood Video","Netflix","Movie Gallery"],
    ["Which tiny dolls lived inside a pocket-sized compact?","Polly Pocket","Mighty Max","Littlest Pet Shop","Trolls"],
    ["Which Full House character always said 'How rude!'?","Stephanie","Michelle","DJ","Kimmy"],
-   ["Which toy line had wild neon hair standing straight up?","Troll dolls","Cabbage Patch Kids","Furbies","Bratz"]
+   ["Which toy line had wild neon hair standing straight up?","Troll dolls","Cabbage Patch Kids","Furbies","Bratz"],
+   ["What was the best-selling toy fad of 1996, \"Tickle Me...\"?","Elmo","Ernie","Grover","Cookie Monster"]
   ]
  },
  "Holidays": {
@@ -4280,7 +4382,8 @@ window.TT_Q_EXTRA = {
    ["Which Mexican Christmas tradition re-enacts Mary and Joseph's search for shelter?","Las Posadas","Día de Reyes","Quinceañera","Semana Santa"],
    ["On what date is Bastille Day?","July 14","July 4","June 14","August 1"],
    ["What does Canada celebrate on July 1?","Canada Day","Victoria Day","Remembrance Day","Thanksgiving"],
-   ["On what date is Australia Day?","January 26","January 1","April 25","July 1"]
+   ["On what date is Australia Day?","January 26","January 1","April 25","July 1"],
+   ["What is the day after Christmas called in the UK?","Boxing Day","Twelfth Night","Epiphany","Hogmanay"]
   ]
  },
  "Brands & Logos": {
@@ -4597,6 +4700,164 @@ window.TT_Q_EXTRA = {
    ["Who plays young Haymitch in Sunrise on the Reaping?","Joseph Zada","Tom Blyth","Mason Thames","Jacob Tremblay"],
    ["Which FX series about John F. Kennedy Jr. and Carolyn Bessette premiered in 2026?","Love Story","Camelot","The Kennedys","Golden Couple"],
    ["How many gold medals did Norway win at Milano Cortina?","18","12","14","22"]
+  ]
+ },
+ "The Simpsons": {
+  e: [
+   ["What is the name of Homer Simpson's wife?","Marge","Lisa","Maude","Edna"],
+   ["What does Homer often exclaim when something goes wrong?","D'oh!","Ay caramba!","Eat my shorts!","Excellent!"],
+   ["What is Bart Simpson's catchphrase telling people to eat?","My shorts","My dust","My socks","Dirt"],
+   ["Which Simpsons child plays the saxophone?","Lisa","Bart","Maggie","Milhouse"],
+   ["What does baby Maggie always suck on?","A pacifier","A lollipop","Her thumb","A bottle"],
+   ["What colour is Marge's tall hair?","Blue","Purple","Green","Red"],
+   ["Where does Homer work?","Springfield Nuclear Power Plant","Kwik-E-Mart","Moe's Tavern","Krusty Burger"],
+   ["Who runs the Kwik-E-Mart?","Apu","Moe","Cletus","Otto"],
+   ["What is the name of Bart's best friend with blue hair and glasses?","Milhouse","Nelson","Ralph","Martin"],
+   ["Which clown hosts a TV show that Bart and Lisa love?","Krusty","Sideshow Bob","Pennywise","Bozo"],
+   ["What is the name of the Simpsons' dog?","Santa's Little Helper","Snowball","Scratchy","Brian"],
+   ["What is the Simpsons' cat called?","Snowball II","Garfield","Mittens","Whiskers"],
+   ["What food does Homer love most, often pink with sprinkles?","Donuts","Pizza","Tacos","Pretzels"],
+   ["What does Mr. Burns often say while tenting his fingers?","Excellent","Smithers!","Yeehaw","Cowabunga"],
+   ["Who is the Simpsons' overly cheerful neighbour?","Ned Flanders","Moe Szyslak","Barney Gumble","Lenny Leonard"],
+   ["What skin colour are most Simpsons characters?","Yellow","Green","Blue","Orange"],
+   ["Who is the school bus driver?","Otto","Willie","Chalmers","Lou"],
+   ["What cartoon cat and mouse do Bart and Lisa watch?","Itchy & Scratchy","Tom & Jerry","Pinky & the Brain","Herman & Katnip"],
+   ["What is the name of Bart's sister who is a genius?","Lisa","Maggie","Patty","Selma"],
+   ["Who is the principal of Springfield Elementary?","Seymour Skinner","Edna Krabappel","Gary Chalmers","Dewey Largo"],
+   ["What is the name of the Simpsons' baby?","Maggie","Lisa","Ling","Rod"],
+   ["Which TV network airs The Simpsons?","Fox","NBC","CBS","ABC"],
+   ["Who is the bully who laughs \"Ha-ha!\"?","Nelson Muntz","Jimbo Jones","Kearney","Dolph"],
+   ["What is Bart's full first name?","Bartholomew","Bartley","Barton","Bartram"],
+   ["What is Chief Wiggum's son called?","Ralph","Todd","Rod","Martin"],
+   ["What kind of business does Moe run?","A bar","A bowling alley","A diner","A barber shop"],
+   ["What is the brand of beer Homer drinks?","Duff","Bud","Fudd","Buzz"],
+   ["Who is the Simpsons' grandpa?","Abe Simpson","Herb Powell","Clancy Bouvier","Jasper"],
+   ["What is Homer's favourite couch activity?","Watching TV","Reading","Knitting","Playing chess"],
+   ["What is the name of the Springfield school's groundskeeper?","Groundskeeper Willie","Hans Moleman","Cletus","Barney"],
+   ["Which character says \"Okily dokily\"?","Ned Flanders","Homer","Apu","Chief Wiggum"],
+   ["What vehicle does Bart famously ride?","A skateboard","A unicycle","A scooter","A go-kart"],
+   ["Who are Marge's twin sisters?","Patty and Selma","Lisa and Maggie","Sherri and Terri","Edna and Agnes"],
+   ["What is Lisa's strongly held diet?","Vegetarian","Keto","Carnivore","Gluten-free"],
+   ["Who is Springfield's news anchor?","Kent Brockman","Troy McClure","Arnie Pye","Lionel Hutz"],
+   ["In the opening credits, where does Bart write lines?","On the chalkboard","On the wall","In a notebook","On the sidewalk"],
+   ["Who is Homer's dim-witted drinking buddy who burps a lot?","Barney Gumble","Carl","Lenny","Moe"],
+   ["What is Chief Wiggum's job?","Police chief","Fire chief","Mayor","Judge"],
+   ["What is the name of Springfield's mayor?","Mayor Quimby","Mayor West","Mayor Adam West","Mayor Goodway"],
+   ["What is Milhouse's last name?","Van Houten","Flanders","Muntz","Wiggum"],
+   ["What is the family's last name?","Simpson","Griffin","Belcher","Smith"],
+   ["How many fingers do Simpsons characters have on each hand?","Four","Five","Three","Six"],
+   ["What shape are Bart's hair spikes most like?","A saw-tooth crown","A mohawk","Curls","A bowl cut"],
+   ["What does Apu say when customers leave?","Thank you, come again","Have a nice day","See ya","Goodbye forever"],
+   ["Which Simpsons character is a space-loving alien with one eye?","Kang","Zorp","Gleep","Marvin"],
+   ["What is Homer's middle initial?","J","S","B","M"],
+   ["Who is Bart's teacher at Springfield Elementary?","Edna Krabappel","Elizabeth Hoover","Agnes Skinner","Luann Van Houten"],
+   ["What does Homer yell when he's happy, \"Woo...\"?","Hoo!","Hah!","Wee!","Yay!"],
+   ["What is the name of Lisa's best friend?","Janey","Sherri","Allison","Wendell"],
+   ["Which Springfield kid is the teacher's pet who says \"I'm a star\"?","Martin Prince","Ralph Wiggum","Database","Lewis"]
+  ],
+  m: [
+   ["What does Homer's middle initial \"J\" stand for?","Jay","James","John","Joseph"],
+   ["On which variety show did The Simpsons first appear as shorts?","The Tracey Ullman Show","Saturday Night Live","In Living Color","The Carol Burnett Show"],
+   ["What is Mr. Burns' first name?","Charles","Montgomery","Waylon","Seymour"],
+   ["What is Smithers' first name?","Waylon","Wendell","Walter","Warren"],
+   ["What is the name of Sideshow Bob's brother?","Cecil","Mel","Bart","Edward"],
+   ["Who voices Homer Simpson?","Dan Castellaneta","Hank Azaria","Harry Shearer","Nancy Cartwright"],
+   ["Who voices Bart Simpson?","Nancy Cartwright","Yeardley Smith","Julie Kavner","Pamela Hayden"],
+   ["Which character voices Lisa?","Yeardley Smith","Nancy Cartwright","Julie Kavner","Tress MacNeille"],
+   ["What is Moe's last name?","Szyslak","Gumble","Leonard","Carlson"],
+   ["What was the name of Homer's famous song-writing barbershop quartet?","The Be Sharps","The Springfield Four","The Harmonizers","The Barbershop Boys"],
+   ["What is the name of Ned Flanders' shop for left-handed people?","The Leftorium","Lefty's","Southpaw Shop","The Left Stop"],
+   ["What is Krusty the Clown's real surname?","Krustofsky","Krustman","Kruster","Krusky"],
+   ["Who sold Springfield a monorail?","Lyle Lanley","Troy McClure","Herb Powell","Hank Scorpio"],
+   ["Which villain ran Globex Corporation and hired Homer?","Hank Scorpio","Mr. Burns","Lyle Lanley","Sideshow Bob"],
+   ["What colour is Homer's work shirt?","White","Blue","Green","Yellow"],
+   ["What is the name of Homer's half-brother who made cars?","Herb Powell","Abe Powell","Ned Powell","Herb Simpson"],
+   ["Which sport does the power plant team play in \"Homer at the Bat\"?","Softball","Bowling","Football","Hockey"],
+   ["Who shot Mr. Burns in the famous two-part mystery?","Maggie","Smithers","Bart","Grampa"],
+   ["What is Lisa's middle name?","Marie","Jane","Anne","Louise"],
+   ["What is the name of the Simpsons' town's rival town?","Shelbyville","Ogdenville","North Haverbrook","Capital City"],
+   ["What does Troy McClure say to introduce himself?","You may remember me from...","Hi, I'm Troy","It's me again","Stay tuned"],
+   ["What fast-food chain is Krusty's?","Krusty Burger","Lard Lad","Burger Barn","Krusty Fried Chicken"],
+   ["What is the name of the giant donut-shop statue?","Lard Lad","Donut Don","Big Boy","Krusty Lad"],
+   ["What is Edna Krabappel's signature laugh?","Ha!","Heh","Ho ho","Tee-hee"],
+   ["Which character says \"Worst. Episode. Ever.\"?","Comic Book Guy","Professor Frink","Milhouse","Martin Prince"],
+   ["What is the name of the nerdy scientist who says \"glavin\"?","Professor Frink","Dr. Hibbert","Dr. Nick","Martin Prince"],
+   ["Which doctor greets everyone with \"Hi, everybody!\"?","Dr. Nick","Dr. Hibbert","Dr. Marvin Monroe","Dr. Frink"],
+   ["Which Simpsons character is a bartender voiced by Hank Azaria?","Moe","Barney","Lenny","Carl"],
+   ["What was the 2007 Simpsons film called?","The Simpsons Movie","Springfield: The Movie","D'oh! The Movie","Simpsons Forever"],
+   ["In The Simpsons Movie, what does Homer sing to his pet pig?","Spider-Pig","Piggy Man","Pork Chop","Hambone"],
+   ["What dome traps Springfield in The Simpsons Movie?","A glass dome","A steel cage","A force field","A giant tent"],
+   ["Which Beatle guest-starred and helped Lisa become vegetarian?","Paul McCartney","Ringo Starr","George Harrison","John Lennon"],
+   ["What is Bart's middle name?","JoJo","James","John","Jerome"],
+   ["In Bart's prank call to Moe, what surname follows \"I.P.\"?","Freely","Daly","Nightly","Brightly"],
+   ["What is the first line of the Mr. Plow jingle?","Call Mr. Plow, that's my name","Plow King, that's me","Snow away today","Plow you later"],
+   ["What was Homer's snowplough business called?","Mr. Plow","Plow King","Snow Pros","Homer's Plows"],
+   ["What was Barney's rival snowplough business called?","Plow King","Mr. Plow","Snow King","Plow Man"],
+   ["What is the name of Lisa's substitute teacher she falls for?","Mr. Bergstrom","Mr. Largo","Mr. Dondelinger","Mr. Hoover"],
+   ["What is the name of the elephant Bart wins?","Stampy","Dumbo","Jumbo","Ellie"],
+   ["What does Homer accidentally become in \"Homer the Great\" secret society?","The Chosen One","The Grand Master","The Stonecutter King","The Leader"],
+   ["What is the secret society in \"Homer the Great\"?","The Stonecutters","The Masons","The Illuminati","The Ancients"],
+   ["What is Reverend Lovejoy's first name?","Timothy","Thomas","Theodore","Travis"],
+   ["What's the name of Bart's alter ego comic book hero?","Bartman","Bart Man Jr.","Radioactive Bart","El Barto Man"],
+   ["What graffiti tag does Bart use?","El Barto","Bart Rules","B-Dawg","Simp"],
+   ["What is the Comic Book Guy's real name?","Jeff Albertson","Jeff Gumble","Jeff Largo","Jeff Nahasapeemapetilon"],
+   ["What was the name of the musical monorail episode's town that already had one?","North Haverbrook","Ogdenville","Brockway","Shelbyville"],
+   ["What did Homer famously name the car he designed for Herb?","The Homer","The Simpson","The Donut","The Big Homie"],
+   ["What is Homer's birthplace in the show's lore?","Springfield","Shelbyville","Chicago","Ogdenville"],
+   ["What is the name of the Simpsons' house street?","Evergreen Terrace","Elm Street","Maple Drive","Spooner Street"],
+   ["What number is the Simpsons' house on Evergreen Terrace?","742","31","124","1600"]
+  ],
+  h: [
+   ["What is the name of Homer's mother?","Mona","Marge","Jacqueline","Abbie"],
+   ["Which Simpsons character did Danny DeVito voice?","Herb Powell","Lyle Lanley","Hank Scorpio","Frank Grimes"],
+   ["Which actor voiced Sideshow Bob?","Kelsey Grammer","David Hyde Pierce","John Lithgow","Albert Brooks"],
+   ["Who voiced Hank Scorpio?","Albert Brooks","Kelsey Grammer","Danny DeVito","Phil Hartman"],
+   ["Which actor voiced both Troy McClure and Lionel Hutz?","Phil Hartman","Hank Azaria","Harry Shearer","Dan Castellaneta"],
+   ["What is the name of the \"Simpsons\" episode where Homer goes to space?","Deep Space Homer","Homer in Space","Astro Homer","Homer's Odyssey"],
+   ["Which character did Homer famously hate, \"Grimey\", in \"Homer's Enemy\"?","Frank Grimes","Frank Grimley","Fred Grimes","Frank Graham"],
+   ["Who voiced Frank Grimes?","Hank Azaria","Harry Shearer","Phil Hartman","Albert Brooks"],
+   ["What is the name of Springfield's sleazy lawyer?","Lionel Hutz","Blue Haired Lawyer","Roy Snyder","Troy McClure"],
+   ["What was the name of the brand-name mascot \"Poochie\" in Itchy & Scratchy, voiced by Homer?","Poochie","Rappy","Roofus","Scratchy Jr."],
+   ["Who is Lisa's jazz musician idol?","Bleeding Gums Murphy","Miles Davis","Louis Armstrong","Sax Man Jones"],
+   ["What song did Lisa play in memory of Bleeding Gums Murphy?","Jazzman","Take Five","Blue Moon","Round Midnight"],
+   ["What famous physicist guest-starred on several episodes?","Stephen Hawking","Neil deGrasse Tyson","Carl Sagan","Brian Cox"],
+   ["Which US president was the Simpsons' neighbour in \"Two Bad Neighbors\"?","George H. W. Bush","Gerald Ford","Bill Clinton","Ronald Reagan"],
+   ["Which Treehouse of Horror segment has Homer time-travel with a toaster?","Time and Punishment","The Shinning","Nightmare Cafeteria","Homer³"],
+   ["What is the name of \"The Shining\" parody in Treehouse of Horror V?","The Shinning","The Shiny","Here's Homey","Redrum Ranch"],
+   ["In \"The Shinning\", which two missing things drive Homer mad?","TV and beer","Food and sleep","Donuts and coffee","Money and power"],
+   ["What was the name of Bart's treehouse horror anthology series, produced annually?","Treehouse of Horror","Halloween Special","Spooky Simpsons","Tales from the Crypt"],
+   ["What is Apu's full surname?","Nahasapeemapetilon","Nahasapeetilon","Nahasmapetilon","Napeemasapetilon"],
+   ["How many children do Apu and Manjula have?","Eight","Six","Four","Ten"],
+   ["What is the name of the Simpsons' town's power plant safety inspector?","Homer Simpson","Lenny Leonard","Carl Carlson","Frank Grimes"],
+   ["Which Springfield character is famously \"the Sea Captain\"?","Captain McCallister","Captain Horatio","Captain Ahab","Captain Quint"],
+   ["What does the Sea Captain always say?","Arr!","Ahoy!","Avast!","Land ho!"],
+   ["Which real astronaut flew with Homer in \"Deep Space Homer\"?","Buzz Aldrin","Neil Armstrong","John Glenn","Sally Ride"],
+   ["In \"Marge vs. the Monorail,\" which celebrity guest-starred as himself?","Leonard Nimoy","William Shatner","Patrick Stewart","George Takei"],
+   ["What did Homer eat that made him hallucinate in \"El Viaje Misterioso de Nuestro Jomer\"?","Insanity peppers","Magic mushrooms","Blowfish","Chili dogs"],
+   ["Which poisonous fish does Homer eat at a sushi bar?","Fugu","Piranha","Eel","Shark"],
+   ["What is the name of the Simpsons' 1990s hit single performed by the cast?","Do the Bartman","Deep Deep Trouble","Bart Attack","D'oh Song"],
+   ["Who co-wrote and produced \"Do the Bartman\"?","Michael Jackson","Prince","Quincy Jones","Bobby Brown"],
+   ["Whose concert does Nelson attend, singing along to \"Moon River\"?","Andy Williams","Frank Sinatra","Tony Bennett","Dean Martin"],
+   ["In \"Homer Goes to College\", what does Homer study?","Nuclear physics","Law","Art","Philosophy"],
+   ["What is the name of Lisa's favourite pony?","Princess","Starlight","Buttercup","Twinkle"],
+   ["What was the 2007 movie's song \"Spider-Pig\" a parody of?","Spider-Man theme","Batman theme","Superman theme","Peter Pan song"],
+   ["Which episode features the song \"We Put the Spring in Springfield\"?","Bart After Dark","Homer's Barbershop Quartet","Lisa's Rival","Marge on the Lam"],
+   ["What is the name of the Simpsons' town's burlesque house in \"Bart After Dark\"?","The Maison Derrière","The Velvet Rope","Lucky Lady","Moulin Springfield"],
+   ["Why did Homer's mother Mona go into hiding?","She sabotaged Mr. Burns' germ lab","She robbed a bank","She was a spy","She escaped from prison"],
+   ["In which country did The Simpsons visit in \"Blame It on Lisa\"?","Brazil","Japan","Australia","England"],
+   ["In \"Bart vs. Australia,\" what does Bart do that causes an international incident?","Makes a collect call","Steals a kangaroo","Flushes a toilet backwards","Kicks a koala"],
+   ["What does the Simpsons' Japanese TV game show in \"Thirty Minutes over Tokyo\" make them do?","Perform humiliating stunts","Sing karaoke","Eat sushi","Fight sumo wrestlers"],
+   ["Who was Krusty's sidekick before Sideshow Mel?","Sideshow Bob","Mr. Teeny","Corporal Punishment","Sideshow Raheem"],
+   ["In \"The City of New York vs. Homer Simpson,\" where is Homer's car booted?","Next to the World Trade Center","Times Square","Central Park","Brooklyn Bridge"],
+   ["What is the name of Homer's English half-sister?","Abbie","Mona","Patty","Selma"],
+   ["Who voices Mr. Burns and Ned Flanders?","Harry Shearer","Hank Azaria","Dan Castellaneta","Phil Hartman"],
+   ["How many Emmy Awards did The Simpsons reach by the 2020s, roughly?","Over 30","About 10","About 5","Over 100"],
+   ["What is the name of Marge's maiden name?","Bouvier","Bellamy","Bennett","Brockman"],
+   ["Which character is the mobster boss of Springfield?","Fat Tony","Big Tony","Don Vittorio","Johnny Tightlips"],
+   ["What was the first full-length Simpsons episode to air?","Simpsons Roasting on an Open Fire","Bart the Genius","Homer's Odyssey","There's No Disgrace Like Home"],
+   ["Who composed The Simpsons theme?","Danny Elfman","John Williams","Hans Zimmer","Alan Silvestri"],
+   ["About how old is Mr. Burns in the show?","104","64","84","124"],
+   ["What is the name of the nuclear plant's section where Homer works?","Sector 7G","Sector 4B","Sector 9Z","Sector 1A"]
   ]
  }
 };
