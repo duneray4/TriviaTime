@@ -130,3 +130,6 @@ html body .ttmp .rxbar button{flex:none}
 html body .ttmp .hostbar{flex-wrap:nowrap;gap:6px;padding:8px 8px 6px}html body .ttmp .hostbar button{flex:1 1 auto;padding:6px 6px!important;font-size:13.5px!important;min-height:44px;white-space:nowrap}
 html body .ttmp .opts{margin-top:14px}}
 html body .ttmp:not(.spk) .chip.done{background:linear-gradient(#ffdf6b,#ffae14)!important;color:#3a0a08!important;opacity:1}html body .ttmp:not(.spk) .chip.done *{color:#3a0a08}
+.towncv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.town.ghosted{position:relative;opacity:0}.town.ghosted.dive{transition:transform .5s cubic-bezier(.6,0,.9,.4)}.towncv:has(+.dive){opacity:0;transition:opacity .45s .1s}
+svg.pted>:not(.ptc){display:none}.ptc canvas{display:block;width:100%;height:100%}
+.sheet .tip{margin:0;padding:10px 14px;border-radius:14px;background:#0b2436;color:#fff3da;font-size:14px;line-height:1.35}

@@ -178,6 +178,7 @@ function home() {
     <div class="sheet" ${more ? '' : 'inert'}><div class="shh"><h2>Town hall</h2><button class="ic" data-look="more" aria-label="Close">✕</button></div>
       <button class="srow" data-go="badges">${icon('Marvel')}<span><b>My badges</b><small>${A.badges()} earned</small></span></button>
       <button class="srow" data-act="kofi"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M7 16h28v14q0 11-14 11T7 30z" fill="#fffaf0"/><path d="M35 19q9 0 8 7t-9 6" fill="none" stroke="#fffaf0" stroke-width="4"/><path d="M21 34q-8-5-6-9 3-3 6 1 3-4 6-1 2 4-6 9z" fill="#ff5a4e"/></svg><span><b>Support TriviaTime</b><small>Free, no ads. Buy us a coffee.</small></span></button>
+      ${/SamsungBrowser/i.test(navigator.userAgent) ? '<p class="tip"><b>Colors look foggy?</b> Samsung Internet’s dark mode changes them. In its menu, open Settings, then Labs, and turn on “Use website dark theme”.</p>' : ''}
       <p class="lbl">Show background</p><div class="themes">${(window.TT_THEMES || []).map(t => `<button data-th="${t.id}" aria-pressed="${TT_getTheme() === t.id}"><i style="--sw:${t.swatch}"></i>${t.label}</button>`).join('')}</div>
       ${best.length ? `<p class="lbl">Top scores on this device</p><div class="best"><ol>${best.slice(0, 5).map((b, i) => `<li><span>${i + 1}. ${b.avatar ? A.av(b.avatar) + ' ' : ''}${esc(b.name)}</span><span>${b.score.toLocaleString()}</span></li>`).join('')}</ol></div>` : ''}
       ${window.TT_PHOTO_CREDITS && Object.keys(TT_PHOTO_CREDITS).length ? '<button class="credlink" data-act="credits">Photo credits</button>' : ''}</div></section>`;
@@ -280,5 +281,99 @@ new MutationObserver(() => { const u = $('.ttmp'); if (!u) return;
   const o = $('.opts:not(.rev)', u), k = o && o.textContent; if (k !== lastQ) { lastQ = k; if (k) u.scrollTo(0, 0); }
   const p = $('.podium:not([data-lk])', u); if (p) { p.dataset.lk = 1; }
 }).observe(document.documentElement, {childList: true, subtree: true});
+
+/* ---------- phone back button: steps back one screen instead of leaving the game ---------- */
+// Spare history entries are kept while the player is anywhere but the plain home screen. Each back press uses one.
+const SPARE = 8; let have = 0, skipPop = 0;
+try { have = history.state?.ttn || 0; } catch (e) {}
+const tapAct = act => { const b = document.createElement('button'); b.dataset[act === 'setup' || act === 'home' ? 'go' : 'act'] = act; b.hidden = true; $('#app').append(b); b.click(); b.remove(); };
+const deep = () => !!(A && (more || $('#ov') || $('.ttmp') || $('.ttfb') || A.S().screen !== 'home'));
+const syncBack = () => { try {
+  if (deep()) { if (have < 2 || navigator.userActivation?.isActive !== false) while (have < SPARE) history.pushState({ttn: ++have}, ''); }
+  else if (have) { const n = have; have = 0; skipPop++; history.go(-n); setTimeout(() => skipPop = 0, 600); }
+} catch (e) {} };
+function goBack() {
+  const fb = $('.ttfb'), ed = $('.ttav-ed'), ov = $('#ov'), u = $('.ttmp:not(.ttav-ed)'), s = A.S();
+  if (fb) return ($('[data-fbx]', fb) || {click: () => fb.remove()}).click();
+  if (ed) return $('[data-cancel]', ed)?.click();
+  if (ov) { const b = $('[data-act=stay],[data-act=resume],[data-act=closeov]', ov); return b ? b.click() : ov.remove(); }
+  if (u) { const c = $('[data-a=mgclose]', u); return (c || $('#tt-home', u))?.click(); } // in a room, Leave room asks before it closes
+  if (more) { more = false; return A.render(); }
+  const c = s.screen;
+  if (c === 'cedit') return tapAct('ccancel');
+  if (c === 'custom') return tapAct('cback');
+  if (c === 'cats' && !s.round && !s.daily) return tapAct('setup');
+  if (c === 'q' || c === 'cats' || c === 'wager' || (c === 'board' && !s.savedAt)) return tapAct('quit'); // asks "Leave this game?"
+  if (c !== 'home') tapAct('home');
+}
+addEventListener('popstate', e => {
+  if (skipPop) { skipPop--; return; }
+  const n = e.state?.ttn || 0, back = n < have; have = n;
+  if (back && deep()) goBack();
+  setTimeout(syncBack, 60);
+});
+let backT = 0; const backSoon = () => { clearTimeout(backT); backT = setTimeout(syncBack, 80); };
+addEventListener('click', backSoon); new MutationObserver(backSoon).observe(document.documentElement, {childList: true, subtree: true});
+
+/* ---------- Samsung Internet's dark mode repaints SVG art (gold turns brown, white turns gray) and pages can't switch it off.
+   It leaves canvas alone, so in that browser the same art is copied onto canvases. Add ?paint to the address to test it elsewhere. ---------- */
+const SAM = /SamsungBrowser/i.test(navigator.userAgent) || /[?&]paint\b/.test(location.search);
+if (SAM) {
+  const DPR = Math.min(2.5, devicePixelRatio || 1), cache = new Map(), ser = new XMLSerializer();
+  const fonts = new Promise(r => { const t = document.createElement('script'); t.src = 'look-font.js'; t.onload = t.onerror = () => r(window.TT_FONT || ''); document.head.append(t); });
+  const CSS = '.lg1,.lg2{fill:none;stroke:#1a2233;stroke-width:5}.lb{fill:#fff0b0}.bl{fill:#fff6c8}.eyes{opacity:1}';
+  // one drawing (markup, and the part of it to show) as a ready-made canvas; finished ones are kept
+  function shot(html, b, k) {
+    const w = Math.max(1, Math.min(4096, Math.ceil(b.w * k))), h = Math.max(1, Math.min(4096, Math.ceil(b.h * k))), key = w + 'x' + h + '|' + b.x.toFixed(1) + ',' + b.y.toFixed(1) + html, old = cache.get(key);
+    if (old) return old;
+    const o = {cv: null, ready: null}; cache.set(key, o); if (cache.size > 400) cache.delete(cache.keys().next().value);
+    o.ready = fonts.then(async f => { const im = new Image(); im.src = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" preserveAspectRatio="none"><style>${/<text/.test(html) ? f : ''}${CSS}</style>${html}</svg>`], {type: 'image/svg+xml'}));
+      await im.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(im.src); o.cv = c; return o; });
+    o.ready.catch(() => cache.delete(key)); return o;
+  }
+  // the town: the real drawing stays on top, invisible, for taps and movement; a canvas under it shows the picture
+  const MOV = '.per,.bodyb,.tick,.tickb,.wave,.blink,.tickhand,.bi,.star,.usf,.eyes,.steam,.car', DOT = 'circle.l0,circle.l1,circle.tw';
+  function split(svg) {
+    const out = [], R = svg.getBoundingClientRect(), view = P => { const m = P.getScreenCTM().inverse(), a = new DOMPoint(0, 0).matrixTransform(m), z = new DOMPoint(innerWidth, innerHeight).matrixTransform(m); return [a.x - 4, a.y - 4, z.x + 4, z.y + 4]; };
+    const walk = P => { let run = [], dots = [];
+      const flush = () => { if (run.length) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const inv = P.getScreenCTM().inverse();
+          for (const c of run) { let g; try { g = c.getBBox(); } catch (e) { continue; } if (!g.width && !g.height) continue; const m = inv.multiply(c === c.ownerSVGElement ? P.getScreenCTM() : c.tagName === 'svg' ? P.getScreenCTM() : c.getScreenCTM());
+            for (const [x, y] of c.tagName === 'svg' ? [[+c.getAttribute('x') || 0, +c.getAttribute('y') || 0], [(+c.getAttribute('x') || 0) + (+c.getAttribute('width') || 0), (+c.getAttribute('y') || 0) + (+c.getAttribute('height') || 0)]] : [[g.x, g.y], [g.x + g.width, g.y], [g.x, g.y + g.height], [g.x + g.width, g.y + g.height]]) { const p = c.tagName === 'svg' ? {x, y} : new DOMPoint(x, y).matrixTransform(m); x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); } }
+          if (P === svg || P.classList.contains('sky')) { const v = view(P); x0 = Math.max(x0, v[0]); y0 = Math.max(y0, v[1]); x1 = Math.min(x1, v[2]); y1 = Math.min(y1, v[3]); } else { x0 -= 12; y0 -= 12; x1 += 12; y1 += 12; }
+          if (x1 > x0 && y1 > y0) { const m = P.getScreenCTM(), b = {x: Math.floor(x0), y: Math.floor(y0)}; b.w = Math.ceil(x1) - b.x; b.h = Math.ceil(y1) - b.y; out.push({P, b, s: shot(run.map(c => ser.serializeToString(c)).join(''), b, Math.hypot(m.a, m.b) * DPR), fade: P.matches('.eyes,.steam')}); } run = []; }
+        for (const c of dots) out.push({P, c, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r'), f: c.getAttribute('fill') || '#fff0b0', t: c.matches('.tw') ? 3 : 1.2, o: c.matches('.l0') ? .6 : 0}); dots = []; };
+      for (const c of P.children) { if (/^(title|defs|style)$/.test(c.tagName)) continue; if (c.matches(DOT)) { dots.push(c); continue; }
+        if (c.children.length && (c.matches(MOV) || c.querySelector(MOV + ',' + DOT))) { flush(); walk(c); } else if (c.matches(MOV)) { flush(); const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', c.getAttribute('class')); c.removeAttribute('class'); c.replaceWith(g); g.append(c); walk(g); } else run.push(c); }
+      flush(); };
+    walk(svg); return out;
+  }
+  let townRun = 0;
+  async function town(svg) {
+    const id = ++townRun; await document.fonts?.ready; if (!svg.isConnected || !svg.getBoundingClientRect().width) { delete svg.dataset.pt; return; }
+    const parts = split(svg); try { await Promise.all(parts.filter(p => p.s).map(p => p.s.ready)); } catch (e) { return; } if (!svg.isConnected || id !== townRun) return;
+    const cv = document.createElement('canvas'), W = innerWidth, H = svg.clientHeight || innerHeight, cx = cv.getContext('2d'); cv.className = 'towncv'; cv.setAttribute('aria-hidden', 'true'); cv.width = W * DPR; cv.height = H * DPR;
+    const bg = cx.createLinearGradient(0, 0, 0, cv.height); [[0, '#0e2a42'], [.32, '#1a5265'], [.64, '#e98a5b'], [.74, '#ffcf87'], [.7401, '#263846'], [1, '#263846']].forEach(s => bg.addColorStop(...s));
+    let last = -99; const draw = t => { if (!svg.isConnected || id !== townRun) return; requestAnimationFrame(draw); if (t - last < (svg.classList.contains('dive') ? 14 : 38) || document.hidden || $('.ttmp')) return; last = t;
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.fillStyle = bg; cx.fillRect(0, 0, cv.width, cv.height); const at = new Map(), R = cv.getBoundingClientRect();
+      for (const p of parts) { let m = at.get(p.P); if (!m) at.set(p.P, m = p.P.getScreenCTM()); cx.setTransform(m.a * DPR, m.b * DPR, m.c * DPR, m.d * DPR, (m.e - R.left) * DPR, (m.f - R.top) * DPR);
+        if (p.c) { cx.globalAlpha = calm || (t / 1000 + p.o) % p.t < p.t / 2 ? 1 : .35; cx.fillStyle = p.f; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); }
+        else { cx.globalAlpha = p.fade ? +getComputedStyle(p.P).opacity : 1; if (cx.globalAlpha) cx.drawImage(p.s.cv, p.b.x, p.b.y, p.b.w, p.b.h); } } };
+    svg.before(cv); draw(performance.now()); svg.classList.add('ghosted');
+  }
+  // every other drawing: a still copy laid inside the same SVG, so sizes and layout stay the same
+  const ART = ['.cat', '.stand', '.tk', '.marq', '.lkst', '.wheelbox', '.av', '.qcard', '.srow', '.pic', '.kofi', '.mirror', '.podium'].join();
+  function still(svg) {
+    const v = svg.viewBox?.baseVal, r = svg.getBoundingClientRect(); if (!v || !v.width) return; if (!r.width) { delete svg.dataset.pt; return; }
+    const loose = svg.matches('.tk,.stand') ? v.width * .25 : 0, b = {x: v.x - loose, y: v.y - loose, w: v.width + loose * 2, h: v.height + loose * 2}, sz = svg.matches('#lk-wheel') ? svg.clientWidth : r.width;
+    const s = shot([...svg.children].map(c => ser.serializeToString(c)).join(''), b, Math.max(sz / v.width, svg.matches('.curt,.val') ? r.height / v.height : 0) * DPR);
+    const put = () => { if (!svg.isConnected || !s.cv || svg.querySelector(':scope>.ptc')) return; const f = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject'), c = document.createElement('canvas'); f.setAttribute('class', 'ptc'); for (const [k, x] of [['x', b.x], ['y', b.y], ['width', b.w], ['height', b.h]]) f.setAttribute(k, x);
+      c.width = s.cv.width; c.height = s.cv.height; c.getContext('2d').drawImage(s.cv, 0, 0); f.append(c); svg.append(f); svg.classList.add('pted'); };
+    s.cv ? put() : s.ready.then(put, () => {});
+  }
+  const scan = () => { const t = $('svg.town:not([data-pt])'); if (t && !$('.ttmp')) { t.dataset.pt = 1; town(t); }
+    for (const s of document.querySelectorAll('svg:not([data-pt]):not(.town):not(.ptc svg)')) if (!s.ownerSVGElement && !s.closest('.ic,.rlwrap,.townhome>svg') && (s.matches(ART) || s.closest(ART))) { s.dataset.pt = 1; still(s); } };
+  new MutationObserver(scan).observe(document.documentElement, {childList: true, subtree: true}); addEventListener('load', scan); document.fonts?.ready.then(scan);
+  addEventListener('resize', () => { const t = $('svg.town'); if (t && !$('.ttmp') && Math.abs(($('.towncv')?.width || 0) - innerWidth * DPR) > 2) { $('.towncv')?.remove(); t.classList.remove('ghosted'); town(t); } });
+}
 
 })();
