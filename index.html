@@ -267,24 +267,26 @@ html{overflow-x:clip}
 }
 @media(prefers-reduced-motion:reduce){.cd b.pop,.fx,.fx b,.shake,.step,.podium .rec{animation:none}}
 </style>
+<link rel="stylesheet" href="look.css?v=1798829168">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-05HD74N5KF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-05HD74N5KF');</script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1440">
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1798827799"></script>
-<script src="questions-extra.js?v=1798827799"></script>
-<script src="flags.js?v=1798827799"></script>
-<script src="tunes.js?v=1798827799"></script>
-<script src="questions-picture.js?v=1798827799"></script>
-<script src="questions-photo.js?v=1798827799"></script>
-<script src="questions-daily.js?v=1798827799"></script>
-<script src="themes.js?v=1798827799"></script>
-<script src="avatars.js?v=1798827799"></script>
-<script src="firebase-config.js?v=1798827799"></script>
-<script src="multiplayer.js?v=1798827799"></script>
-<script src="feedback.js?v=1798827799"></script>
+<script src="questions.js?v=1798829168"></script>
+<script src="questions-extra.js?v=1798829168"></script>
+<script src="flags.js?v=1798829168"></script>
+<script src="tunes.js?v=1798829168"></script>
+<script src="questions-picture.js?v=1798829168"></script>
+<script src="questions-photo.js?v=1798829168"></script>
+<script src="questions-daily.js?v=1798829168"></script>
+<script src="themes.js?v=1798829168"></script>
+<script src="avatars.js?v=1798829168"></script>
+<script src="look.js?v=1798829168"></script>
+<script src="firebase-config.js?v=1798829168"></script>
+<script src="multiplayer.js?v=1798829168"></script>
+<script src="feedback.js?v=1798829168"></script>
 <script>
 {
 const Q = {};
@@ -685,7 +687,7 @@ const view = {
       ${hud(true)}
       <div class="timer${S.left<=5?' low':''}"><i style="transform:scaleX(${Math.min(1, S.left/TIME)})"></i></div>
       <div class="qcard">
-        <div class="meta"><span>${S.final ? `Final wager · ${S.bet.toLocaleString()} points` : `${esc(q.c)} · ${DIFF[q.d || S.diff].label}`}</span><span>Question ${S.qi+1} of ${S.qs.length} · <span id="secs">${Math.ceil(S.left)}</span>s</span></div>
+        <div class="meta"><span>${window.TT_LOOK ? TT_LOOK.icon(q.c) : ''}${S.final ? `Final wager · ${S.bet.toLocaleString()} points` : `${esc(q.c)} · ${DIFF[q.d || S.diff].label}`}</span><span>${S.qi+1} of ${S.qs.length} · <span id="secs">${Math.ceil(S.left)}</span>s</span></div>
         <h3>${esc(q.text)}</h3>
         ${q.pic?.kind === 'emoji' ? `<div class="pic emoji">${emojiPic(q.pic.v)}</div>` : ''}
         ${q.pic?.kind === 'photo' ? `<div class="pic photo${isBlur(q) ? ' blurring' : ''}"><img src="${esc(q.pic.v)}" alt="Mystery photo" decoding="async" ${isBlur(q) && !done ? `style="filter:blur(${blurPx()}px)"` : ''}></div>` : ''}
@@ -795,6 +797,7 @@ Object.assign(view, {
     </section>`;
   }
 });
+window.TT_LOOK?.install(view, {S: () => S, store, today, muted: () => muted, icons, installBtn, best: bestList, av, hud, CATS, PCATS, DIFF, custom: customRounds, badges: () => earnedBadges().length, render: () => render()});
 async function loadDaily(){
   const el = () => document.getElementById('dlist');
   let rows = null; try { rows = await TT_DAILY_BOARD.list(today()); } catch (e) {}
@@ -839,7 +842,7 @@ function finalStats(){
 function resultBar(q){
   const ok = S.wasOk;
   const msg = S.picked === -1 ? "Time's up!" : ok ? 'Correct!' : 'Not quite';
-  return `<div class="result"><div><p class="msg">${msg}</p>${ok ? `<p class="gain">+${S.gain.toLocaleString()}</p>` : `${S.final && S.bet ? `<p class="gain" style="color:var(--coral)">-${S.bet.toLocaleString()}</p>` : ''}<p style="font-weight:800">Answer: ${esc(q.right)}</p>`}</div>
+  return `<div class="result ${ok ? 'yay' : 'nay'}">${window.TT_LOOK ? TT_LOOK.host(ok ? 'ok' : 'no') : ''}<div class="rt"><p class="msg">${msg}</p>${ok ? `<p class="gain">+${S.gain.toLocaleString()}</p>` : `${S.final && S.bet ? `<p class="gain" style="color:var(--coral)">-${S.bet.toLocaleString()}</p>` : ''}<p style="font-weight:800">Answer: ${esc(q.right)}</p>`}</div>
     <button class="big" data-act="next">${S.qi + 1 < S.qs.length ? 'Next question' : S.final || S.daily ? 'See final scores' : 'See scoreboard'}</button></div>`;
 }
 function hud(inQ){
@@ -969,7 +972,7 @@ function podium(){
   return `<div class="podium" aria-label="Top scores on this device">
     ${P.record ? '<p class="rec">New device record!</p>' : P.me < 0 ? '<p class="rec dim">Not on the podium this time</p>' : ''}
     <div class="pod">${order.map(i => { const b = P.list[i]; return `<div class="step s${i + 1} ${i === P.me ? 'me' : ''}" style="--h:${h[i]}px;--d:${[.35, .1, .55][i]}s">
-      <div class="who">${b.avatar ? av(b.avatar) : ''}<span>${esc(i === P.me ? 'You' : b.name)}</span><small>${b.score.toLocaleString()}</small></div>
+      <div class="who">${window.TT_LOOK ? TT_LOOK.body(b.avatar, i === P.me || i === 0 ? 'cheer' : 'idle') : b.avatar ? av(b.avatar) : ''}<span>${esc(i === P.me ? 'You' : b.name)}</span><small>${b.score.toLocaleString()}</small></div>
       <div class="blk"><b>${i + 1}</b></div></div>`; }).join('')}</div></div>`;
 }
 function skip(){
