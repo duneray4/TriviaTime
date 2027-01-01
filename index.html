@@ -158,7 +158,7 @@ html{overflow-x:clip}
 .home .best{margin:0;width:100%}.home .lbl{margin:10px 0 2px}
 @media(prefers-reduced-motion:reduce){.rays,.fc{animation:none}}
 /* setup */
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}.seg button{padding-left:4px;padding-right:4px}
 .seg button{background:#00000052;border:3px solid #ffffff30;font-weight:900}
 .seg button[aria-pressed=true]{background:var(--sky);border-color:#fff;color:#00000066}
 .stepper{display:flex;align-items:center;gap:14px}
@@ -268,26 +268,26 @@ html{overflow-x:clip}
 }
 @media(prefers-reduced-motion:reduce){.cd b.pop,.fx,.fx b,.shake,.step,.podium .rec{animation:none}}
 </style>
-<link rel="stylesheet" href="look.css?v=1798829987">
+<link rel="stylesheet" href="look.css?v=1798833281">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-05HD74N5KF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-05HD74N5KF');</script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1440">
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1798829987"></script>
-<script src="questions-extra.js?v=1798829987"></script>
-<script src="flags.js?v=1798829987"></script>
-<script src="tunes.js?v=1798829987"></script>
-<script src="questions-picture.js?v=1798829987"></script>
-<script src="questions-photo.js?v=1798829987"></script>
-<script src="questions-daily.js?v=1798829987"></script>
-<script src="themes.js?v=1798829987"></script>
-<script src="avatars.js?v=1798829987"></script>
-<script src="look.js?v=1798829987"></script>
-<script src="firebase-config.js?v=1798829987"></script>
-<script src="multiplayer.js?v=1798829987"></script>
-<script src="feedback.js?v=1798829987"></script>
+<script src="questions.js?v=1798833281"></script>
+<script src="questions-extra.js?v=1798833281"></script>
+<script src="flags.js?v=1798833281"></script>
+<script src="tunes.js?v=1798833281"></script>
+<script src="questions-picture.js?v=1798833281"></script>
+<script src="questions-photo.js?v=1798833281"></script>
+<script src="questions-daily.js?v=1798833281"></script>
+<script src="themes.js?v=1798833281"></script>
+<script src="avatars.js?v=1798833281"></script>
+<script src="look.js?v=1798833281"></script>
+<script src="firebase-config.js?v=1798833281"></script>
+<script src="multiplayer.js?v=1798833281"></script>
+<script src="feedback.js?v=1798833281"></script>
 <script>
 {
 const Q = {};
@@ -303,7 +303,7 @@ const Q = {};
 }
 const CATS = Object.keys(Q);
 const COLORS = ['#ff8a7a','#ffd56b','#6fd6ea','#ff9ccb','#9fe3b8','#ffb36b','#b8c7ff','#f5e27a','#7fe0d0','#ffa8a0'];
-const DIFF = {e:{label:'Easy',mult:1},m:{label:'Medium',mult:2},h:{label:'Hard',mult:3}};
+const DIFF = {e:{label:'Easy',mult:1},m:{label:'Medium',mult:2},h:{label:'Hard',mult:3},x:{label:'Mixed',mult:2}};
 const PER_ROUND = 5, TIME = 20, AUTO_NEXT = 3500;
 const A_COLORS = ['var(--coral)','var(--sun)','var(--sky)','var(--pink)'];
 const app = document.getElementById('app');
@@ -528,8 +528,9 @@ function clearNext(){ clearTimeout(nextId); nextId = null; }
 
 /* ---------- questions ---------- */
 function pool(cat, d){
+  if (d === 'x' && !cat.startsWith('custom:')) return ['e','m','h'].flatMap(k => pool(cat, k).map(x => Object.assign(x, {d: x.d || k})));
   if (cat.startsWith('custom:')) { const r = customRounds()[+cat.slice(7)]; return r ? r.qs.map((q, i) => ({c: r.name, id: cat + '|' + i, q, typed: r.type === 'text', custom: true})) : []; }
-  if (PIC[cat]) { let l = PIC[cat][d] || []; let dd = d; if (l.length < PER_ROUND) { l = ['e','m','h'].flatMap(k => PIC[cat][k].map((it, i) => ({it, k, i}))); return l.map(({it, k, i}) => ({c: cat, id: cat + '|' + k + '|' + i, q: it.q, pic: it})); }
+  if (PIC[cat]) { let l = PIC[cat][d] || []; let dd = d; if (l.length < PER_ROUND) { l = ['e','m','h'].flatMap(k => PIC[cat][k].map((it, i) => ({it, k, i}))); return l.map(({it, k, i}) => ({c: cat, id: cat + '|' + k + '|' + i, q: it.q, pic: it, d: k})); }
     return l.map((it, i) => ({c: cat, id: cat + '|' + dd + '|' + i, q: it.q, pic: it})); }
   const cats = cat === 'Random' ? CATS : [cat];
   return cats.flatMap(c => (Q[c][d] || []).map((q, i) => ({c, id: c + '|' + d + '|' + i, q})));
@@ -555,8 +556,14 @@ function pick(cat, d){
   // Questions this device has already seen are skipped until the whole pool has been played.
   let p = pool(cat, d), seen = seenGet(), key = x => qKey(x.q[0] + '|' + (x.pic ? x.pic.v : '')), fresh_ = p.filter(x => !S.used[x.id] && !seen.has(key(x)));
   if (fresh_.length < PER_ROUND) { p.forEach(x => seen.delete(key(x))); fresh_ = p.filter(x => !S.used[x.id]); if (fresh_.length < PER_ROUND) { p.forEach(x => delete S.used[x.id]); fresh_ = p; } }
-  const chosen = shuffle(fresh_).slice(0, PER_ROUND); chosen.forEach(x => seen.add(key(x))); seenPut(seen);
-  return chosen.map(x => {
+  let chosen = shuffle(fresh_).slice(0, PER_ROUND);
+  if (d === 'x') { // mixed: spread the round across easy, medium and hard
+    const by = {e: [], m: [], h: []}, rest = []; shuffle(fresh_).forEach(x => (by[x.d] || rest).push(x));
+    const out = []; for (const k of ['e','m','h','e','m','h']) { if (out.length >= PER_ROUND) break; const x = by[k].shift(); if (x) out.push(x); }
+    for (const x of [...by.e, ...by.m, ...by.h, ...rest]) { if (out.length >= PER_ROUND) break; out.push(x); }
+    chosen = shuffle(out);
+  } chosen.forEach(x => seen.add(key(x))); seenPut(seen);
+  const mk = x => {
     S.used[x.id] = 1;
     const [text, right, ...wrong] = x.q;
     if (x.typed) return {c: x.c, text, right, alts: wrong.filter(Boolean), typed: true, opts: [], custom: true};
@@ -569,7 +576,8 @@ function pick(cat, d){
       try { if (TTMP.typeable(x.q)) { const f = TTMP.typedForm(x.q); return {c: x.c, text: f.t || text, right: f.ans || right, alts: f.alts || [], typed: true, opts: []}; } } catch (e) {}
     }
     return {c: x.c, text, right, opts: shuffle([right, ...wrong]), custom: !!x.custom};
-  });
+  };
+  return chosen.map(x => { const q = mk(x); if (x.d && !q.custom) q.d = x.d; return q; });
 }
 
 /* ---------- screens ---------- */
@@ -652,7 +660,7 @@ const view = {
       ${window.TTMP?.editAvatar ? `<div class="row" style="margin-top:10px"><button class="ghost" data-act="editav">${img ? 'Redraw my avatar' : 'Draw your own avatar'}</button></div>` : ''}
       <div class="flds">
         ${sel('rounds', 'Rounds (5 questions each)', Array.from({length:10}, (_, k) => [k + 1, (k + 1) + (k ? ' rounds' : ' round')]), S.rounds)}
-        ${sel('diff', 'Starting difficulty', [['e','Easy'],['m','Medium'],['h','Hard']], S.diff)}
+        ${sel('diff', 'Starting difficulty', [['e','Easy'],['m','Medium'],['h','Hard'],['x','Mixed (easy, medium and hard)']], S.diff)}
         ${window.TTMP?.typeable ? sel('style', 'Answer style', [['mc','Multiple choice'],['text','Type the answer']], S.style) : ''}
         ${sel('speed', 'Speed bonus', [['0','Off'],['1','On: up to 50% extra for fast answers']], S.speed ? 1 : 0)}
         ${sel('power', 'Power-ups', [['0','Off'],['1','On: 50/50, +10 sec, double points']], S.power ? 1 : 0)}
