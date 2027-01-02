@@ -267,27 +267,35 @@ html{overflow-x:clip}
   .hero{padding-top:0}.mega{font-size:72px}
 }
 @media(prefers-reduced-motion:reduce){.cd b.pop,.fx,.fx b,.shake,.step,.podium .rec{animation:none}}
+
+.ov .box.howto{position:relative;padding-top:34px;gap:10px;width:min(100%,400px)}
+.ov .howto .skip{position:absolute;top:10px;right:12px;background:none;border:0;color:inherit;opacity:.7;font-weight:800;font-size:14px;padding:6px 8px;min-height:0;box-shadow:none}
+.ov .howto .hi{font-size:54px;line-height:1}
+.ov .howto p{margin:0;font-weight:700;line-height:1.45;opacity:.92}
+.ov .howto .dots{display:flex;gap:6px;justify-content:center;margin:4px 0}
+.ov .howto .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40}.ov .howto .dots i.on{background:var(--sun);width:22px;border-radius:5px}
+.ov .howto .hrow{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:center}
 </style>
-<link rel="stylesheet" href="look.css?v=1798835280">
+<link rel="stylesheet" href="look.css?v=1798861797">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-05HD74N5KF"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-05HD74N5KF');</script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1440">
 </head>
 <body>
 <div id="app"><p class="center" style="margin-top:40vh">Loading TriviaTime…</p></div>
-<script src="questions.js?v=1798835280"></script>
-<script src="questions-extra.js?v=1798835280"></script>
-<script src="flags.js?v=1798835280"></script>
-<script src="tunes.js?v=1798835280"></script>
-<script src="questions-picture.js?v=1798835280"></script>
-<script src="questions-photo.js?v=1798835280"></script>
-<script src="questions-daily.js?v=1798835280"></script>
-<script src="themes.js?v=1798835280"></script>
-<script src="avatars.js?v=1798835280"></script>
-<script src="look.js?v=1798835280"></script>
-<script src="firebase-config.js?v=1798835280"></script>
-<script src="multiplayer.js?v=1798835280"></script>
-<script src="feedback.js?v=1798835280"></script>
+<script src="questions.js?v=1798861797"></script>
+<script src="questions-extra.js?v=1798861797"></script>
+<script src="flags.js?v=1798861797"></script>
+<script src="tunes.js?v=1798861797"></script>
+<script src="questions-picture.js?v=1798861797"></script>
+<script src="questions-photo.js?v=1798861797"></script>
+<script src="questions-daily.js?v=1798861797"></script>
+<script src="themes.js?v=1798861797"></script>
+<script src="avatars.js?v=1798861797"></script>
+<script src="look.js?v=1798861797"></script>
+<script src="firebase-config.js?v=1798861797"></script>
+<script src="multiplayer.js?v=1798861797"></script>
+<script src="feedback.js?v=1798861797"></script>
 <script>
 {
 const Q = {};
@@ -863,7 +871,7 @@ function hud(inQ){
     <button class="ic" data-act="quit" aria-label="Home">${icons.home}</button>
   </div>`;
 }
-function render(){ app.innerHTML = view[S.screen](); if (S.paused) overlay('pause'); }
+function render(){ app.innerHTML = view[S.screen](); if (S.paused) overlay('pause'); if (S.screen === 'home') maybeHowto(); }
 
 /* ---------- overlays ---------- */
 const KOFI_URL = 'https://ko-fi.com/triviatime';
@@ -883,6 +891,31 @@ function overlay(kind){
   document.body.appendChild(d);
   d.querySelector('button').focus();
 }
+/* ---------- how to play: a few skippable tips, shown once on a new device ---------- */
+const HOWTO = [
+  ['Welcome to TriviaTime!', 'This is your trivia town. Tap any building to go inside. The big <b>PLAY</b> theater is a solo game.', '🏙️'],
+  ['Play with friends', 'One person taps <b>HOST LIVE</b> and gets a room code. Everyone else taps <b>JOIN</b> and types that code, or opens the host\'s link. You all answer at the same time on your own phones.', '👥'],
+  ['How a round works', 'Spin the wheel or pick a category, then answer 5 questions with 20 seconds each. Right answers earn 100, 200 or 300 points for Easy, Medium or Hard. <b>Mixed</b> gives you some of each.', '🎯'],
+  ['Daily challenge', 'Every day brings the same 5 questions for everyone, and you get one try. Answer fast, because quicker right answers score more. See how you did at <b>CHAMPIONS</b>.', '📅'],
+  ['Lots more to find', 'Try picture, emoji, flag and tune rounds. Write your own rounds, play <b>MINI GAMES</b> against the computer, and earn badges. The ☰ menu has backgrounds and this guide.', '✨']
+];
+let howtoI = 0;
+function howto(i){
+  howtoI = Math.max(0, Math.min(HOWTO.length - 1, i)); closeOv();
+  const [h, p, ic] = HOWTO[howtoI], last = howtoI === HOWTO.length - 1;
+  const d = document.createElement('div'); d.className = 'ov'; d.id = 'ov';
+  d.innerHTML = `<div class="box howto" role="dialog" aria-modal="true" aria-label="How to play"><button class="skip" data-act="howtodone">Skip</button>
+    <div class="hi" aria-hidden="true">${ic}</div><h2>${h}</h2><p>${p}</p>
+    <div class="dots" aria-label="Tip ${howtoI + 1} of ${HOWTO.length}">${HOWTO.map((_, k) => `<i class="${k === howtoI ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="hrow">${howtoI ? '<button class="ghost" data-act="howtoback">Back</button>' : '<span></span>'}<button class="big" data-act="${last ? 'howtodone' : 'howtonext'}">${last ? "Let's play" : 'Next'}</button></div></div>`;
+  document.body.appendChild(d); d.querySelector('[data-act=howtonext],[data-act=howtodone]:not(.skip)')?.focus();
+}
+let howtoTried = false;
+function maybeHowto(){
+  if (howtoTried || store.get('tt_howto', false) || S.screen !== 'home') return; howtoTried = true;
+  setTimeout(() => { if (!store.get('tt_howto', false) && S.screen === 'home' && !document.getElementById('ov') && !document.querySelector('.ttmp')) howto(0); }, 700);
+}
+window.TT_HOWTO = () => howto(0);
 function closeOv(){ document.getElementById('ov')?.remove(); }
 function confetti(){
   const c = document.createElement('div'); c.className = 'confetti';
@@ -1074,6 +1107,10 @@ function act(a, b){
     case 'install': sfx.click(); if (installEvt) { const e = installEvt; e.prompt(); e.userChoice?.finally?.(() => { installEvt = null; render(); }); } else overlay('install'); break;
     case 'credits': sfx.click(); overlay('credits'); break;
     case 'closeov': sfx.click(); closeOv(); break;
+    case 'howto': sfx.click(); howto(0); break;
+    case 'howtonext': sfx.click(); howto(howtoI + 1); break;
+    case 'howtoback': sfx.click(); howto(howtoI - 1); break;
+    case 'howtodone': sfx.click(); store.set('tt_howto', true); closeOv(); break;
     case 'games': sfx.click(); music.stop(); if (window.TTMP && TTMP.games) TTMP.games(); break;
     case 'mp': sfx.click(); music.stop(); if (window.TTMP) TTMP.open(b?.dataset.mode); break;
     case 'next': next(); break;

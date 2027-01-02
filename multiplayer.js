@@ -18,7 +18,7 @@
 (() => {
   'use strict';
   const VER = 1, QPR = 5, MAXP = window.TT_FIREBASE && location.hash !== '#mock' ? 25 : 16, REVEAL_MS = 5000, BOARD_AUTO = 0;
-  const DIFF = { e: 'Easy', m: 'Medium', h: 'Hard', x: 'Mixed' };
+  const DIFF = { e: 'Easy', m: 'Medium', h: 'Hard', x: 'Mixed' }, DIFF_OPT = { ...DIFF, x: 'Mixed (easy, medium and hard)' };
   const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -119,7 +119,14 @@
     if (p.length < QPR) p = p.concat(pool(cfg.cat, 'x').filter(x => ok(x) && !p.some(y => y.key === x.key)));
     if (p.length < QPR) p = p.concat(pool('Random', cfg.diff).filter(ok));
     if (p.length < QPR) { used.clear(); p = pool('Random', 'x').filter(x => cfg.mode !== 'text' || typeable(x)); }
-    return shuffle(p).slice(0, QPR).map(x => {
+    let pick = shuffle(p).slice(0, QPR);
+    if (cfg.diff === 'x') { // Mixed: spread the round across easy, medium and hard (like solo), each scored at its own level
+      const by = { e: [], m: [], h: [] }, rest = []; shuffle(p).forEach(x => (by[x.d] || rest).push(x));
+      const out = []; for (let k = 0; out.length < QPR && k < QPR * 3; k++) { const x = by['emh'[k % 3]].shift(); if (x) out.push(x); }
+      for (const x of [...by.e, ...by.m, ...by.h, ...rest]) { if (out.length >= QPR) break; out.push(x); }
+      pick = shuffle(out);
+    }
+    return pick.map(x => {
       used.add(x.key);
       const q = mkQ(x, cfg);
       if (x.p) { q.p = x.p; if (q.ty === 't') q.alts = [...(q.alts || []), ...(x.alts || [])].slice(0, 8); }
@@ -2472,7 +2479,7 @@ html body .ttmp.ttav-ed{z-index:10000;background:#1b1740!important;background-im
 <label>Your name<input name="name" maxlength="16" value="${esc(me.n)}" autocomplete="nickname"></label>
 <fieldset class="avp"><legend>Avatar</legend>${localImg() ? `<label title="My drawing or photo"><input type="radio" name="av" value="custom"${myAv() === 'custom' ? ' checked' : ''}>${avatarHTML('custom', '', 40)}</label>` : ''}${avatars().filter(a => String(a.id) !== 'custom').map(a => `<label title="${esc(a.label || '')}"><input type="radio" name="av" value="${esc(a.id)}"${String(a.id) === myAv() ? ' checked' : ''}>${avatarHTML(a.id, '', 40)}</label>`).join('')}<button type="button" class="ghost avedit" data-a="avedit">${localImg() ? 'Redraw' : 'Draw or photo'}</button></fieldset>
 <label>Category<select name="cat"><option>Random</option>${customs().length ? `<optgroup label="Custom rounds">${customs().map((r, i) => `<option value="custom:${i}">${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (${r.type === 'text' ? 'type the answer, ' : ''}${r.qs.length} questions)</option>`).join('')}</optgroup><optgroup label="Categories">` : ''}${cats().map(c => `<option>${esc(c)}</option>`).join('')}${customs().length ? '</optgroup>' : ''}${picCats().length ? `<optgroup label="Picture and sound rounds">${picCats().map(c => `<option value="pic:${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>` : ''}</select></label>
-<div class="two" style="gap:10px"><label>Difficulty<select name="diff"><option value="x">Mixed</option><option value="e">Easy</option><option value="m" selected>Medium</option><option value="h">Hard</option></select></label>
+<div class="two" style="gap:10px"><label>Difficulty<select name="diff"><option value="e">Easy</option><option value="m" selected>Medium</option><option value="h">Hard</option><option value="x">Mixed (easy, medium and hard)</option></select></label>
 <label>Rounds<select name="rounds">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
 <label>Answer style<select name="mode"><option value="mc">Multiple choice</option><option value="text"${store.get('mode') === 'text' ? ' selected' : ''}>Type the answer (fill in the blank)</option></select></label>
 <label>Seconds per question<select name="secs">${[10, 15, 20, 30].map(n => `<option${n === 20 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -2690,7 +2697,7 @@ ${resumable ? `<button type="button" class="ghost" data-a="resume">Resume room $
       const settings = mode !== 'host' ? '' : `
 <div class="card"><h3>Game settings</h3><div class="two" style="gap:10px">
 <label>Category<select data-cfg="cat"><option${s.cfg.cat === 'Random' ? ' selected' : ''}>Random</option>${customs().map((r, i) => `<option value="custom:${i}"${s.cfg.cat === 'custom:' + i ? ' selected' : ''}>${esc(String(r.name || 'Custom round ' + (i + 1)).slice(0, 30))} (custom${r.type === 'text' ? ', typed' : ''})</option>`).join('')}${cats().map(c => `<option${s.cfg.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}${picCats().length ? `<optgroup label="Picture and sound rounds">${picCats().map(c => `<option value="pic:${esc(c)}"${s.cfg.cat === 'pic:' + c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</optgroup>` : ''}</select></label>
-<label>Difficulty<select data-cfg="diff">${Object.entries(DIFF).map(([k, v]) => `<option value="${k}"${s.cfg.diff === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+<label>Difficulty<select data-cfg="diff">${Object.entries(DIFF_OPT).map(([k, v]) => `<option value="${k}"${s.cfg.diff === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
 <label>Rounds<select data-cfg="rounds">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === s.cfg.rounds ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 <label>Round type<select data-cfg="rtype">${RTYPES.filter(([k]) => rtypeOk(k)).map(([k, v]) => `<option value="${k}"${(s.cfg.rtype || 'classic') === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
 <label>Answer style<select data-cfg="mode"><option value="mc">Multiple choice</option><option value="text"${s.cfg.mode === 'text' ? ' selected' : ''}>Type the answer</option></select></label>
